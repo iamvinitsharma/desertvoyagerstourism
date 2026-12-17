@@ -46,7 +46,7 @@ const link = (params: Record<string, string>) => {
 const catName = categories.find(c => c.slug === category)?.name;
 const title = q ? `Results for “${q}”` : catName ?? (mode === 'tickets' ? 'Attraction tickets' : 'Tours & experiences');
 const sub = mode === 'tickets'
-  ? 'Buy online and get your e-ticket instantly by email and WhatsApp.'
+  ? 'Send a booking request with no prepayment. We confirm availability and send your tickets on WhatsApp.'
   : 'Book with no prepayment. We confirm your tour and hotel pickup on WhatsApp.';
 const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/images/tours/image-for-half-day-desert-safari.png';
 ---

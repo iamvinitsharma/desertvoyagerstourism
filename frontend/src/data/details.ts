@@ -67,7 +67,7 @@ const byCategory: Record<string, Partial2> = {
       { q: 'Is the safari suitable for children?', a: 'Yes. Children aged 3+ can join. For very young children we recommend a gentle drive. Let us know in your booking notes.' },
       { q: 'What should I wear?', a: 'Light, comfortable clothes, closed shoes and sunglasses. Evenings in winter can be cool, so bring a light jacket.' },
       { q: 'Can I book a private car?', a: 'Yes. Choose the Private 4x4 add-on and the whole vehicle is for your group.' },
-      { q: 'How do I pay?', a: 'No online payment is needed for tours. We confirm your booking on WhatsApp and share the payment options.' },
+      { q: 'How do I pay?', a: 'No online payment is needed. We confirm your booking on WhatsApp and share the payment options.' },
     ],
     addons: [
       { key: 'private', label: 'Private 4x4 for your group', sub: 'Up to 6 guests', price: 650, per: 'booking' },
@@ -88,7 +88,7 @@ const byCategory: Record<string, Partial2> = {
     faqs: [
       { q: 'Is the Grand Mosque open every day?', a: 'It is open daily to visitors except Friday mornings. We plan your itinerary around opening hours.' },
       { q: 'Can the tour be private?', a: 'Yes. Choose the private car add-on and we customise stops to your interests.' },
-      { q: 'How do I pay?', a: 'No online payment is needed for tours. We confirm on WhatsApp and share payment options.' },
+      { q: 'How do I pay?', a: 'No online payment is needed. We confirm on WhatsApp and share payment options.' },
     ],
     addons: [{ key: 'private', label: 'Private car & guide', sub: 'Up to 4 guests', price: 500, per: 'booking' }],
     groupType: 'Small group (private available)',
@@ -110,14 +110,14 @@ const byCategory: Record<string, Partial2> = {
   // tickets & theme parks
   'tickets': {
     features: [
-      { icon: 'zap', label: 'Instant e-ticket' }, { icon: 'ticket', label: 'Mobile entry' },
-      { icon: 'calendar', label: 'Choose your date' }, { icon: 'shield', label: 'Secure payment' },
+      { icon: 'check', label: 'No prepayment' }, { icon: 'ticket', label: 'Mobile entry' },
+      { icon: 'calendar', label: 'Choose your date' }, { icon: 'headset', label: 'Confirmed on WhatsApp' },
     ],
-    inclusions: ['Official entry ticket for the selected date', 'E-ticket by email and WhatsApp'],
+    inclusions: ['Official entry ticket for the selected date', 'E-ticket by email and WhatsApp after confirmation'],
     exclusions: ['Transport (ask us for a transfer)', 'Food and drinks'],
     info: ['Show the e-ticket on your phone at the entrance; printing is not needed.', 'Children under 3 usually enter free; carry ID for proof of age.', 'Arrive 15 minutes before your time slot.'],
     faqs: [
-      { q: 'When do I receive my ticket?', a: 'Immediately after payment, by email and WhatsApp.' },
+      { q: 'When do I receive my ticket?', a: 'Once we confirm your booking and payment, by email and WhatsApp.' },
       { q: 'Can I change my date?', a: 'Message us on WhatsApp at least 48 hours before your visit and we’ll check availability.' },
     ],
     addons: [],
@@ -125,14 +125,14 @@ const byCategory: Record<string, Partial2> = {
   },
   'theme-parks': {
     features: [
-      { icon: 'zap', label: 'Instant e-ticket' }, { icon: 'ferris', label: 'Full-day access' },
-      { icon: 'calendar', label: 'Choose your date' }, { icon: 'shield', label: 'Secure payment' },
+      { icon: 'check', label: 'No prepayment' }, { icon: 'ferris', label: 'Full-day access' },
+      { icon: 'calendar', label: 'Choose your date' }, { icon: 'headset', label: 'Confirmed on WhatsApp' },
     ],
-    inclusions: ['Full-day park admission for the selected date', 'Access to all standard rides and shows', 'E-ticket by email and WhatsApp'],
+    inclusions: ['Full-day park admission for the selected date', 'Access to all standard rides and shows', 'E-ticket by email and WhatsApp after confirmation'],
     exclusions: ['Express / fast-track passes', 'Food, drinks and lockers', 'Transport (ask us for a transfer)'],
     info: ['Some rides have height and age restrictions.', 'Children under 3 usually enter free; carry ID.', 'Opening hours vary by season; check before you go.'],
     faqs: [
-      { q: 'When do I receive my ticket?', a: 'Immediately after payment, by email and WhatsApp.' },
+      { q: 'When do I receive my ticket?', a: 'Once we confirm your booking and payment, by email and WhatsApp.' },
       { q: 'Can I combine parks?', a: 'Yes. Message us for multi-park tickets and transfers from your hotel.' },
     ],
     addons: [],
@@ -162,7 +162,7 @@ function defaultOverview(t: Tour): string[] {
   return [
     `${t.title} is one of our most loved experiences in ${t.location}. ${t.highlights.join(', ')}.`,
     t.type === 'ticket'
-      ? 'Book online in a few clicks, pay securely and receive your e-ticket instantly on email and WhatsApp.'
+      ? 'Send a booking request in under a minute. We confirm availability on WhatsApp and send your e-tickets, with no prepayment needed.'
       : 'Send a booking request in under a minute. Our team confirms your booking and pickup time on WhatsApp, with no prepayment needed.',
   ];
 }

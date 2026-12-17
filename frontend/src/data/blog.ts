@@ -56,7 +56,7 @@ export const posts: Post[] = [
       { h: 'Daytime', p: ['Clear views across the city, the coastline and the desert beyond. Great for spotting landmarks.'] },
       { h: 'Sunset', p: ['The most popular slot: watch the city turn gold and then light up. These times sell out first, so book early.'] },
       { h: 'Evening', p: ['Sparkling city lights and the fountain show below. A relaxed option after dinner at Dubai Mall.'] },
-      { h: 'Book online', p: ['Buy your ticket online, choose your time slot and receive your e-ticket instantly by email and WhatsApp.'] },
+      { h: 'Book with us', p: ['Send us a booking request with your date and time slot. We confirm availability on WhatsApp and send your e-ticket by email and WhatsApp.'] },
     ],
   },
   {

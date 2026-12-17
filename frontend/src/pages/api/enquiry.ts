@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { tours } from '../../data/tours';
 import { getDetails } from '../../data/details';
 import { newRef, save } from '../../lib/store';
-import { dayStatus, isoDate } from '../../lib/availability';
+import { dayStatus, slotStatus, isoDate } from '../../lib/availability';
 import { dataSource, postApi } from '../../lib/data';
 
 const json = (body: unknown, status = 200) =>
@@ -13,7 +13,7 @@ const int = (v: unknown, min: number, max: number) => {
   const n = Math.floor(Number(v)); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : min;
 };
 
-/** Tour booking request — no payment. Totals are recomputed here, never trusted from the browser. */
+/** Booking request for a tour or tickets — no payment. Totals are recomputed here, never trusted from the browser. */
 export const POST: APIRoute = async ({ request }) => {
   let b: Record<string, unknown>;
   try { b = await request.json(); } catch { return json({ ok: false, error: 'Invalid request' }, 400); }
@@ -29,22 +29,28 @@ export const POST: APIRoute = async ({ request }) => {
     }
   }
 
-  const tour = tours.find(t => t.slug === str(b.slug) && t.type === 'tour');
-  if (!tour) return json({ ok: false, error: 'Tour not found' }, 404);
+  const tour = tours.find(t => t.slug === str(b.slug));
+  if (!tour) return json({ ok: false, error: 'Experience not found' }, 404);
+  const isTicket = tour.type === 'ticket';
 
   const name = str(b.name, 100), email = str(b.email, 150), phone = str(b.phone, 40), date = str(b.date, 10);
   if (!name || !phone) return json({ ok: false, error: 'Name and WhatsApp number are required' }, 422);
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ ok: false, error: 'Please enter a valid email' }, 422);
   if (!/^[+\d][\d\s()-]{6,}$/.test(phone)) return json({ ok: false, error: 'Please enter a valid phone number' }, 422);
-  const tmr = new Date(); tmr.setDate(tmr.getDate() + 1);
+  const tmr = new Date(); tmr.setDate(tmr.getDate() + (isTicket ? 0 : 1)); // tours: book a day ahead
   const minIso = isoDate(tmr);
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date < minIso) return json({ ok: false, error: 'Please choose a valid future date' }, 422);
   if (dayStatus(tour.slug, date, minIso) === 'soldout') return json({ ok: false, error: 'Sorry, that date is fully booked. Please choose another date' }, 409);
 
   const d = getDetails(tour);
+  const time = str(b.time, 10);
+  if (isTicket && d.timeSlots.length) {
+    if (!d.timeSlots.includes(time)) return json({ ok: false, error: 'Please choose a visit time' }, 422);
+    if (slotStatus(tour.slug, date, time) === 'soldout') return json({ ok: false, error: 'That time slot is sold out. Please pick another time' }, 409);
+  }
   const qty = { adult: int(b.adult, 1, 30), child: int(b.child, 0, 30), infant: int(b.infant, 0, 30) };
   const addonKeys = Array.isArray(b.addons) ? b.addons.map(x => String(x)) : [];
-  const addons = d.addons.filter(a => addonKeys.includes(a.key));
+  const addons = isTicket ? [] : d.addons.filter(a => addonKeys.includes(a.key));
   const pax = qty.adult + qty.child;
   const total =
     d.prices.reduce((s, p) => s + p.price * qty[p.key], 0) +
@@ -53,7 +59,7 @@ export const POST: APIRoute = async ({ request }) => {
   const ref = newRef('DV');
   await save('enquiries', {
     ref, createdAt: new Date().toISOString(), status: 'new',
-    tour: { slug: tour.slug, title: tour.title }, date, qty, addons: addons.map(a => a.key),
+    tour: { slug: tour.slug, title: tour.title, type: tour.type }, date, time: time || null, qty, addons: addons.map(a => a.key),
     estimatedTotal: total, currency: 'AED',
     customer: { name, email, phone, hotel: str(b.hotel), notes: str(b.notes, 1000) },
   });

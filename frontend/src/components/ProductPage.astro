@@ -19,7 +19,7 @@ const facts = [
   { icon: 'clock', label: 'Duration', value: tour.duration },
   tour.timing ? { icon: 'sun', label: 'Timing', value: tour.timing } : null,
   { icon: 'pin', label: 'Location', value: tour.location },
-  isTicket ? { icon: 'zap', label: 'Confirmation', value: 'Instant e-ticket' } : { icon: 'car', label: 'Pickup', value: tour.pickup ? 'Hotel pickup included' : 'Meet on site' },
+  isTicket ? { icon: 'headset', label: 'Confirmation', value: 'Confirmed on WhatsApp' } : { icon: 'car', label: 'Pickup', value: tour.pickup ? 'Hotel pickup included' : 'Meet on site' },
   { icon: 'users', label: 'Type', value: d.groupType },
   { icon: 'headset', label: 'Language', value: d.language },
 ].filter(Boolean) as { icon: string; label: string; value: string }[];
@@ -48,12 +48,12 @@ const sections = [
         <div class="flex flex-wrap items-center gap-2">
           {tour.badge && <span class="rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">{tour.badge}</span>}
           <span class:list={['rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide', isTicket ? 'bg-green-50 text-brand-green' : 'bg-orange-50 text-brand-sand-dark']}>
-            {isTicket ? 'Instant e-ticket' : 'No prepayment'}
+            No prepayment
           </span>
         </div>
         <h1 class="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{tour.title}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          <span class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} reviews)</span></span>
+          {tour.reviews > 0 && <span class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} reviews)</span></span>}
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="pin" size={15} />{tour.location}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="clock" size={15} />{tour.duration}</span>
         </div>

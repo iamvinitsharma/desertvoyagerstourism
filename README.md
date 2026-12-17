@@ -2,8 +2,8 @@
 
 New website for Desert Voyagers Tourism LLC (Abu Dhabi): desert safaris, city tours and attraction tickets.
 
-- **Tours** are booked by request (no online payment). The team confirms on WhatsApp.
-- **Tickets** are bought online (date, time slot, cart, checkout). Payment via Network International (N-Genius) is in demo mode until the backend is connected.
+- **Tours and tickets** are booked by request: no payment gateway and no prepayment. Guests pick a date (and a visit time for tickets), and the team confirms availability and payment on WhatsApp.
+- Requests appear in the admin under **Booking requests**.
 
 ## Structure
 

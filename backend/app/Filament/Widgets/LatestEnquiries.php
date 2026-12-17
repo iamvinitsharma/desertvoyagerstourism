@@ -11,7 +11,7 @@ use Filament\Widgets\TableWidget;
 class LatestEnquiries extends TableWidget
 {
     protected static ?int $sort = 3;
-    protected static ?string $heading = 'Latest tour requests';
+    protected static ?string $heading = 'Latest booking requests';
     protected int|string|array $columnSpan = 'full';
 
     public function table(Table $table): Table
@@ -22,8 +22,8 @@ class LatestEnquiries extends TableWidget
             ->recordUrl(fn (Enquiry $r) => EnquiryResource::getUrl('view', ['record' => $r]))
             ->columns([
                 TextColumn::make('ref')->weight('semibold')->fontFamily('mono'),
-                TextColumn::make('tour_title')->label('Tour')->limit(38),
-                TextColumn::make('date')->label('Tour date')->date('D, d M'),
+                TextColumn::make('tour_title')->label('Tour / ticket')->limit(38),
+                TextColumn::make('date')->label('Date')->date('D, d M'),
                 TextColumn::make('customer_name')->label('Customer')->description(fn (Enquiry $r) => $r->phone),
                 TextColumn::make('guests'),
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => Enquiry::STATUSES[$state] ?? $state)

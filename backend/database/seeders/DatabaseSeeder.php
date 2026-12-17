@@ -27,7 +27,8 @@ class DatabaseSeeder extends Seeder
         $this->catalog($data);
         $this->content($data);
         $this->settings($data);
-        $this->demoBookings();
+        // No demo bookings or sample reviews: the client asked for no dummy figures on the live site.
+        // To fill a local dashboard for testing only, call $this->demoBookings() manually.
     }
 
     /** Admin login from ADMIN_EMAIL / ADMIN_PASSWORD in .env */
@@ -151,7 +152,7 @@ class DatabaseSeeder extends Seeder
             'email' => $s['email'], 'hours' => $s['hours'], 'address' => $s['address'],
             'facebook' => $s['social']['facebook'], 'instagram' => $s['social']['instagram'], 'youtube' => $s['social']['youtube'],
             'award_name' => $s['award']['name'], 'award_year' => $s['award']['year'], 'award_url' => $s['award']['href'],
-            'rating_average' => $data['reviewSummary']['average'], 'rating_total' => $data['reviewSummary']['total'],
+            'rating_average' => $data['reviewSummary']['average'] ?: null, 'rating_total' => $data['reviewSummary']['total'] ?: null,
             'notification_email' => $s['email'],
         ]);
     }

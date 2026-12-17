@@ -31,11 +31,13 @@ const cat = categories.find(c => c.slug === tour.category);
   </a>
 
   <div class="flex flex-1 flex-col p-4 sm:p-5">
-    <div class="flex items-center gap-1.5 text-sm">
-      <Icon name="star" size={15} class="text-amber-400" />
-      <span class="font-semibold">{tour.rating.toFixed(1)}</span>
-      <span class="text-ink-soft">({tour.reviews})</span>
-    </div>
+    {tour.reviews > 0 && (
+      <div class="flex items-center gap-1.5 text-sm">
+        <Icon name="star" size={15} class="text-amber-400" />
+        <span class="font-semibold">{tour.rating.toFixed(1)}</span>
+        <span class="text-ink-soft">({tour.reviews})</span>
+      </div>
+    )}
     <h3 class="mt-1.5 line-clamp-2 font-display text-[17px] font-semibold leading-snug">
       <a href={href} class="hover:text-brand-blue">{tour.title}</a>
     </h3>
@@ -43,9 +45,7 @@ const cat = categories.find(c => c.slug === tour.category);
     <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-ink-soft">
       <li class="flex items-center gap-1.5"><Icon name="clock" size={14} />{tour.duration}</li>
       {tour.pickup && <li class="flex items-center gap-1.5"><Icon name="car" size={14} />Hotel pickup</li>}
-      {tour.type === 'ticket'
-        ? <li class="flex items-center gap-1.5 text-brand-green"><Icon name="zap" size={14} />Instant e-ticket</li>
-        : <li class="flex items-center gap-1.5 text-brand-green"><Icon name="check" size={14} />No prepayment</li>}
+      <li class="flex items-center gap-1.5 text-brand-green"><Icon name="check" size={14} />No prepayment</li>
     </ul>
 
     <div class="mt-auto flex items-end justify-between gap-2 border-t border-dashed border-line pt-4">
@@ -56,7 +56,7 @@ const cat = categories.find(c => c.slug === tour.category);
         <p class="whitespace-nowrap font-display text-xl font-bold text-ink">{formatAED(tour.price)}</p>
         <p class="text-[11px] text-ink-soft">per {tour.type === 'ticket' ? 'ticket' : 'person'}</p>
       </div>
-      <a href={href} class="btn-primary shrink-0 whitespace-nowrap !px-4">{tour.type === 'ticket' ? 'Buy Tickets' : 'Book Now'}</a>
+      <a href={href} class="btn-primary shrink-0 whitespace-nowrap !px-4">Book Now</a>
     </div>
   </div>
 </article>

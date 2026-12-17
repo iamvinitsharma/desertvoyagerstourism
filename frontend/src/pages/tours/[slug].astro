@@ -1,7 +1,7 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ProductPage from '../../components/ProductPage.astro';
-import TourEnquiry from '../../components/TourEnquiry.astro';
+import BookingRequest from '../../components/BookingRequest.astro';
 import { tours } from '../../data/tours';
 import { getDetails } from '../../data/details';
 import { getAvailability } from '../../lib/data';
@@ -25,6 +25,6 @@ const related = [
 ---
 <Layout title={`${tour.title} | Desert Voyagers Tourism`} description={`${tour.title} in ${tour.location}: ${tour.highlights.join(', ')}. From AED ${tour.price}. Hotel pickup, no prepayment.`} bodyClass="has-cta">
   <ProductPage tour={tour} details={details} related={related} ctaLabel="Book now">
-    <TourEnquiry slot="sidebar" tour={tour} details={details} availability={availability} />
+    <BookingRequest slot="sidebar" tour={tour} details={details} availability={availability} />
   </ProductPage>
 </Layout>

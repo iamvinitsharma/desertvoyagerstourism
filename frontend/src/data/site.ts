@@ -29,7 +29,6 @@ export const nav = [
   { label: 'Desert Safari', href: '/tours?category=desert-safari' },
   { label: 'City Tours', href: '/tours?category=city-tours' },
   { label: 'Tickets', href: '/tickets' },
-  { label: 'Adventures', href: '/tours?category=adventure' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
 ];

@@ -32,9 +32,9 @@ use UnitEnum;
 class EnquiryResource extends Resource
 {
     protected static ?string $model = Enquiry::class;
-    protected static ?string $slug = 'tour-requests';
-    protected static ?string $navigationLabel = 'Tour requests';
-    protected static ?string $modelLabel = 'tour request';
+    protected static ?string $slug = 'booking-requests';
+    protected static ?string $navigationLabel = 'Booking requests';
+    protected static ?string $modelLabel = 'booking request';
     protected static ?string $recordTitleAttribute = 'ref';
     protected static string|BackedEnum|null $navigationIcon = Heroicon::OutlinedInboxArrowDown;
     protected static string|UnitEnum|null $navigationGroup = 'Bookings';
@@ -80,7 +80,8 @@ class EnquiryResource extends Resource
         return $schema->components([
             Section::make('Booking')->columns(3)->columnSpanFull()->schema([
                 Select::make('status')->options(Enquiry::STATUSES)->required(),
-                DatePicker::make('date')->label('Tour date')->native(false)->required(),
+                DatePicker::make('date')->label('Date')->native(false)->required(),
+                TextInput::make('time_slot')->label('Visit time')->placeholder('Tickets only'),
                 TextInput::make('pickup_time')->placeholder('3:30 pm from hotel lobby'),
                 TextInput::make('adults')->numeric()->minValue(1),
                 TextInput::make('children')->numeric()->minValue(0),
@@ -105,8 +106,8 @@ class EnquiryResource extends Resource
         return $schema->components([
             Grid::make(3)->columnSpanFull()->schema([
                 Section::make('Booking')->columnSpan(2)->columns(2)->schema([
-                    TextEntry::make('tour_title')->label('Tour')->weight('semibold')->columnSpanFull(),
-                    TextEntry::make('date')->label('Tour date')->date('l, d F Y'),
+                    TextEntry::make('tour_title')->label('Tour / ticket')->weight('semibold')->columnSpanFull(),
+                    TextEntry::make('date')->label('Date')->date('l, d F Y')->suffix(fn (Enquiry $r) => $r->time_slot ? ' at ' . $r->time_slot : ''),
                     TextEntry::make('guests')->label('Guests'),
                     TextEntry::make('addons')->label('Extras')->placeholder('None')->badge()->color('gray'),
                     TextEntry::make('estimated_total')->label('Estimated total')->money('AED')->weight('bold'),
@@ -132,10 +133,13 @@ class EnquiryResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
             ->columns([
                 TextColumn::make('ref')->label('Ref')->searchable()->copyable()->weight('semibold')->fontFamily('mono'),
-                TextColumn::make('tour_title')->label('Tour')->wrap()->searchable()->limit(40),
-                TextColumn::make('date')->label('Tour date')->date('D, d M')->sortable()
+                TextColumn::make('tour_title')->label('Tour / ticket')->wrap()->searchable()->limit(40)
+                    ->description(fn (Enquiry $r) => $r->product?->type === 'ticket' ? 'Tickets' : 'Tour'),
+                TextColumn::make('date')->label('Date')->date('D, d M')->sortable()
+                    ->description(fn (Enquiry $r) => $r->time_slot)
                     ->color(fn (Enquiry $r) => $r->date->isToday() ? 'warning' : null),
                 TextColumn::make('guests'),
                 TextColumn::make('customer_name')->label('Customer')->searchable(['customer_name', 'phone', 'email'])
@@ -147,8 +151,8 @@ class EnquiryResource extends Resource
             ])
             ->filters([
                 SelectFilter::make('status')->options(Enquiry::STATUSES)->multiple(),
-                Filter::make('upcoming')->label('Upcoming tours')->query(fn (Builder $query) => $query->whereDate('date', '>=', today())),
-                Filter::make('today')->label('Tours today')->query(fn (Builder $query) => $query->whereDate('date', today())),
+                Filter::make('upcoming')->label('Upcoming')->query(fn (Builder $query) => $query->whereDate('date', '>=', today())),
+                Filter::make('today')->label('Today')->query(fn (Builder $query) => $query->whereDate('date', today())),
             ])
             ->recordActions([
                 Action::make('whatsapp')->label('WhatsApp')->icon('heroicon-o-chat-bubble-oval-left')->color('success')

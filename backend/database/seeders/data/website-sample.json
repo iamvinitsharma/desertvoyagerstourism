@@ -29,12 +29,6 @@
       "name": "Cruises & Water",
       "icon": "waves",
       "blurb": "Dhow dinners & kayaking"
-    },
-    {
-      "slug": "adventure",
-      "name": "Adventures",
-      "icon": "mountain",
-      "blurb": "Buggies, quads & sunrise"
     }
   ],
   "products": [
@@ -48,10 +42,8 @@
       "duration": "6 hours",
       "timing": "3:00 pm – 9:00 pm",
       "price": 170,
-      "oldPrice": 220,
-      "rating": 4.9,
-      "reviews": 412,
-      "badge": "Best Seller",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -225,9 +217,8 @@
       "duration": "3–4 hours",
       "timing": "8:00 am – 11:30 am",
       "price": 260,
-      "oldPrice": 310,
-      "rating": 4.8,
-      "reviews": 198,
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -368,10 +359,8 @@
       "duration": "Overnight",
       "timing": "3:30 pm – 10:00 am",
       "price": 450,
-      "oldPrice": 500,
-      "rating": 4.9,
-      "reviews": 96,
-      "badge": "Limited Offer",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": false,
@@ -512,10 +501,8 @@
       "duration": "8.5 hours",
       "timing": "9:00 am – 5:30 pm",
       "price": 300,
-      "oldPrice": 350,
-      "rating": 4.8,
-      "reviews": 254,
-      "badge": "Featured",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -641,9 +628,8 @@
       "duration": "4.5 hours",
       "timing": "8:30 am – 1:00 pm",
       "price": 150,
-      "oldPrice": 200,
-      "rating": 4.7,
-      "reviews": 187,
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -769,9 +755,8 @@
       "duration": "10 hours",
       "timing": "8:30 am – 6:30 pm",
       "price": 330,
-      "oldPrice": 370,
-      "rating": 4.7,
-      "reviews": 88,
+      "rating": 0,
+      "reviews": 0,
       "featured": false,
       "pickup": true,
       "instant": true,
@@ -898,10 +883,8 @@
       "duration": "9 hours",
       "timing": "11:00 am – 8:00 pm",
       "price": 450,
-      "oldPrice": 500,
-      "rating": 4.8,
-      "reviews": 143,
-      "badge": "Best Seller",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -1019,128 +1002,17 @@
       "cover_image": "media/dubai-mall-fountain-show-jpg.webp"
     },
     {
-      "slug": "dune-buggy-tour",
-      "type": "tour",
-      "title": "Dune Buggy Adventure Tour",
-      "category": "adventure",
-      "location": "Abu Dhabi",
-      "image": "/images/tours/image-for-dune-buggy-tour1-scaled.webp",
-      "duration": "3 hours",
-      "timing": "8:00 am – 11:00 am",
-      "price": 1838,
-      "oldPrice": 1870,
-      "rating": 4.9,
-      "reviews": 61,
-      "badge": "New",
-      "featured": true,
-      "pickup": true,
-      "instant": false,
-      "highlights": [
-        "Self-drive buggy",
-        "Safety gear & briefing",
-        "Pro guide"
-      ],
-      "sort_order": 7,
-      "details": {
-        "gallery": [
-          "media/image-for-dune-buggy-tour1-scaled.webp",
-          "media/image-for-sunrise-safari1.png",
-          "media/image-for-half-day-desert-safari.png",
-          "media/image-for-morning-desert-safari.png"
-        ],
-        "overview": [
-          "Dune Buggy Adventure Tour is one of our most loved experiences in Abu Dhabi. Self-drive buggy, Safety gear & briefing, Pro guide.",
-          "Send a booking request in under a minute. Our team confirms your booking and pickup time on WhatsApp, with no prepayment needed."
-        ],
-        "features": [
-          {
-            "icon": "car",
-            "label": "Hotel pickup"
-          },
-          {
-            "icon": "mountain",
-            "label": "Desert adventure"
-          },
-          {
-            "icon": "shield",
-            "label": "Safety gear included"
-          },
-          {
-            "icon": "users",
-            "label": "Expert guide"
-          }
-        ],
-        "inclusions": [
-          "Hotel pickup & drop-off",
-          "Safety briefing and gear",
-          "Professional desert guide",
-          "Water"
-        ],
-        "exclusions": [
-          "Personal expenses",
-          "Tips"
-        ],
-        "itinerary": [],
-        "pickup": {
-          "areas": "Hotels and malls in Abu Dhabi city",
-          "time": "Pickup time is confirmed on WhatsApp the day before"
-        },
-        "info": [
-          "Drivers must be 18+ with a valid driving licence.",
-          "Wear closed shoes and comfortable clothing."
-        ],
-        "cancellation": [
-          "Free cancellation up to 24 hours before the tour start time.",
-          "Cancellations within 24 hours and no-shows are non-refundable.",
-          "Tours may be rescheduled due to weather; you can choose another date or a full refund."
-        ],
-        "faqs": [
-          {
-            "q": "Do I need experience?",
-            "a": "No. Your guide gives a full briefing and leads the group at a comfortable pace."
-          }
-        ],
-        "language": "English, Arabic",
-        "groupType": "Small group",
-        "prices": [
-          {
-            "key": "adult",
-            "label": "Adult",
-            "sub": "Age 12+",
-            "price": 1838
-          },
-          {
-            "key": "child",
-            "label": "Child",
-            "sub": "Age 3–11",
-            "price": 1379
-          },
-          {
-            "key": "infant",
-            "label": "Infant",
-            "sub": "Under 3",
-            "price": 0
-          }
-        ],
-        "addons": [],
-        "timeSlots": [],
-        "minGuests": 1
-      },
-      "cover_image": "media/image-for-dune-buggy-tour1-scaled.webp"
-    },
-    {
       "slug": "sunrise-safari",
       "type": "tour",
       "title": "Sunrise Desert Safari",
-      "category": "adventure",
+      "category": "desert-safari",
       "location": "Abu Dhabi",
       "image": "/images/tours/image-for-sunrise-safari1.png",
       "duration": "4 hours",
       "timing": "5:00 am – 9:00 am",
       "price": 200,
-      "oldPrice": 250,
-      "rating": 4.8,
-      "reviews": 72,
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": true,
       "instant": true,
@@ -1149,13 +1021,14 @@
         "Camel ride",
         "Breakfast"
       ],
-      "sort_order": 8,
+      "sort_order": 7,
       "details": {
         "gallery": [
           "media/image-for-sunrise-safari1.png",
-          "media/image-for-dune-buggy-tour1-scaled.webp",
           "media/image-for-half-day-desert-safari.png",
-          "media/image-for-morning-desert-safari.png"
+          "media/image-for-morning-desert-safari.png",
+          "media/image-for-overnight-desert-safari1-jpg.webp",
+          "media/image-for-dune-buggy-tour1-scaled.webp"
         ],
         "overview": [
           "Sunrise Desert Safari is one of our most loved experiences in Abu Dhabi. Sunrise over the dunes, Camel ride, Breakfast.",
@@ -1164,39 +1037,45 @@
         "features": [
           {
             "icon": "car",
-            "label": "Hotel pickup"
+            "label": "Hotel pickup by 4x4"
+          },
+          {
+            "icon": "sun",
+            "label": "Desert sunset"
           },
           {
             "icon": "mountain",
-            "label": "Desert adventure"
-          },
-          {
-            "icon": "shield",
-            "label": "Safety gear included"
+            "label": "Dune bashing"
           },
           {
             "icon": "users",
-            "label": "Expert guide"
+            "label": "Shared or private"
           }
         ],
         "inclusions": [
-          "Hotel pickup & drop-off",
-          "Safety briefing and gear",
-          "Professional desert guide",
-          "Water"
+          "Hotel or mall pickup & drop-off in a 4x4",
+          "Dune bashing with a licensed desert driver",
+          "Sandboarding",
+          "Short camel ride",
+          "Arabic coffee, tea & dates",
+          "Henna painting",
+          "Water & soft drinks"
         ],
         "exclusions": [
-          "Personal expenses",
-          "Tips"
+          "Quad biking (available as an add-on)",
+          "Alcoholic drinks",
+          "Tips and personal expenses"
         ],
         "itinerary": [],
         "pickup": {
-          "areas": "Hotels and malls in Abu Dhabi city",
-          "time": "Pickup time is confirmed on WhatsApp the day before"
+          "areas": "Hotels and malls in Abu Dhabi city, Yas Island and Saadiyat",
+          "time": "Exact pickup time is confirmed on WhatsApp the day before"
         },
         "info": [
-          "Drivers must be 18+ with a valid driving licence.",
-          "Wear closed shoes and comfortable clothing."
+          "Avoid heavy meals 1–2 hours before dune bashing.",
+          "Wear comfortable clothes, sunglasses and closed shoes.",
+          "Dune bashing is not recommended for pregnant guests, guests with back problems or children under 3.",
+          "Vehicles are shared with other guests unless you book a private car."
         ],
         "cancellation": [
           "Free cancellation up to 24 hours before the tour start time.",
@@ -1205,12 +1084,24 @@
         ],
         "faqs": [
           {
-            "q": "Do I need experience?",
-            "a": "No. Your guide gives a full briefing and leads the group at a comfortable pace."
+            "q": "Is the safari suitable for children?",
+            "a": "Yes. Children aged 3+ can join. For very young children we recommend a gentle drive. Let us know in your booking notes."
+          },
+          {
+            "q": "What should I wear?",
+            "a": "Light, comfortable clothes, closed shoes and sunglasses. Evenings in winter can be cool, so bring a light jacket."
+          },
+          {
+            "q": "Can I book a private car?",
+            "a": "Yes. Choose the Private 4x4 add-on and the whole vehicle is for your group."
+          },
+          {
+            "q": "How do I pay?",
+            "a": "No online payment is needed for tours. We confirm your booking on WhatsApp and share the payment options."
           }
         ],
         "language": "English, Arabic",
-        "groupType": "Small group",
+        "groupType": "Shared group (private available)",
         "prices": [
           {
             "key": "adult",
@@ -1231,7 +1122,22 @@
             "price": 0
           }
         ],
-        "addons": [],
+        "addons": [
+          {
+            "key": "private",
+            "label": "Private 4x4 for your group",
+            "sub": "Up to 6 guests",
+            "price": 650,
+            "per": "booking"
+          },
+          {
+            "key": "quad",
+            "label": "Quad bike (30 min)",
+            "sub": "Per rider",
+            "price": 150,
+            "per": "person"
+          }
+        ],
         "timeSlots": [],
         "minGuests": 1
       },
@@ -1246,9 +1152,8 @@
       "image": "/images/tours/louvre-museum-jpg.webp",
       "duration": "Flexible",
       "price": 63,
-      "rating": 4.9,
-      "reviews": 320,
-      "badge": "Best Seller",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": false,
       "instant": true,
@@ -1257,7 +1162,7 @@
         "Valid on chosen date",
         "Mobile ticket"
       ],
-      "sort_order": 9,
+      "sort_order": 8,
       "details": {
         "gallery": [
           "media/louvre-museum-jpg.webp"
@@ -1357,8 +1262,8 @@
       "image": "/images/tours/qasr-al-watan.png",
       "duration": "2–3 hours",
       "price": 65,
-      "rating": 4.8,
-      "reviews": 140,
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": false,
       "instant": true,
@@ -1367,7 +1272,7 @@
         "Instant e-ticket",
         "Mobile ticket"
       ],
-      "sort_order": 10,
+      "sort_order": 9,
       "details": {
         "gallery": [
           "media/qasr-al-watan.png"
@@ -1467,10 +1372,8 @@
       "image": "/images/tours/dubai-mall-fountain-show-jpg.webp",
       "duration": "1–2 hours",
       "price": 169,
-      "oldPrice": 189,
-      "rating": 4.9,
-      "reviews": 510,
-      "badge": "Featured",
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": false,
       "instant": true,
@@ -1479,7 +1382,7 @@
         "Instant e-ticket",
         "Skip the ticket line"
       ],
-      "sort_order": 11,
+      "sort_order": 10,
       "details": {
         "gallery": [
           "media/dubai-mall-fountain-show-jpg.webp"
@@ -1580,8 +1483,8 @@
       "location": "Yas Island",
       "duration": "Full day",
       "price": 345,
-      "rating": 4.8,
-      "reviews": 230,
+      "rating": 0,
+      "reviews": 0,
       "featured": true,
       "pickup": false,
       "instant": true,
@@ -1590,7 +1493,7 @@
         "Instant e-ticket",
         "Valid 1 day"
       ],
-      "sort_order": 12,
+      "sort_order": 11,
       "details": {
         "gallery": [],
         "overview": [
@@ -1689,8 +1592,8 @@
       "location": "Yas Island",
       "duration": "Full day",
       "price": 345,
-      "rating": 4.8,
-      "reviews": 175,
+      "rating": 0,
+      "reviews": 0,
       "featured": false,
       "pickup": false,
       "instant": true,
@@ -1699,7 +1602,7 @@
         "Instant e-ticket",
         "Valid 1 day"
       ],
-      "sort_order": 13,
+      "sort_order": 12,
       "details": {
         "gallery": [],
         "overview": [
@@ -1798,8 +1701,8 @@
       "location": "Yas Island",
       "duration": "Full day",
       "price": 310,
-      "rating": 4.7,
-      "reviews": 128,
+      "rating": 0,
+      "reviews": 0,
       "featured": false,
       "pickup": false,
       "instant": true,
@@ -1808,7 +1711,7 @@
         "Instant e-ticket",
         "Valid 1 day"
       ],
-      "sort_order": 14,
+      "sort_order": 13,
       "details": {
         "gallery": [],
         "overview": [
@@ -1900,93 +1803,15 @@
       "cover_image": null
     }
   ],
-  "reviews": [
-    {
-      "name": "Sarah M.",
-      "country": "United Kingdom",
-      "flag": "🇬🇧",
-      "date": "Oct 2026",
-      "tour": "Evening Desert Safari",
-      "tourHref": "/tours/evening-desert-safari",
-      "rating": 5,
-      "title": "Best evening of our holiday",
-      "text": "Pickup was right on time and our driver was brilliant: fun on the dunes but always safe. The sunset was unreal and the BBQ and fire show at camp were the perfect end. The kids still talk about the sandboarding."
-    },
-    {
-      "name": "Rahul & Priya",
-      "country": "India",
-      "flag": "🇮🇳",
-      "date": "Oct 2026",
-      "tour": "Full Day Abu Dhabi City Tour",
-      "tourHref": "/tours/full-day-abu-dhabi-city-tour",
-      "rating": 5,
-      "title": "Guide made the city come alive",
-      "text": "Our guide explained the history at every stop and gave us plenty of time for photos at the Grand Mosque and Qasr Al Watan. Comfortable car, cold water, zero stress. Highly recommend for first-timers."
-    },
-    {
-      "name": "Jonas K.",
-      "country": "Germany",
-      "flag": "🇩🇪",
-      "date": "Sep 2026",
-      "tour": "Burj Khalifa At The Top",
-      "tourHref": "/tickets/burj-khalifa-at-the-top",
-      "rating": 5,
-      "title": "Tickets on WhatsApp in seconds",
-      "text": "Booked the night before, paid online and the e-ticket arrived on WhatsApp straight away. No queue at the counter, we just scanned and went up. Easy."
-    },
-    {
-      "name": "Aisha A.",
-      "country": "Saudi Arabia",
-      "flag": "🇸🇦",
-      "date": "Sep 2026",
-      "tour": "Overnight Desert Safari",
-      "tourHref": "/tours/overnight-desert-safari",
-      "rating": 5,
-      "title": "Magical night under the stars",
-      "text": "The camp was clean and peaceful, dinner was delicious and waking up to the sunrise over the dunes was unforgettable. The team handled everything for our family."
-    },
-    {
-      "name": "Marie L.",
-      "country": "France",
-      "flag": "🇫🇷",
-      "date": "Aug 2026",
-      "tour": "Morning Desert Safari",
-      "tourHref": "/tours/morning-desert-safari",
-      "rating": 4,
-      "title": "Great morning in the desert",
-      "text": "Lovely red dunes and the camel farm was a highlight. It was hot by 11 am, so go early in summer. Friendly driver and good communication on WhatsApp before the tour."
-    },
-    {
-      "name": "Carlo D.",
-      "country": "Philippines",
-      "flag": "🇵🇭",
-      "date": "Aug 2026",
-      "tour": "Dune Buggy Adventure",
-      "tourHref": "/tours/dune-buggy-tour",
-      "rating": 5,
-      "title": "Pure adrenaline!",
-      "text": "Proper buggies, full safety briefing and the guide picked awesome routes for our group. Worth every dirham. We will book again for quad bikes next time."
-    },
-    {
-      "name": "Emily R.",
-      "country": "United States",
-      "flag": "🇺🇸",
-      "date": "Jul 2026",
-      "tour": "Louvre Abu Dhabi Entry Ticket",
-      "tourHref": "/tickets/louvre-abu-dhabi-tickets",
-      "rating": 5,
-      "title": "Smooth and simple",
-      "text": "Bought tickets on my phone in two minutes and walked straight in. The team also arranged a taxi back to our hotel when we asked on WhatsApp. Very helpful."
-    }
-  ],
+  "reviews": [],
   "reviewSummary": {
-    "average": 4.9,
-    "total": 412,
+    "average": 0,
+    "total": 0,
     "breakdown": [
-      92,
-      6,
-      1,
-      1,
+      0,
+      0,
+      0,
+      0,
       0
     ]
   },
@@ -2025,15 +1850,6 @@
       "tourHref": "/tours/modern-dubai-tour",
       "poster": "media/dubai-mall-fountain-show-jpg.webp",
       "duration": "0:28",
-      "youtube": "pgq0S8YABu0"
-    },
-    {
-      "title": "Buggy racing the dunes",
-      "guest": "Group from Philippines",
-      "tour": "Dune Buggy Adventure",
-      "tourHref": "/tours/dune-buggy-tour",
-      "poster": "media/image-for-dune-buggy-tour1-scaled.webp",
-      "duration": "0:36",
       "youtube": "pgq0S8YABu0"
     },
     {
@@ -2215,6 +2031,7 @@
     "phone": "+971 58 572 1121",
     "phoneHref": "tel:+971585721121",
     "whatsapp": "https://wa.me/971585721121?text=Hi%20Desert%20Voyagers%2C%20I%20would%20like%20to%20book%20a%20tour",
+    "whatsappNumber": "971585721121",
     "email": "info@desertvoyagerstourism.com",
     "hours": "Daily 10:00 am – 10:00 pm",
     "address": "Office 14, 2nd Floor, Omeir Bin Yousef Building, Hamdan Street, Abu Dhabi, UAE",

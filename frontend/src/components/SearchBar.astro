@@ -13,7 +13,7 @@ const index = tours.map(t => ({
   price: t.price,
   type: t.type,
 }));
-const popular = ['Desert Safari', 'Burj Khalifa', 'Abu Dhabi City Tour', 'Louvre Abu Dhabi', 'Ferrari World', 'Dune Buggy'];
+const popular = ['Desert Safari', 'Burj Khalifa', 'Abu Dhabi City Tour', 'Louvre Abu Dhabi', 'Ferrari World', 'Al Ain'];
 const cats = categories.map(c => ({ name: c.name, href: c.slug === 'tickets' ? '/tickets' : `/tours?category=${c.slug}` }));
 ---
 <form action="/tours" method="get" id="dv-search" autocomplete="off" role="search"

@@ -53,7 +53,7 @@ class SiteSettings extends Page
             ]),
             Section::make('Notifications')->schema([
                 TextInput::make('notification_email')->label('Send new bookings to')->email()
-                    ->helperText('Tour requests and ticket orders are emailed here.'),
+                    ->helperText('New booking requests are emailed here.'),
             ]),
         ]);
     }
