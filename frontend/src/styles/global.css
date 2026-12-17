@@ -66,3 +66,16 @@
 /* hide scrollbars on horizontal chip rows */
 .no-scrollbar { scrollbar-width: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* Rich text from the admin (CMS pages, blog posts) */
+@utility prose-dv {
+  & a { font-weight: 600; color: var(--color-brand-blue); }
+  & h2 { margin-top: 2rem; font-family: var(--font-display); font-size: 1.5rem; font-weight: 600; color: var(--color-ink); }
+  & h3 { margin-top: 1.5rem; font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; color: var(--color-ink); }
+  & p { margin-top: .75rem; font-size: 17px; line-height: 1.8; color: var(--color-ink-soft); }
+  & ul { margin-top: .75rem; list-style: disc; padding-left: 1.5rem; color: var(--color-ink-soft); }
+  & ol { margin-top: .75rem; list-style: decimal; padding-left: 1.5rem; color: var(--color-ink-soft); }
+  & li { margin-top: .375rem; }
+  & img { margin: 1.5rem 0; border-radius: 1rem; }
+  & > :first-child { margin-top: 0; }
+}

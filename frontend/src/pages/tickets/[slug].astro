@@ -2,9 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import ProductPage from '../../components/ProductPage.astro';
 import BookingRequest from '../../components/BookingRequest.astro';
-import { tours } from '../../data/tours';
+import { tours, formatAED } from '../../data/tours';
 import { getDetails } from '../../data/details';
 import { getAvailability } from '../../lib/data';
+import { productLd, breadcrumbLd, faqLd, productCrumbs } from '../../lib/seo';
 
 // Used only by the static GitHub Pages preview build (ignored when server-rendered).
 export function getStaticPaths() {
@@ -16,11 +17,21 @@ if (!tour) return Astro.rewrite('/404');
 if (tour.type !== 'ticket') return Astro.redirect(`/tours/${tour.slug}`, 301);
 
 const details = getDetails(tour);
-const availability = await getAvailability(tour.slug); // live admin rules (null = sample)
-const related = tours.filter(t => t.slug !== tour.slug && t.type === 'ticket').slice(0, 8);
+const availability = await getAvailability(tour.slug); // live admin rules (null = offline)
+// Related: same main category first, then products sharing any category
+const others = tours.filter(t => t.slug !== tour.slug);
+const related = [...new Set([
+  ...others.filter(t => t.category === tour.category),
+  ...others.filter(t => t.categories.some(c => tour.categories.includes(c))),
+])].slice(0, 8);
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const price = tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)}`;
+const title = tour.seo?.title || `${tour.title} | Desert Voyagers Tourism`;
+const description = tour.seo?.description || `${tour.title} in ${tour.location}. ${tour.highlights.slice(0, 3).join(', ')}. ${price}. Reserve now and pay later; we confirm on WhatsApp.`;
+const jsonLd = [productLd(origin, tour, details), breadcrumbLd(origin, productCrumbs(tour)), faqLd(details.faqs)].filter(Boolean) as Record<string, unknown>[];
 ---
-<Layout title={`${tour.title} | Desert Voyagers Tourism`} description={`Book ${tour.title} from AED ${tour.price}. Send a booking request, no prepayment; we confirm on WhatsApp.`} bodyClass="has-cta">
-  <ProductPage tour={tour} details={details} related={related} ctaLabel="Book tickets">
+<Layout title={title} description={description} image={tour.image} jsonLd={jsonLd} bodyClass="has-cta">
+  <ProductPage tour={tour} details={details} related={related} ctaLabel={tour.onRequest ? 'Enquire' : 'Book tickets'}>
     <BookingRequest slot="sidebar" tour={tour} details={details} availability={availability} />
   </ProductPage>
 </Layout>

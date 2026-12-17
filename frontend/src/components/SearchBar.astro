@@ -1,20 +1,20 @@
 ---
 import Icon from './Icon.astro';
-import { tours, categories } from '../data/tours';
+import { tours, getCategory, topCategories, productHref } from '../data/tours';
 import { site } from '../data/site';
 
 // Lightweight index for instant client-side suggestions (later: /api/search).
 const index = tours.map(t => ({
   title: t.title,
-  href: `/${t.type === 'ticket' ? 'tickets' : 'tours'}/${t.slug}`,
-  cat: categories.find(c => c.slug === t.category)?.name ?? '',
+  href: productHref(t),
+  cat: getCategory(t.category)?.name ?? '',
   loc: t.location,
   img: t.image ?? '',
-  price: t.price,
+  price: t.onRequest ? 0 : t.price,
   type: t.type,
 }));
-const popular = ['Desert Safari', 'Burj Khalifa', 'Abu Dhabi City Tour', 'Louvre Abu Dhabi', 'Ferrari World', 'Al Ain'];
-const cats = categories.map(c => ({ name: c.name, href: c.slug === 'tickets' ? '/tickets' : `/tours?category=${c.slug}` }));
+const popular = ['Grand Mosque', 'Desert Safari', 'Louvre Abu Dhabi', 'Burj Khalifa', 'Dubai City Tour', 'Al Ain'];
+const cats = topCategories().map(c => ({ name: c.name, href: c.href }));
 ---
 <form action="/tours" method="get" id="dv-search" autocomplete="off" role="search"
   class="relative mx-auto w-full max-w-4xl rounded-[28px] bg-white p-2 text-left shadow-2xl shadow-black/25 md:rounded-full">
@@ -159,9 +159,9 @@ const cats = categories.map(c => ({ name: c.name, href: c.slug === 'tickets' ? '
               <span class="block truncate text-[15px] font-semibold text-ink">${mark(it.title, words[0])}</span>
               <span class="block text-xs text-ink-soft">${esc(it.cat)} · ${esc(it.loc)}</span>
             </span>
-            <span class="shrink-0 text-right">
-              <span class="block text-[10px] uppercase text-ink-soft">From</span>
-              <span class="block whitespace-nowrap text-sm font-bold text-ink">AED ${it.price.toLocaleString('en-AE')}</span>
+            <span class="shrink-0 text-right">${it.price
+              ? `<span class="block text-[10px] uppercase text-ink-soft">From</span><span class="block whitespace-nowrap text-sm font-bold text-ink">AED ${it.price.toLocaleString('en-AE')}</span>`
+              : `<span class="block whitespace-nowrap text-xs font-semibold text-ink-soft">On request</span>`}
             </span>
           </a>
         </li>`).join('');

@@ -3,7 +3,9 @@
 import Icon from './Icon.astro';
 import { posts, formatDate } from '../data/blog';
 const [lead, ...rest] = posts;
+const fallback = '/images/tours/pexels-tommy-milanese-7891838-scaled.webp';
 ---
+{lead && (
 <section class="py-16 sm:py-20">
   <div class="container-x">
     <div class="flex flex-wrap items-end justify-between gap-4">
@@ -16,7 +18,7 @@ const [lead, ...rest] = posts;
 
     <div class="mt-8 grid gap-6 lg:grid-cols-[1.15fr_1fr]">
       <a href={`/blog/${lead.slug}`} class="blog-card group relative isolate flex min-h-[420px] flex-col justify-end overflow-hidden rounded-3xl p-7 text-white">
-        <img src={lead.image} alt="" loading="lazy" class="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
+        <img src={lead.image || fallback} alt={lead.title} loading="lazy" class="absolute inset-0 -z-10 size-full object-cover transition duration-700 group-hover:scale-105" />
         <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink/95 via-ink/40 to-transparent"></div>
         <span class="self-start rounded-full bg-brand-sand px-3 py-1 text-xs font-bold uppercase tracking-wide">{lead.category}</span>
         <h3 class="mt-4 max-w-lg font-display text-2xl font-semibold leading-snug sm:text-3xl">{lead.title}</h3>
@@ -31,7 +33,7 @@ const [lead, ...rest] = posts;
         {rest.slice(0, 3).map(p => (
           <a href={`/blog/${p.slug}`} class="blog-card group flex gap-4 rounded-3xl border border-line bg-white p-3 transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-ink/5">
             <span class="relative w-32 shrink-0 overflow-hidden rounded-2xl sm:w-40">
-              <img src={p.image} alt="" loading="lazy" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-110" />
+              <img src={p.image || fallback} alt={p.title} loading="lazy" class="absolute inset-0 size-full object-cover transition duration-500 group-hover:scale-110" />
             </span>
             <span class="flex min-w-0 flex-col py-1.5 pr-2">
               <span class="text-xs font-bold uppercase tracking-wide text-brand-sand">{p.category}</span>
@@ -45,3 +47,4 @@ const [lead, ...rest] = posts;
     </div>
   </div>
 </section>
+)}

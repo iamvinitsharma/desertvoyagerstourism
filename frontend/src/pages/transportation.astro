@@ -1,0 +1,121 @@
+---
+// Transportation landing page: services, our fleet (exterior & interior photos), routes, booking form, FAQs.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import CategoryIcon from '../components/CategoryIcon.astro';
+import VehicleCard from '../components/VehicleCard.astro';
+import TransferForm from '../components/TransferForm.astro';
+import FaqSection from '../components/FaqSection.astro';
+import { transport, faqs } from '../data/content';
+import { topCategories, formatAED } from '../data/tours';
+import { site, waLink } from '../data/site';
+import { breadcrumbLd } from '../lib/seo';
+
+const cat = topCategories().find(c => c.href === '/transportation');
+const services = transport.services;
+const serviceNames = Object.fromEntries(services.map(s => [s.slug, s.title]));
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const fromPrice = (r: typeof transport.routes[number]) => {
+  const p = r.prices.map(x => x.oneWay).filter(x => x > 0);
+  return p.length ? Math.min(...p) : 0;
+};
+const ld = [
+  breadcrumbLd(origin, [{ name: 'Home', href: '/' }, { name: cat?.name ?? 'Transportation', href: '/transportation' }]),
+  { '@context': 'https://schema.org', '@type': 'Service', serviceType: 'Private transfers & chauffeur services', provider: { '@id': `${origin}/#business` },
+    areaServed: 'United Arab Emirates', hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Transportation services', itemListElement: services.map(s => ({ '@type': 'Offer', itemOffered: { '@type': 'Service', name: s.title } })) } },
+];
+---
+<Layout title={cat?.seo?.title || 'Private Transfers & Chauffeur Services in Abu Dhabi | Desert Voyagers Tourism'}
+  description={cat?.seo?.description || 'Airport transfers, intercity transfers, hourly chauffeur services and luxury vehicles across the UAE. Choose your vehicle, book a transfer or request a quote.'}
+  image={cat?.image} jsonLd={ld}>
+
+  <!-- hero -->
+  <section class="relative isolate overflow-hidden bg-ink text-white">
+    {cat?.image && <img src={cat.image} alt={cat.imageAlt ?? ''} class="absolute inset-0 -z-10 size-full object-cover opacity-35" />}
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/85 to-ink/40"></div>
+    <div class="container-x py-14 sm:py-20">
+      <nav class="flex items-center gap-1.5 text-sm text-white/70" aria-label="Breadcrumb"><a href="/" class="hover:text-white">Home</a><Icon name="chevron-right" size={14} /><span class="text-white">Transportation</span></nav>
+      <div class="mt-4 max-w-3xl">
+        <p class="font-script text-3xl text-brand-sand">Private transportation & our fleet</p>
+        <h1 class="mt-1 font-display text-4xl font-semibold leading-tight sm:text-5xl">Travel in Comfort Across the UAE</h1>
+        <p class="mt-4 text-lg text-white/80">From airport transfers and private chauffeur services to luxury vehicles and group transportation, Desert Voyagers offers comfortable and reliable journeys across the UAE.</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#fleet" class="btn bg-white !px-6 !py-3.5 text-ink hover:bg-sand-100">Explore Our Fleet</a>
+          <a href="#book" class="btn-primary !px-6 !py-3.5">Book a Transfer <Icon name="arrow-right" size={16} /></a>
+          <a href={waLink('Hi Desert Voyagers, I would like a quote for a transfer')} target="_blank" rel="noopener" class="btn border border-white/30 !px-6 !py-3.5 text-white hover:bg-white/10"><Icon name="whatsapp" size={17} />Request a Quote</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- services -->
+  {services.length > 0 && (
+  <section class="py-16 sm:py-20">
+    <div class="container-x">
+      <div class="max-w-2xl"><p class="font-script text-3xl text-brand-sand-dark">Our services</p><h2 class="section-title mt-1">Transportation services</h2></div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {services.map(s => (
+          <article id={s.slug} class="flex scroll-mt-28 flex-col rounded-3xl border border-line bg-white p-6 transition hover:shadow-xl hover:shadow-ink/5">
+            <span class="grid size-12 place-items-center rounded-2xl bg-orange-50 text-brand-sand"><Icon name={s.icon || 'car'} size={22} /></span>
+            <h3 class="mt-4 font-display text-lg font-semibold">{s.title}</h3>
+            {s.summary && <p class="mt-1.5 text-sm leading-relaxed text-ink-soft">{s.summary}</p>}
+            <div class="mt-auto flex flex-wrap gap-2 pt-5">
+              <a href={`?service=${encodeURIComponent(s.title)}#book`} class="btn-primary !px-4 !py-2">{s.pricing === 'quote' ? 'Request a Quote' : 'Book Now'}</a>
+              <a href={waLink(`Hi Desert Voyagers, I'm interested in: ${s.title}`)} target="_blank" rel="noopener" class="btn-ghost !px-4 !py-2"><Icon name="whatsapp" size={15} />Ask</a>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+  )}
+
+  <!-- fleet -->
+  <section id="fleet" class="scroll-mt-24 bg-sand-50 py-16 sm:py-20">
+    <div class="container-x">
+      <div class="max-w-2xl"><p class="font-script text-3xl text-brand-sand-dark">Our fleet</p><h2 class="section-title mt-1">Choose your vehicle</h2>
+        <p class="mt-3 text-ink-soft">Every vehicle is driven by a professional chauffeur. Book directly or ask us for a quote.</p></div>
+      {transport.vehicles.length > 0 ? (
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          {transport.vehicles.map(v => <VehicleCard v={v} services={serviceNames} detailed />)}
+        </div>
+      ) : (
+        <div class="mt-8 flex flex-col items-center gap-3 rounded-3xl border border-dashed border-sand-200 bg-white p-10 text-center">
+          <CategoryIcon name="transport" size={56} class="text-brand-sand" />
+          <p class="max-w-md text-sm text-ink-soft">Tell us your group size and we will recommend the right vehicle.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- routes + booking form -->
+  <section class="py-16 sm:py-20">
+    <div class="container-x grid gap-10 lg:grid-cols-[0.8fr_1.6fr]">
+      <div>
+        <p class="font-script text-3xl text-brand-sand-dark">Book a transfer</p>
+        <h2 class="section-title mt-1">Transfers & chauffeur booking</h2>
+        <p class="mt-3 text-ink-soft">One-way and round-trip transfers, or a chauffeur by the hour, half day or full day. Where a route has no fixed price, we send you a quote.</p>
+        {transport.routes.length > 0 && (
+          <div class="mt-6 overflow-hidden rounded-2xl border border-line">
+            <p class="bg-sand-50 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-ink-soft">Popular routes</p>
+            <ul class="divide-y divide-line">
+              {transport.routes.map(r => (
+                <li class="flex items-center justify-between gap-3 px-4 py-3 text-sm">
+                  <span class="min-w-0"><span class="block font-semibold">{r.from} → {r.to}</span>{r.duration && <span class="text-xs text-ink-soft">{r.duration}</span>}</span>
+                  <span class="shrink-0 text-right text-sm">{fromPrice(r) ? <>from <b>{formatAED(fromPrice(r))}</b></> : <span class="text-ink-soft">Quote</span>}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <div class="mt-6 rounded-2xl bg-ink p-5 text-white">
+          <p class="font-semibold">Prefer to talk?</p>
+          <p class="mt-1 text-sm text-white/70">Call <a href={site.phoneHref} class="font-semibold text-white">{site.phone}</a> or message us on WhatsApp.</p>
+        </div>
+      </div>
+      <TransferForm />
+    </div>
+  </section>
+
+  <FaqSection faqs={faqs.transportation ?? []} title="Transportation FAQs" tone="sand" />
+</Layout>

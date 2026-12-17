@@ -8,7 +8,9 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class Enquiry extends Model
 {
     protected $guarded = [];
-    protected $casts = ['date' => 'date', 'addons' => 'array', 'estimated_total' => 'decimal:2'];
+    protected $casts = ['date' => 'date', 'addons' => 'array', 'details' => 'array', 'estimated_total' => 'decimal:2', 'discount' => 'decimal:2'];
+
+    public const KINDS = ['product' => 'Tour / ticket', 'transfer' => 'Transfer', 'layover' => 'Airport layover', 'custom' => 'Customised tour', 'contact' => 'Contact form'];
 
     public const STATUSES = [
         'new' => 'New', 'contacted' => 'Contacted', 'confirmed' => 'Confirmed',

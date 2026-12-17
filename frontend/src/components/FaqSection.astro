@@ -1,0 +1,30 @@
+---
+import Icon from './Icon.astro';
+import { faqLd } from '../lib/seo';
+interface Props { faqs: { q: string; a: string }[]; title?: string; eyebrow?: string; tone?: 'white' | 'sand'; schema?: boolean }
+const { faqs, title = 'Frequently asked questions', eyebrow = 'Good to know', tone = 'white', schema = true } = Astro.props;
+const ld = schema ? faqLd(faqs) : null;
+---
+{faqs.length > 0 && (
+<section class:list={['py-16 sm:py-20', tone === 'sand' && 'bg-sand-50']}>
+  <div class="container-x grid gap-10 lg:grid-cols-[0.8fr_1.4fr]">
+    <div>
+      <p class="font-script text-3xl text-brand-sand-dark">{eyebrow}</p>
+      <h2 class="section-title mt-1">{title}</h2>
+      <p class="mt-3 text-ink-soft">Can’t find your answer? Our team replies quickly on WhatsApp.</p>
+      <slot />
+    </div>
+    <div class="divide-y divide-line rounded-3xl border border-line bg-white px-6">
+      {faqs.map((f, i) => (
+        <details class="group py-5" open={i === 0}>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-[17px] font-semibold text-ink [&::-webkit-details-marker]:hidden">
+            {f.q}<span class="grid size-8 shrink-0 place-items-center rounded-full bg-sand-100 transition group-open:rotate-180"><Icon name="chevron-down" size={16} /></span>
+          </summary>
+          <p class="mt-2 leading-relaxed text-ink-soft">{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </div>
+  {ld && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+</section>
+)}

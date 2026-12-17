@@ -4,12 +4,47 @@ import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { site } from '../data/site';
 
-interface Props { title?: string; description?: string; bodyClass?: string }
+interface Props {
+  title?: string;
+  description?: string;
+  bodyClass?: string;
+  image?: string | null;      // share image (Open Graph)
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[]; // page-specific structured data
+}
 const {
-  title = `${site.name} | Desert Safari, City Tours & Attraction Tickets in the UAE`,
-  description = 'Book Abu Dhabi & Dubai city tours, desert safaris and attraction tickets with local experts. Send a booking request with no prepayment; we confirm on WhatsApp.',
+  title = `${site.name} | Abu Dhabi Sightseeing Tours, Desert Safaris & Private Transfers`,
+  description = 'Discover Abu Dhabi with local experts: private and small-group sightseeing tours, desert experiences, attraction tickets and premium transportation across the UAE. Reserve now, pay later.',
   bodyClass = '',
+  image = '/images/tours/sheikh-zayed-grand-mosque-jpg.webp',
+  noindex = false,
+  jsonLd,
 } = Astro.props;
+
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const canonical = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const abs = (u?: string | null) => (u ? (u.startsWith('http') ? u : origin + u) : undefined);
+
+// Business details for search engines and AI assistants
+const org = {
+  '@context': 'https://schema.org',
+  '@type': ['TravelAgency', 'LocalBusiness'],
+  '@id': `${origin}/#business`,
+  name: site.legalName,
+  alternateName: site.name,
+  url: origin,
+  logo: `${origin}/images/logo.png`,
+  image: abs(image),
+  telephone: site.phone,
+  email: site.email,
+  address: { '@type': 'PostalAddress', streetAddress: site.address, addressLocality: 'Abu Dhabi', addressCountry: 'AE', postOfficeBoxNumber: site.poBox?.replace(/\D+/g, '') || undefined },
+  areaServed: ['Abu Dhabi', 'Dubai', 'Al Ain', 'United Arab Emirates'],
+  openingHours: 'Mo-Su 10:00-22:00',
+  sameAs: [site.social.facebook, site.social.instagram, site.social.youtube, site.reviewLinks?.tripadvisor].filter(Boolean),
+  ...(site.rating?.total > 0 ? { aggregateRating: { '@type': 'AggregateRating', ratingValue: site.rating.average, reviewCount: site.rating.total } } : {}),
+};
+const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
+const ga4 = site.ga4?.trim();
 ---
 <!doctype html>
 <html lang="en">
@@ -18,14 +53,46 @@ const {
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex, follow" />}
+    {site.gscVerification && <meta name="google-site-verification" content={site.gscVerification} />}
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {image && <meta property="og:image" content={abs(image)} />}
+    <meta name="twitter:card" content="summary_large_image" />
     <link rel="icon" href="/images/logo.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    {ld.map(x => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+    {ga4 && (
+      <>
+        <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>
+        <script is:inline define:vars={{ ga4 }}>
+          window.dataLayer = window.dataLayer || [];
+          function gtag(){dataLayer.push(arguments);}
+          gtag('js', new Date()); gtag('config', ga4);
+        </script>
+      </>
+    )}
   </head>
   <body class={bodyClass}>
     <Header />
     <main><slot /></main>
     <Footer />
+    <script is:inline>
+      // Conversion tracking (GA4): WhatsApp clicks and booking/enquiry submissions.
+      window.dvTrack = function (event, params) { if (typeof gtag === 'function') gtag('event', event, params || {}); };
+      document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
+        if (!a) return;
+        var wa = a.href.indexOf('wa.me/') > -1;
+        window.dvTrack(wa ? 'whatsapp_click' : 'phone_click', { link_url: a.href, page_path: location.pathname });
+      });
+    </script>
   </body>
 </html>

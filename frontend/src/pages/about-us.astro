@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import WhyChooseUs from '../components/WhyChooseUs.astro';
+import ReviewsWall from '../components/ReviewsWall.astro';
+import CategoryCards from '../components/CategoryCards.astro';
+import { pages } from '../data/content';
+import { topCategories } from '../data/tours';
+import { site } from '../data/site';
+const page = pages['about-us'];
+---
+<Layout title={page?.seo?.title || `About Us | ${site.name}`} description={page?.seo?.description || 'Desert Voyagers Tourism LLC is an Abu Dhabi-based tour operator with local expert guides, our own fleet of vehicles and personalised private tours.'}>
+  <section class="relative isolate overflow-hidden bg-ink text-white">
+    <img src="/images/tours/grand-mosque-1.png" alt="Sheikh Zayed Grand Mosque" class="absolute inset-0 -z-10 size-full object-cover opacity-35" />
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/30"></div>
+    <div class="container-x py-14 sm:py-20">
+      <nav class="flex items-center gap-1.5 text-sm text-white/70" aria-label="Breadcrumb"><a href="/" class="hover:text-white">Home</a><Icon name="chevron-right" size={14} /><span class="text-white">About Us</span></nav>
+      <p class="mt-4 font-script text-3xl text-brand-sand">About {site.name}</p>
+      <h1 class="mt-1 max-w-3xl font-display text-4xl font-semibold leading-tight sm:text-5xl">{page?.heading || 'Abu Dhabi-based local experts'}</h1>
+    </div>
+  </section>
+  <section class="py-14 sm:py-16">
+    <div class="container-x grid gap-10 lg:grid-cols-[1.4fr_0.8fr]">
+      <div class="prose-dv" set:html={page?.html ?? ''} />
+      <aside class="space-y-3 self-start rounded-3xl border border-line bg-sand-50 p-6 text-sm">
+        <p class="font-display text-lg font-semibold">{site.legalName}</p>
+        <p class="flex gap-2 text-ink-soft"><Icon name="pin" size={16} class="mt-0.5 shrink-0 text-brand-sand" />{site.address}{site.poBox && <><br />{site.poBox}</>}</p>
+        <p class="flex gap-2"><Icon name="phone" size={16} class="mt-0.5 shrink-0 text-brand-sand" /><span><a href={site.phoneHref} class="font-semibold">{site.phone}</a>{site.phone2 && <><br /><a href={site.phone2Href!} class="font-semibold">{site.phone2}</a></>}</span></p>
+        <p class="flex gap-2"><Icon name="mail" size={16} class="mt-0.5 shrink-0 text-brand-sand" /><a href={`mailto:${site.email}`} class="font-semibold">{site.email}</a></p>
+        {site.tradeLicence && <p class="text-ink-soft">Trade licence: {site.tradeLicence}</p>}
+        <a href="/contact-us" class="btn-primary mt-2 w-full">Contact us</a>
+      </aside>
+    </div>
+  </section>
+  <WhyChooseUs />
+  <ReviewsWall />
+  <section class="py-14"><div class="container-x"><h2 class="section-title text-center">Explore our experiences</h2><div class="mt-8"><CategoryCards items={topCategories()} compact /></div></div></section>
+</Layout>

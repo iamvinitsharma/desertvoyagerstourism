@@ -1,0 +1,25 @@
+---
+// Homepage section 9 / promotional banner for customised tours.
+import Icon from './Icon.astro';
+import { waLink } from '../data/site';
+---
+<section class="py-16 sm:py-20">
+  <div class="container-x">
+    <div class="relative isolate overflow-hidden rounded-[2rem] px-6 py-12 text-white sm:px-12 sm:py-16">
+      <img src="/images/tours/qasr-al-watan.png" alt="Qasr Al Watan, Abu Dhabi" loading="lazy" class="absolute inset-0 -z-20 size-full object-cover" />
+      <div class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,rgba(27,35,51,.95)_0%,rgba(27,35,51,.82)_45%,rgba(27,35,51,.25)_100%)]"></div>
+      <div class="max-w-xl">
+        <p class="font-script text-3xl text-brand-sand">Customised tours</p>
+        <h2 class="mt-1 font-display text-3xl font-semibold sm:text-[44px] sm:leading-tight">Your Journey, Your Way</h2>
+        <p class="mt-4 text-lg text-white/85">Let our local experts create a personalised UAE experience based on your interests, schedule and budget.</p>
+        <ul class="mt-6 grid gap-2 text-sm text-white/85 sm:grid-cols-2">
+          {['Private guide & vehicle', 'Your dates and pace', 'Abu Dhabi, Dubai & beyond', 'Families, groups & corporate'].map(x => <li class="flex items-center gap-2"><Icon name="check" size={15} class="text-brand-sand" />{x}</li>)}
+        </ul>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="/customised-tours#plan" class="btn-primary !px-6 !py-3.5 !text-base">Request a Customised Tour <Icon name="arrow-right" size={17} /></a>
+          <a href={waLink('Hi Desert Voyagers, I would like a customised tour')} target="_blank" rel="noopener" class="btn bg-[#25D366] !px-6 !py-3.5 !text-base text-white"><Icon name="whatsapp" size={18} />Chat on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

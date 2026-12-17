@@ -4,33 +4,48 @@ import Icon from './Icon.astro';
 import Gallery from './Gallery.astro';
 import TourCard from './TourCard.astro';
 import Carousel from './Carousel.astro';
-import { type Tour, categories, discountPct, formatAED } from '../data/tours';
-import type { Details } from '../data/details';
+import { type Tour, getCategory, formatAED, priceUnit, STYLE_LABEL } from '../data/tours';
+import { type Details, STOP_LABEL } from '../data/details';
 import { site } from '../data/site';
 
 interface Props { tour: Tour; details: Details; related: Tour[]; ctaLabel: string }
 const { tour, details: d, related, ctaLabel } = Astro.props;
-const cat = categories.find(c => c.slug === tour.category);
+const cat = getCategory(tour.category);
+const parent = cat?.parent ? getCategory(cat.parent) : null;
 const isTicket = tour.type === 'ticket';
-const listHref = isTicket ? '/tickets' : `/tours?category=${tour.category}`;
-const off = discountPct(tour);
+const listHref = cat?.href ?? (isTicket ? '/tickets' : '/tours');
+const style = tour.style ? STYLE_LABEL[tour.style] : null;
+const departure = tour.timing || (d.timeSlots.length ? d.timeSlots.join(' · ') : null);
 
 const facts = [
-  { icon: 'clock', label: 'Duration', value: tour.duration },
-  tour.timing ? { icon: 'sun', label: 'Timing', value: tour.timing } : null,
+  { icon: 'tag', label: 'Starting price', value: tour.onRequest ? 'On request' : `${formatAED(tour.price)} ${priceUnit(tour)}` },
+  tour.duration ? { icon: 'clock', label: 'Duration', value: tour.duration } : null,
+  departure ? { icon: 'sun', label: isTicket ? 'Times' : 'Departure', value: departure } : null,
+  style ? { icon: 'users', label: 'Private or shared', value: tour.style === 'private' ? 'Private (only your group)' : style } : null,
   { icon: 'pin', label: 'Location', value: tour.location },
-  isTicket ? { icon: 'headset', label: 'Confirmation', value: 'Confirmed on WhatsApp' } : { icon: 'car', label: 'Pickup', value: tour.pickup ? 'Hotel pickup included' : 'Meet on site' },
-  { icon: 'users', label: 'Type', value: d.groupType },
+  isTicket ? { icon: 'car', label: 'Transfers', value: d.ticketOptions.length > 1 ? 'Entry only, shared or private' : 'Entry ticket' }
+    : { icon: 'car', label: 'Pickup', value: tour.pickup ? 'Hotel pickup included' : (d.pickup?.areas || 'Meeting point') },
   { icon: 'headset', label: 'Language', value: d.language },
 ].filter(Boolean) as { icon: string; label: string; value: string }[];
 
+const kinds = [...new Set(d.itinerary.map(s => s.kind).filter(Boolean))] as (keyof typeof STOP_LABEL)[];
+const stopStyle: Record<string, string> = {
+  guided: 'bg-blue-50 text-brand-blue', photo: 'bg-orange-50 text-brand-sand-dark', drive: 'bg-stone-100 text-ink-soft', free: 'bg-green-50 text-brand-green',
+};
+const stopIcon: Record<string, string> = { guided: 'headset', photo: 'camera', drive: 'car', free: 'clock' };
+const reviewLinks = [
+  site.reviewLinks?.tripadvisor && { href: site.reviewLinks.tripadvisor, label: 'Tripadvisor', icon: 'tripadvisor' },
+  site.reviewLinks?.google && { href: site.reviewLinks.google, label: 'Google', icon: 'google' },
+].filter(Boolean) as { href: string; label: string; icon: string }[];
+
 const sections = [
   { id: 'overview', label: 'Overview' },
-  { id: 'included', label: 'What’s included' },
   d.itinerary.length ? { id: 'itinerary', label: 'Itinerary' } : null,
+  { id: 'included', label: 'Inclusions' },
   d.pickup ? { id: 'pickup', label: 'Pickup' } : null,
-  { id: 'know', label: 'Good to know' },
+  { id: 'know', label: 'Important info' },
   d.faqs.length ? { id: 'faq', label: 'FAQ' } : null,
+  { id: 'reviews', label: 'Reviews' },
 ].filter(Boolean) as { id: string; label: string }[];
 ---
 <div class="bg-sand-50/60 pb-24 lg:pb-16">
@@ -38,6 +53,7 @@ const sections = [
     <!-- breadcrumb -->
     <nav class="flex flex-wrap items-center gap-1.5 text-sm text-ink-soft" aria-label="Breadcrumb">
       <a href="/" class="hover:text-ink">Home</a><Icon name="chevron-right" size={14} />
+      {parent && <><a href={parent.href} class="hover:text-ink">{parent.name}</a><Icon name="chevron-right" size={14} /></>}
       <a href={listHref} class="hover:text-ink">{cat?.name ?? (isTicket ? 'Tickets' : 'Tours')}</a><Icon name="chevron-right" size={14} />
       <span class="line-clamp-1 text-ink">{tour.title}</span>
     </nav>
@@ -46,14 +62,13 @@ const sections = [
     <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-3xl">
         <div class="flex flex-wrap items-center gap-2">
-          {tour.badge && <span class="rounded-full bg-ink px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white">{tour.badge}</span>}
-          <span class:list={['rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide', isTicket ? 'bg-green-50 text-brand-green' : 'bg-orange-50 text-brand-sand-dark']}>
-            No prepayment
-          </span>
+          {style && <span class:list={['rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide', tour.style === 'private' ? 'bg-ink text-white' : 'bg-blue-50 text-brand-blue']}>{style}</span>}
+          <span class="rounded-full bg-green-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-green">Reserve now, pay later</span>
         </div>
         <h1 class="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{tour.title}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
-          {tour.reviews > 0 && <span class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} reviews)</span></span>}
+          {tour.reviews > 0 && <a href="#reviews" class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} verified reviews)</span></a>}
+          <span class="flex items-center gap-1.5 font-semibold text-ink"><Icon name="tag" size={15} class="text-brand-sand" />{tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)} ${priceUnit(tour)}`}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="pin" size={15} />{tour.location}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="clock" size={15} />{tour.duration}</span>
         </div>
@@ -63,11 +78,11 @@ const sections = [
       </div>
     </div>
 
-    <div class="mt-6"><Gallery images={d.gallery} title={tour.title} /></div>
+    <div class="mt-6"><Gallery images={d.gallery} alts={d.galleryAlt} title={tour.title} /></div>
   </div>
 
   <!-- section tabs -->
-  <div class="sticky top-[84px] z-30 mt-8 border-y border-line bg-white/95 backdrop-blur">
+  <div class="sticky top-[80px] z-30 mt-8 border-y border-line bg-white/95 backdrop-blur">
     <nav class="container-x no-scrollbar flex gap-1 overflow-x-auto" aria-label="Sections">
       {sections.map(s => (
         <a href={`#${s.id}`} data-sec-link={s.id} class="sec-link shrink-0 border-b-2 border-transparent px-3 py-3.5 text-sm font-semibold text-ink-soft transition hover:text-ink">{s.label}</a>
@@ -89,11 +104,11 @@ const sections = [
       </div>
 
       <section id="overview" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
-        <h2 class="font-display text-xl font-semibold">Overview</h2>
+        <h2 class="font-display text-xl font-semibold">Tour overview</h2>
         <div class="mt-3 space-y-3 leading-relaxed text-ink-soft">{d.overview.map(p => <p>{p}</p>)}</div>
         {tour.highlights.length > 0 && (
           <>
-            <h3 class="mt-6 font-display text-base font-semibold">Highlights</h3>
+            <h3 class="mt-6 font-display text-base font-semibold">Key highlights</h3>
             <ul class="mt-3 grid gap-2.5 sm:grid-cols-2">
               {tour.highlights.map(h => <li class="flex items-start gap-2.5 text-[15px]"><span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-orange-50 text-brand-sand"><Icon name="star" size={11} /></span>{h}</li>)}
             </ul>
@@ -106,8 +121,36 @@ const sections = [
         )}
       </section>
 
+      {d.itinerary.length > 0 && (
+        <section id="itinerary" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <h2 class="font-display text-xl font-semibold">Detailed itinerary</h2>
+            {kinds.length > 0 && (
+              <ul class="flex flex-wrap gap-1.5 text-[11px] font-semibold">
+                {kinds.map(k => <li class:list={['flex items-center gap-1 rounded-full px-2.5 py-1', stopStyle[k]]}><Icon name={stopIcon[k]} size={12} />{STOP_LABEL[k]}</li>)}
+              </ul>
+            )}
+          </div>
+          <ol class="relative mt-5 space-y-6 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-0.5 before:bg-sand-200">
+            {d.itinerary.map((s, i) => (
+              <li class="relative flex gap-4">
+                <span class:list={['relative z-10 grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold', i === 0 || i === d.itinerary.length - 1 ? 'bg-brand-sand text-white' : 'border-2 border-brand-sand bg-white text-brand-sand']}>{i + 1}</span>
+                <div class="min-w-0">
+                  <div class="flex flex-wrap items-center gap-2">
+                    {s.time && <span class="text-xs font-bold uppercase tracking-wide text-brand-sand">{s.time}</span>}
+                    {s.kind && <span class:list={['flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', stopStyle[s.kind]]}><Icon name={stopIcon[s.kind]} size={11} />{STOP_LABEL[s.kind]}</span>}
+                  </div>
+                  <p class="mt-0.5 font-semibold text-ink">{s.title}</p>
+                  {s.text && <p class="mt-0.5 text-sm text-ink-soft">{s.text}</p>}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
       <section id="included" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
-        <h2 class="font-display text-xl font-semibold">What’s included</h2>
+        <h2 class="font-display text-xl font-semibold">Inclusions & exclusions</h2>
         <div class="mt-4 grid gap-6 sm:grid-cols-2">
           <ul class="space-y-2.5">
             {d.inclusions.map(x => <li class="flex items-start gap-2.5 text-[15px]"><span class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-green-50 text-brand-green"><Icon name="check" size={13} /></span>{x}</li>)}
@@ -117,24 +160,6 @@ const sections = [
           </ul>
         </div>
       </section>
-
-      {d.itinerary.length > 0 && (
-        <section id="itinerary" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
-          <h2 class="font-display text-xl font-semibold">Itinerary</h2>
-          <ol class="relative mt-5 space-y-6 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-0.5 before:bg-sand-200">
-            {d.itinerary.map((s, i) => (
-              <li class="relative flex gap-4">
-                <span class:list={['relative z-10 grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold', i === 0 || i === d.itinerary.length - 1 ? 'bg-brand-sand text-white' : 'border-2 border-brand-sand bg-white text-brand-sand']}>{i + 1}</span>
-                <div>
-                  <p class="text-xs font-bold uppercase tracking-wide text-brand-sand">{s.time}</p>
-                  <p class="font-semibold text-ink">{s.title}</p>
-                  <p class="mt-0.5 text-sm text-ink-soft">{s.text}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
 
       {d.pickup && (
         <section id="pickup" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
@@ -147,10 +172,16 @@ const sections = [
       )}
 
       <section id="know" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
-        <h2 class="font-display text-xl font-semibold">Good to know</h2>
+        <h2 class="font-display text-xl font-semibold">Important guest information</h2>
         <ul class="mt-4 space-y-2.5">
           {d.info.map(x => <li class="flex items-start gap-2.5 text-[15px] text-ink-soft"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-sand"></span>{x}</li>)}
         </ul>
+        {d.dressCode && (
+          <div class="mt-6 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
+            <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="info" size={18} class="text-brand-blue" />Dress code</p>
+            <div class="mt-2 space-y-1.5 text-sm text-ink-soft">{d.dressCode.split('\n').map(x => <p>{x}</p>)}</div>
+          </div>
+        )}
         <div class="mt-6 rounded-xl border border-orange-100 bg-orange-50/60 p-4">
           <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="calendar" size={18} class="text-brand-sand" />Cancellation policy</p>
           <ul class="mt-2 space-y-1.5 text-sm text-ink-soft">{d.cancellation.map(x => <li>• {x}</li>)}</ul>
@@ -173,6 +204,23 @@ const sections = [
         </section>
       )}
 
+      <section id="reviews" class="detail-sec scroll-mt-40 rounded-2xl border border-line bg-white p-6 sm:p-7">
+        <h2 class="font-display text-xl font-semibold">Verified reviews & ratings</h2>
+        {tour.reviews > 0 ? (
+          <div class="mt-3 flex items-center gap-3">
+            <span class="font-display text-4xl font-bold">{tour.rating.toFixed(1)}</span>
+            <div><div class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={17} />)}</div><p class="text-sm text-ink-soft">{tour.reviews} verified reviews</p></div>
+          </div>
+        ) : (
+          <p class="mt-2 text-[15px] text-ink-soft">Read what our guests say on our verified review profiles.</p>
+        )}
+        {reviewLinks.length > 0 && (
+          <div class="mt-4 flex flex-wrap gap-2.5">
+            {reviewLinks.map(l => <a href={l.href} target="_blank" rel="noopener" class="btn-ghost !px-4"><Icon name={l.icon} size={16} />Reviews on {l.label}<Icon name="arrow-right" size={14} /></a>)}
+          </div>
+        )}
+      </section>
+
       <div class="flex flex-col items-start justify-between gap-4 rounded-2xl bg-ink p-6 text-white sm:flex-row sm:items-center">
         <div><p class="font-display text-lg font-semibold">Have a question before booking?</p><p class="text-sm text-white/70">Our team replies on WhatsApp, {site.hours.toLowerCase()}.</p></div>
         <a href={site.whatsapp} target="_blank" rel="noopener" class="btn bg-[#25D366] !px-5 !py-3 text-white"><Icon name="whatsapp" size={18} />Chat on WhatsApp</a>
@@ -181,7 +229,7 @@ const sections = [
 
     <!-- sidebar -->
     <aside id="book" class="scroll-mt-40">
-      <div class="lg:sticky lg:top-[150px]">
+      <div class="lg:sticky lg:top-[140px] lg:max-h-[calc(100vh-150px)] lg:overflow-y-auto lg:overscroll-contain lg:rounded-3xl no-scrollbar">
         <slot name="sidebar" />
       </div>
     </aside>
@@ -190,7 +238,7 @@ const sections = [
   {related.length > 0 && (
     <section class="container-x mt-16">
       <div class="flex items-end justify-between gap-4">
-        <div><p class="eyebrow">You may also like</p><h2 class="section-title mt-2 !text-2xl sm:!text-3xl">More {cat?.name ?? 'experiences'}</h2></div>
+        <div><p class="eyebrow">Related experiences</p><h2 class="section-title mt-2 !text-2xl sm:!text-3xl">More {cat?.name ?? 'experiences'}</h2></div>
         <a href={listHref} class="btn-ghost hidden sm:inline-flex">See all <Icon name="arrow-right" size={16} /></a>
       </div>
       <Carousel class="mt-6" label="Related experiences">
@@ -203,8 +251,12 @@ const sections = [
 <!-- mobile sticky CTA -->
 <div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(27,35,51,.08)] lg:hidden">
   <div>
-    <p class="text-[11px] uppercase text-ink-soft">From {tour.oldPrice && <s>{formatAED(tour.oldPrice)}</s>}</p>
-    <p class="font-display text-lg font-bold leading-tight">{formatAED(tour.price)} <span class="text-xs font-normal text-ink-soft">/ {isTicket ? 'ticket' : 'person'}</span></p>
+    {tour.onRequest ? (
+      <><p class="text-[11px] uppercase text-ink-soft">Price</p><p class="font-display text-lg font-bold leading-tight">On request</p></>
+    ) : (
+      <><p class="text-[11px] uppercase text-ink-soft">From</p>
+      <p class="font-display text-lg font-bold leading-tight">{formatAED(tour.price)} <span class="text-xs font-normal text-ink-soft">{priceUnit(tour)}</span></p></>
+    )}
   </div>
   <a href="#book" class="btn-primary !px-6 !py-3">{ctaLabel}</a>
 </div>

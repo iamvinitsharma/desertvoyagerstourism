@@ -2,11 +2,12 @@
 // Shared listing for /tours and /tickets with search (?q), category (?category) and sort (?sort).
 import Icon from './Icon.astro';
 import TourCard from './TourCard.astro';
-import { tours, categories, type Tour } from '../data/tours';
-import { site } from '../data/site';
+import { tours, getCategory, topCategories, subcategories, type Tour, type Category } from '../data/tours';
+import { site, waLink } from '../data/site';
 
-interface Props { mode: 'tours' | 'tickets' }
-const { mode } = Astro.props;
+// mode "tours" = all experiences, "tickets" = attraction tickets, "category" = one category page.
+interface Props { mode: 'tours' | 'tickets' | 'category'; cat?: Category }
+const { mode, cat } = Astro.props;
 // GitHub Pages preview: no server, so render everything and filter in the browser.
 const preview = import.meta.env.PUBLIC_STATIC_PREVIEW === 'true';
 const sp = preview ? new URLSearchParams() : Astro.url.searchParams;
@@ -14,51 +15,56 @@ const q = (sp.get('q') || '').trim().slice(0, 80);
 const category = sp.get('category') || '';
 const sort = sp.get('sort') || 'popular';
 
-// /tickets → tickets only. /tours → tours only, unless searching or a ticket category is chosen.
-let pool: Tour[] = mode === 'tickets'
-  ? tours.filter(t => t.type === 'ticket')
+const ticketRoot = topCategories().find(c => c.href === '/tickets');
+const catNames = (t: Tour) => t.categories.map(s => getCategory(s)?.name ?? '').join(' ');
+let pool: Tour[] = mode === 'category' ? tours.filter(t => t.categories.includes(cat!.slug))
+  : mode === 'tickets' ? tours.filter(t => t.type === 'ticket')
   : (q || category || preview ? tours : tours.filter(t => t.type === 'tour'));
-if (category) pool = pool.filter(t => t.category === category);
+if (category) pool = pool.filter(t => t.categories.includes(category));
 if (q) {
   const words = q.toLowerCase().split(/\s+/);
   pool = pool.filter(t => {
-    const hay = `${t.title} ${t.location} ${categories.find(c => c.slug === t.category)?.name ?? ''} ${t.highlights.join(' ')}`.toLowerCase();
+    const hay = `${t.title} ${t.location} ${catNames(t)} ${t.highlights.join(' ')}`.toLowerCase();
     return words.every(w => hay.includes(w));
   });
 }
+const priceKey = (t: Tour) => (t.onRequest || !t.price ? Infinity : t.price);
 const sorters: Record<string, (a: Tour, b: Tour) => number> = {
-  popular: (a, b) => Number(b.featured) - Number(a.featured) || b.reviews - a.reviews,
-  rating: (a, b) => b.rating - a.rating,
-  'price-asc': (a, b) => a.price - b.price,
-  'price-desc': (a, b) => b.price - a.price,
+  popular: (a, b) => Number(b.featured) - Number(a.featured) || (a.featuredOrder || 999) - (b.featuredOrder || 999),
+  'price-asc': (a, b) => priceKey(a) - priceKey(b),
+  'price-desc': (a, b) => (b.onRequest ? -1 : b.price) - (a.onRequest ? -1 : a.price),
 };
 pool = [...pool].sort(sorters[sort] ?? sorters.popular);
 
-const chipCats = mode === 'tickets'
-  ? categories.filter(c => tours.some(t => t.type === 'ticket' && t.category === c.slug))
-  : categories;
-const base = mode === 'tickets' ? '/tickets' : '/tours';
+const chipCats = mode === 'category' ? subcategories(cat!.slug)
+  : mode === 'tickets' ? (ticketRoot ? subcategories(ticketRoot.slug) : [])
+  : topCategories().filter(c => c.count > 0 && c.href !== '/tickets');
+const base = mode === 'category' ? cat!.href : mode === 'tickets' ? '/tickets' : '/tours';
 const link = (params: Record<string, string>) => {
   const u = new URLSearchParams({ ...(q && { q }), ...(category && { category }), ...(sort !== 'popular' && { sort }), ...params });
   [...u.entries()].forEach(([k, v]) => { if (!v) u.delete(k); });
   const s = u.toString(); return s ? `${base}?${s}` : base;
 };
-const catName = categories.find(c => c.slug === category)?.name;
-const title = q ? `Results for “${q}”` : catName ?? (mode === 'tickets' ? 'Attraction tickets' : 'Tours & experiences');
-const sub = mode === 'tickets'
-  ? 'Send a booking request with no prepayment. We confirm availability and send your tickets on WhatsApp.'
-  : 'Book with no prepayment. We confirm your tour and hotel pickup on WhatsApp.';
-const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/images/tours/image-for-half-day-desert-safari.png';
+const catName = getCategory(category)?.name;
+const rootName = mode === 'category' ? cat!.name : mode === 'tickets' ? (ticketRoot?.name ?? 'Attraction tickets') : 'Tours & Experiences';
+const title = q ? `Results for “${q}”` : catName ?? rootName;
+const sub = mode === 'category' ? (cat!.description || cat!.blurb || '')
+  : mode === 'tickets' ? 'Official entry tickets for Abu Dhabi and Dubai attractions: entry only, or with shared or private transfers. Reserve now, pay later.'
+  : 'Sightseeing tours, cultural visits, desert safaris and airport layover tours with Abu Dhabi-based local experts.';
+const heroImg = (mode === 'category' && cat!.image) || (mode === 'tickets' ? (ticketRoot?.image ?? '/images/tours/louvre-museum-jpg.webp') : '/images/tours/pexels-tommy-milanese-7891838-scaled.webp');
+const parent = mode === 'category' && cat!.parent ? getCategory(cat!.parent) : null;
 ---
 <section class="relative isolate overflow-hidden bg-ink">
-  <img src={heroImg} alt="" class="absolute inset-0 -z-10 size-full object-cover opacity-45" />
+  <img src={heroImg} alt={(mode === 'category' && cat!.imageAlt) || rootName} class="absolute inset-0 -z-10 size-full object-cover opacity-45" />
   <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/70 to-ink/20"></div>
   <div class="container-x py-12 sm:py-16">
     <nav class="flex items-center gap-1.5 text-sm text-white/70" aria-label="Breadcrumb">
-      <a href="/" class="hover:text-white">Home</a><Icon name="chevron-right" size={14} /><span class="text-white">{mode === 'tickets' ? 'Tickets' : 'Tours'}</span>
+      <a href="/" class="hover:text-white">Home</a><Icon name="chevron-right" size={14} />
+      {parent && <><a href={parent.href} class="hover:text-white">{parent.name}</a><Icon name="chevron-right" size={14} /></>}
+      <span class="text-white">{rootName}</span>
     </nav>
     <h1 class="mt-3 text-3xl font-semibold text-white sm:text-5xl" data-lp-title>{title}</h1>
-    <p class="mt-2 max-w-xl text-white/80">{sub}</p>
+    {sub && <p class="mt-2 max-w-2xl text-white/80">{sub}</p>}
     <form action={base} method="get" class="mt-6 flex max-w-xl gap-2 rounded-full bg-white p-1.5 shadow-xl" role="search">
       {category && <input type="hidden" name="category" value={category} />}
       <label class="flex flex-1 items-center gap-2 pl-4">
@@ -72,8 +78,9 @@ const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/
 
 <section class="bg-sand-50/60 py-8 sm:py-10">
   <div class="container-x">
+    <slot name="top" />
     <div class="flex flex-wrap items-center justify-between gap-4">
-      <div class="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4">
+      <div class:list={['no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4', chipCats.length === 0 && 'invisible']}>
         <a href={link({ category: '' })} data-lp-chip="" class:list={['shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition', !category ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink']}>All</a>
         {chipCats.map(c => (
           <a href={link({ category: c.slug })} data-lp-chip={c.slug} data-lp-name={c.name} class:list={['shrink-0 rounded-full border px-4 py-2 text-sm font-semibold transition', category === c.slug ? 'border-ink bg-ink text-white' : 'border-line bg-white hover:border-ink']}>{c.name}</a>
@@ -85,7 +92,6 @@ const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/
         <label for="sort" class="text-ink-soft">Sort by</label>
         <select id="sort" name="sort" onchange="this.form.submit()" class="rounded-full border border-line bg-white px-4 py-2 font-semibold outline-none focus:border-ink">
           <option value="popular" selected={sort === 'popular'}>Most popular</option>
-          <option value="rating" selected={sort === 'rating'}>Top rated</option>
           <option value="price-asc" selected={sort === 'price-asc'}>Price: low to high</option>
           <option value="price-desc" selected={sort === 'price-desc'}>Price: high to low</option>
         </select>
@@ -98,9 +104,9 @@ const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/
     {pool.length > 0 && (
       <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4" data-lp-grid={preview ? mode : undefined}>
         {pool.map(t => (
-          <div class="flex [&>article]:w-full" data-lp-card data-type={t.type} data-cat={t.category} data-price={t.price} data-rating={t.rating}
-               data-reviews={t.reviews} data-featured={t.featured ? '1' : '0'}
-               data-text={`${t.title} ${t.location} ${categories.find(c => c.slug === t.category)?.name ?? ''} ${t.highlights.join(' ')}`.toLowerCase()}>
+          <div class="flex [&>article]:w-full" data-lp-card data-type={t.type} data-cat={` ${t.categories.join(' ')} `} data-price={t.onRequest ? 0 : t.price}
+               data-order={t.featuredOrder || 999} data-featured={t.featured ? '1' : '0'}
+               data-text={`${t.title} ${t.location} ${catNames(t)} ${t.highlights.join(' ')}`.toLowerCase()}>
             <TourCard tour={t} />
           </div>
         ))}
@@ -109,11 +115,11 @@ const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/
     {(pool.length === 0 || preview) && (
       <div data-lp-empty class:list={['mt-6 flex-col items-center gap-3 rounded-3xl border border-dashed border-sand-200 bg-white p-12 text-center', pool.length === 0 ? 'flex' : 'hidden']}>
         <span class="grid size-16 place-items-center rounded-full bg-sand-100 text-brand-sand"><Icon name="search" size={28} /></span>
-        <p class="font-display text-xl font-semibold">No exact matches</p>
-        <p class="max-w-md text-sm text-ink-soft">Try a different word, or tell us what you’re looking for and we’ll arrange it for you.</p>
+        <p class="font-display text-xl font-semibold">{mode === 'category' && !q && !category ? `${cat!.name}: coming soon` : 'No exact matches'}</p>
+        <p class="max-w-md text-sm text-ink-soft">{mode === 'category' && !q && !category ? 'We can still arrange this for you. Send us your dates and group size and we will reply with options.' : 'Try a different word, or tell us what you’re looking for and we’ll arrange it for you.'}</p>
         <div class="mt-2 flex flex-wrap justify-center gap-3">
           <a href={base} class="btn-ghost">See everything</a>
-          <a href={site.whatsapp} target="_blank" rel="noopener" class="btn bg-[#25D366] text-white"><Icon name="whatsapp" size={16} />Ask on WhatsApp</a>
+          <a href={waLink(`Hi Desert Voyagers, I'm interested in ${rootName}.`)} target="_blank" rel="noopener" class="btn bg-[#25D366] text-white"><Icon name="whatsapp" size={16} />Enquire on WhatsApp</a>
         </div>
       </div>
     )}
@@ -133,14 +139,13 @@ const heroImg = mode === 'tickets' ? '/images/tours/louvre-museum-jpg.webp' : '/
     const words = q.split(/\s+/).filter(Boolean);
     const show = cards.filter(c => {
       if (mode === 'tours' && !q && !cat && c.dataset.type !== 'tour') return false;
-      if (cat && c.dataset.cat !== cat) return false;
+      if (cat && !c.dataset.cat!.includes(` ${cat} `)) return false;
       return words.every(w => c.dataset.text!.includes(w));
     });
     const n = (c: HTMLElement, k: string) => +(c.dataset[k] || 0);
     const sorters: Record<string, (a: HTMLElement, b: HTMLElement) => number> = {
-      popular: (a, b) => n(b, 'featured') - n(a, 'featured') || n(b, 'reviews') - n(a, 'reviews'),
-      rating: (a, b) => n(b, 'rating') - n(a, 'rating'),
-      'price-asc': (a, b) => n(a, 'price') - n(b, 'price'),
+      popular: (a, b) => n(b, 'featured') - n(a, 'featured') || n(a, 'order') - n(b, 'order'),
+      'price-asc': (a, b) => (n(a, 'price') || 1e9) - (n(b, 'price') || 1e9),
       'price-desc': (a, b) => n(b, 'price') - n(a, 'price'),
     };
     cards.forEach(c => c.classList.add('hidden'));

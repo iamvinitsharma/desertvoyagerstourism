@@ -1,0 +1,24 @@
+---
+// Policy & other CMS pages from the admin (terms, privacy, cancellation-policy, …).
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import { pages } from '../data/content';
+import { site } from '../data/site';
+
+const RESERVED = ['about-us', 'contact-us', 'customised-tours'];
+export function getStaticPaths() {
+  return Object.keys(pages).filter(k => !['about-us', 'contact-us', 'customised-tours'].includes(k)).map(page => ({ params: { page } }));
+}
+const slug = Astro.params.page!;
+const page = RESERVED.includes(slug) ? null : pages[slug];
+if (!page) return Astro.rewrite('/404');
+---
+<Layout title={page.seo?.title || `${page.title} | ${site.name}`} description={page.seo?.description || `${page.title} of ${site.legalName}, Abu Dhabi.`}>
+  <section class="bg-sand-50">
+    <div class="container-x py-12">
+      <nav class="flex items-center gap-1.5 text-sm text-ink-soft" aria-label="Breadcrumb"><a href="/" class="hover:text-ink">Home</a><Icon name="chevron-right" size={14} /><span class="text-ink">{page.title}</span></nav>
+      <h1 class="mt-4 font-display text-4xl font-semibold">{page.heading || page.title}</h1>
+    </div>
+  </section>
+  <section class="py-12"><div class="container-x max-w-3xl"><div class="prose-dv" set:html={page.html} /></div></section>
+</Layout>

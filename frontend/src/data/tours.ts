@@ -1,161 +1,85 @@
 /**
- * SAMPLE DATA — temporary until the Laravel admin/API is built.
- * Shapes match what the API will return, so pages won't change when we switch:
- * replace getTours()/getCategories() bodies with fetch(`${API_URL}/tours`).
- * Ticket prices & ratings below are placeholders — set real values in the admin.
+ * Catalogue: categories (with subcategories) and products.
+ * Starts from src/data/sample.json (a snapshot of the admin API) and is replaced in place by
+ * live admin data on every request (src/lib/data.ts). Regenerate the snapshot with
+ * `node scripts/snapshot-api.mjs`.
  */
+import sample from './sample.json';
 
 export type ProductType = 'tour' | 'ticket';
+export type Pricing = 'per_person' | 'per_group' | 'per_ticket' | 'duration' | 'on_request';
 
 export interface Category {
   slug: string;
   name: string;
   icon: string;
-  blurb: string;
+  blurb?: string | null;
+  description?: string | null;
   color?: string | null;
+  image?: string | null;
+  imageAlt?: string | null;
+  href: string;               // /category/slug, or a landing page (e.g. /transportation)
+  parent?: string | null;     // parent slug for subcategories
+  showInMenu: boolean;
+  count: number;              // published products in this category
+  sort: number;
+  seo?: { title?: string | null; description?: string | null };
 }
 
 export interface Tour {
   slug: string;
   type: ProductType;
   title: string;
-  category: string;          // Category slug
+  category: string;           // main category slug
+  categories: string[];       // every category this product appears in (incl. parents)
   location: string;
   image?: string | null;
+  imageAlt?: string | null;
   duration: string;
   timing?: string | null;
-  price: number;             // current "from" price per adult (AED)
-  oldPrice?: number | null;  // shown struck-through when set
+  price: number;              // "from" price in AED (0 when on request)
+  onRequest: boolean;
+  oldPrice?: number | null;
   rating: number;
   reviews: number;
-  badge?: string | null;     // Best Seller · Featured · Limited Offer · New
+  badge?: string | null;
   featured: boolean;
+  featuredOrder: number;
   pickup: boolean;
-  instant: boolean;          // tickets: e-ticket sent after confirmation
+  instant: boolean;
+  style?: string | null;      // private | small-group | shared | self-guided
+  pricing: Pricing;
+  bookingForm: 'standard' | 'ticket' | 'layover';
   highlights: string[];
+  seo?: { title?: string | null; description?: string | null };
 }
 
-export const categories: Category[] = [
-  { slug: 'desert-safari', name: 'Desert Safari', icon: 'sun', blurb: 'Dune bashing, camels & BBQ camps' },
-  { slug: 'city-tours', name: 'City Tours', icon: 'landmark', blurb: 'Abu Dhabi, Dubai & Al Ain' },
-  { slug: 'tickets', name: 'Attraction Tickets', icon: 'ticket', blurb: 'Skip-the-line entry passes' },
-  { slug: 'theme-parks', name: 'Theme Parks', icon: 'ferris', blurb: 'Yas Island & Dubai parks' },
-  { slug: 'water', name: 'Cruises & Water', icon: 'waves', blurb: 'Dhow dinners & kayaking' },
-];
+const strip = (p: any): Tour => { const { details: _d, ...t } = p; return t; };
 
-const img = (f: string) => `/images/tours/${f}`;
+export const categories: Category[] = structuredClone(sample.catalog.categories) as Category[];
+export const tours: Tour[] = (sample.catalog.products as any[]).map(strip);
 
-export const tours: Tour[] = [
-  {
-    slug: 'evening-desert-safari', type: 'tour', title: 'Evening Desert Safari with BBQ Dinner',
-    category: 'desert-safari', location: 'Abu Dhabi', image: img('image-for-half-day-desert-safari.png'),
-    duration: '6 hours', timing: '3:00 pm – 9:00 pm', price: 170, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Dune bashing in a 4x4', 'Camel ride & sandboarding', 'BBQ buffet & live shows'],
-  },
-  {
-    slug: 'morning-desert-safari', type: 'tour', title: 'Morning Desert Safari & Sandboarding',
-    category: 'desert-safari', location: 'Abu Dhabi', image: img('image-for-morning-desert-safari.png'),
-    duration: '3–4 hours', timing: '8:00 am – 11:30 am', price: 260, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Red dune drive', 'Sandboarding', 'Camel farm visit'],
-  },
-  {
-    slug: 'overnight-desert-safari', type: 'tour', title: 'Overnight Desert Safari under the Stars',
-    category: 'desert-safari', location: 'Abu Dhabi', image: img('image-for-overnight-desert-safari1-jpg.webp'),
-    duration: 'Overnight', timing: '3:30 pm – 10:00 am', price: 450, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: false,
-    highlights: ['Bedouin camp stay', 'Dinner & breakfast', 'Sunrise over the dunes'],
-  },
-  {
-    slug: 'full-day-abu-dhabi-city-tour', type: 'tour', title: 'Full Day Abu Dhabi City Tour with Qasr Al Watan',
-    category: 'city-tours', location: 'Abu Dhabi', image: img('qasr-al-watan.png'),
-    duration: '8.5 hours', timing: '9:00 am – 5:30 pm', price: 300, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Sheikh Zayed Grand Mosque', 'Qasr Al Watan palace', 'Heritage Village & Corniche'],
-  },
-  {
-    slug: 'half-day-abu-dhabi-city-tour', type: 'tour', title: 'Half Day Abu Dhabi City Tour',
-    category: 'city-tours', location: 'Abu Dhabi', image: img('grand-mosque-1.png'),
-    duration: '4.5 hours', timing: '8:30 am – 1:00 pm', price: 150, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Grand Mosque visit', 'Emirates Palace photo stop', 'Date market'],
-  },
-  {
-    slug: 'al-ain-oasis-tour', type: 'tour', title: 'Full Day Al Ain Oasis Tour with Lunch',
-    category: 'city-tours', location: 'Al Ain', image: img('al-ain-jahil-fort.png'),
-    duration: '10 hours', timing: '8:30 am – 6:30 pm', price: 330, rating: 0, reviews: 0,
-    featured: false, pickup: true, instant: true,
-    highlights: ['Al Jahili Fort', 'Al Ain Oasis walk', 'Lunch included'],
-  },
-  {
-    slug: 'modern-dubai-tour', type: 'tour', title: 'Full Day Modern Dubai Tour from Abu Dhabi',
-    category: 'city-tours', location: 'Dubai', image: img('dubai-mall-fountain-show-jpg.webp'),
-    duration: '9 hours', timing: '11:00 am – 8:00 pm', price: 450, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Burj Khalifa & Dubai Mall', 'Dubai Fountain show', 'Palm Jumeirah'],
-  },
-  {
-    slug: 'sunrise-safari', type: 'tour', title: 'Sunrise Desert Safari',
-    category: 'desert-safari', location: 'Abu Dhabi', image: img('image-for-sunrise-safari1.png'),
-    duration: '4 hours', timing: '5:00 am – 9:00 am', price: 200, rating: 0, reviews: 0,
-    featured: true, pickup: true, instant: true,
-    highlights: ['Sunrise over the dunes', 'Camel ride', 'Breakfast'],
-  },
+/* ---- Helpers ---- */
+export const topCategories = () => categories.filter(c => !c.parent).sort((a, b) => a.sort - b.sort);
+export const subcategories = (slug: string) => categories.filter(c => c.parent === slug).sort((a, b) => a.sort - b.sort);
+export const getCategory = (slug: string) => categories.find(c => c.slug === slug);
+export const inCategory = (slug: string) => tours.filter(t => t.categories.includes(slug));
+export const productHref = (t: Pick<Tour, 'type' | 'slug'>) => `/${t.type === 'ticket' ? 'tickets' : 'tours'}/${t.slug}`;
+/** Featured products in the admin's display order. */
+export const featuredTours = () => tours.filter(t => t.featured).sort((a, b) => (a.featuredOrder || 999) - (b.featuredOrder || 999));
 
-  // ---- Attraction tickets ----
-  {
-    slug: 'louvre-abu-dhabi-tickets', type: 'ticket', title: 'Louvre Abu Dhabi Entry Ticket',
-    category: 'tickets', location: 'Saadiyat Island', image: img('louvre-museum-jpg.webp'),
-    duration: 'Flexible', price: 63, rating: 0, reviews: 0,
-    featured: true, pickup: false, instant: true,
-    highlights: ['E-ticket on WhatsApp', 'Valid on chosen date', 'Mobile ticket'],
-  },
-  {
-    slug: 'qasr-al-watan-tickets', type: 'ticket', title: 'Qasr Al Watan Palace Ticket',
-    category: 'tickets', location: 'Abu Dhabi', image: img('qasr-al-watan.png'),
-    duration: '2–3 hours', price: 65, rating: 0, reviews: 0,
-    featured: true, pickup: false, instant: true,
-    highlights: ['Palace & gardens', 'E-ticket on WhatsApp', 'Mobile ticket'],
-  },
-  {
-    slug: 'burj-khalifa-at-the-top', type: 'ticket', title: 'Burj Khalifa At The Top (Levels 124 & 125)',
-    category: 'tickets', location: 'Dubai', image: img('dubai-mall-fountain-show-jpg.webp'),
-    duration: '1–2 hours', price: 169, rating: 0, reviews: 0,
-    featured: true, pickup: false, instant: true,
-    highlights: ['Choose your time slot', 'E-ticket on WhatsApp', 'Skip the ticket line'],
-  },
-  {
-    slug: 'ferrari-world-tickets', type: 'ticket', title: 'Ferrari World Yas Island Ticket',
-    category: 'theme-parks', location: 'Yas Island',
-    duration: 'Full day', price: 345, rating: 0, reviews: 0,
-    featured: true, pickup: false, instant: true,
-    highlights: ['Formula Rossa access', 'E-ticket on WhatsApp', 'Valid 1 day'],
-  },
-  {
-    slug: 'warner-bros-world-tickets', type: 'ticket', title: 'Warner Bros. World Abu Dhabi Ticket',
-    category: 'theme-parks', location: 'Yas Island',
-    duration: 'Full day', price: 345, rating: 0, reviews: 0,
-    featured: false, pickup: false, instant: true,
-    highlights: ['Indoor theme park', 'E-ticket on WhatsApp', 'Valid 1 day'],
-  },
-  {
-    slug: 'yas-waterworld-tickets', type: 'ticket', title: 'Yas Waterworld Ticket',
-    category: 'theme-parks', location: 'Yas Island',
-    duration: 'Full day', price: 310, rating: 0, reviews: 0,
-    featured: false, pickup: false, instant: true,
-    highlights: ['40+ rides & slides', 'E-ticket on WhatsApp', 'Valid 1 day'],
-  },
-];
+export const STYLE_LABEL: Record<string, string> = { private: 'Private', 'small-group': 'Small group', shared: 'Shared', 'self-guided': 'Entry ticket' };
+export const priceUnit = (t: Tour) => ({
+  per_person: 'per person', per_group: 'per group / vehicle', per_ticket: 'per adult', duration: 'per group', on_request: '',
+} as Record<string, string>)[t.pricing] ?? 'per person';
 
+export const formatAED = (n: number) => `AED ${Math.round(n).toLocaleString('en-AE')}`;
+export const discountPct = (_t: Tour) => 0; // no discounts shown (genuine prices only)
 
-/* ---- Data access (swap for API calls later) ---- */
 export async function getTours(filter?: { type?: ProductType; category?: string; featured?: boolean }) {
   return tours.filter(t =>
     (!filter?.type || t.type === filter.type) &&
-    (!filter?.category || t.category === filter.category) &&
+    (!filter?.category || t.categories.includes(filter.category)) &&
     (filter?.featured === undefined || t.featured === filter.featured));
 }
 export async function getCategories() { return categories; }
-export const discountPct = (t: Tour) => t.oldPrice ? Math.round((1 - t.price / t.oldPrice) * 100) : 0;
-export const formatAED = (n: number) => `AED ${n.toLocaleString('en-AE')}`;

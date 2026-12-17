@@ -1,34 +1,19 @@
-// Business details. Later these come from the admin "Settings" page.
+/** Business details from the admin "Site settings" (snapshot in sample.json, live on every request). */
+import sample from './sample.json';
+
+type Links = Record<string, string | null | undefined>;
 export const site = {
   name: 'Desert Voyagers Tourism',
-  legalName: 'Desert Voyagers Tourism LLC',
-  tagline: 'Desert safaris, city tours & attraction tickets across the UAE',
-  phone: '+971 58 572 1121',
-  phoneHref: 'tel:+971585721121',
-  whatsapp: 'https://wa.me/971585721121?text=Hi%20Desert%20Voyagers%2C%20I%20would%20like%20to%20book%20a%20tour',
-  whatsappNumber: '971585721121',
-  email: 'info@desertvoyagerstourism.com',
-  hours: 'Daily 10:00 am – 10:00 pm',
-  address: 'Office 14, 2nd Floor, Omeir Bin Yousef Building, Hamdan Street, Abu Dhabi, UAE',
-  social: {
-    facebook: 'https://www.facebook.com/desertvoyagerstourism',
-    instagram: 'https://www.instagram.com/voyagerstourismdesert/',
-    youtube: 'https://www.youtube.com/@desertvoyagerstourism-yq6ds',
-  },
+  tagline: 'Abu Dhabi sightseeing tours, desert experiences & private transportation',
   currency: 'AED',
-  // Tripadvisor award — badge image: public/images/awards/tripadvisor-award.webp
-  award: {
-    name: 'Certificate of Excellence',
-    year: 2026,
-    href: 'https://www.tripadvisor.com/', // TODO: replace with your Tripadvisor listing URL
+  ...structuredClone(sample.catalog.site) as {
+    legalName: string; phone: string; phoneHref: string; phone2?: string | null; phone2Href?: string | null;
+    whatsappNumber: string; whatsapp: string; email: string; hours: string; address: string; poBox?: string | null;
+    tradeLicence?: string | null; paymentMethods?: string | null; social: Links; reviewLinks: Links;
+    award: { name?: string | null; year?: number | null; href?: string | null };
+    rating: { average: number; total: number }; sections: Record<string, boolean>; ga4?: string | null; gscVerification?: string | null;
   },
 };
 
-export const nav = [
-  { label: 'Home', href: '/' },
-  { label: 'Desert Safari', href: '/tours?category=desert-safari' },
-  { label: 'City Tours', href: '/tours?category=city-tours' },
-  { label: 'Tickets', href: '/tickets' },
-  { label: 'About', href: '/about' },
-  { label: 'Contact', href: '/contact' },
-];
+/** WhatsApp link with a prefilled message. */
+export const waLink = (text: string) => `https://wa.me/${site.whatsappNumber}?text=${encodeURIComponent(text)}`;

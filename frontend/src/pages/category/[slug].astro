@@ -1,0 +1,22 @@
+---
+// Category page (and subcategory page) with chips for its subcategories.
+// Categories that have their own landing page (transport, tickets, layover) redirect there.
+import Layout from '../../layouts/Layout.astro';
+import ListingPage from '../../components/ListingPage.astro';
+import { categories, getCategory } from '../../data/tours';
+import { breadcrumbLd, categoryCrumbs } from '../../lib/seo';
+
+export function getStaticPaths() {
+  return categories.filter(c => c.href === `/category/${c.slug}`).map(c => ({ params: { slug: c.slug } }));
+}
+
+const cat = getCategory(Astro.params.slug!);
+if (!cat) return Astro.rewrite('/404');
+if (cat.href !== `/category/${cat.slug}`) return Astro.redirect(cat.href, 301);
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const title = cat.seo?.title || `${cat.name} in Abu Dhabi | Desert Voyagers Tourism`;
+const description = cat.seo?.description || cat.blurb || `${cat.name} with Desert Voyagers Tourism, Abu Dhabi. Reserve now, pay later.`;
+---
+<Layout title={title} description={description} image={cat.image} jsonLd={breadcrumbLd(origin, categoryCrumbs(cat))}>
+  <ListingPage mode="category" cat={cat} />
+</Layout>

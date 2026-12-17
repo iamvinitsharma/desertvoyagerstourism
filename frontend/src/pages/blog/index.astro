@@ -14,7 +14,7 @@ import { posts, formatDate } from '../../data/blog';
       <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {posts.map(p => (
           <a href={`/blog/${p.slug}`} class="group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/5">
-            <span class="relative aspect-[16/10] overflow-hidden"><img src={p.image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
+            <span class="relative aspect-[16/10] overflow-hidden"><img src={p.image || "/images/tours/pexels-tommy-milanese-7891838-scaled.webp"} alt={p.title} loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
             <span class="flex flex-1 flex-col p-5">
               <span class="text-xs font-bold uppercase tracking-wide text-brand-sand">{p.category}</span>
               <span class="mt-2 font-display text-lg font-semibold leading-snug text-ink group-hover:text-brand-blue">{p.title}</span>

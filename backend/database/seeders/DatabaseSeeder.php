@@ -24,9 +24,10 @@ class DatabaseSeeder extends Seeder
     {
         $this->adminUser();
         $data = json_decode(file_get_contents(__DIR__ . '/data/website-sample.json'), true);
-        $this->catalog($data);
         $this->content($data);
         $this->settings($data);
+        // Catalogue, fleet, routes, banners, FAQs and pages from the client brief
+        $this->call(CatalogSeeder::class);
         // No demo bookings or sample reviews: the client asked for no dummy figures on the live site.
         // To fill a local dashboard for testing only, call $this->demoBookings() manually.
     }

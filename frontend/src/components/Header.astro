@@ -1,28 +1,100 @@
 ---
 import Icon from './Icon.astro';
 import AwardBadge from './AwardBadge.astro';
-import { site, nav } from '../data/site';
+import { site } from '../data/site';
+import { topCategories, subcategories, getCategory } from '../data/tours';
+import { transport } from '../data/content';
+
 // strip the deploy base (GitHub Pages preview) so active-link matching works everywhere
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/\/$/, '') || '/';
+
+type Link = { label: string; href: string; sub?: string | null };
+type Item = { label: string; href: string; match: string[]; groups?: { title?: string; href?: string; links: Link[] }[] };
+
+// Menu from the client brief. Dropdown contents come from the admin (categories, transport services).
+const tickets = getCategory('theme-parks-attraction-tickets');
+const experiences = topCategories().filter(c => c.showInMenu && !['/transportation', '/tickets'].includes(c.href));
+const nav: Item[] = [
+  { label: 'Home', href: '/', match: ['/'] },
+  {
+    label: 'Tours & Experiences', href: '/tours', match: ['/tours', '/category', '/airport-layover-tours'],
+    groups: experiences.map(c => ({
+      title: c.name, href: c.href,
+      links: subcategories(c.slug).filter(s => s.showInMenu && s.count > 0).map(s => ({ label: s.name, href: s.href })),
+    })),
+  },
+  {
+    label: 'Transportation', href: '/transportation', match: ['/transportation'],
+    groups: [
+      { title: 'Services', links: transport.services.slice(0, 9).map(s => ({ label: s.title, href: `/transportation#${s.slug}` })) },
+      { title: 'Book', links: [
+        { label: 'Our fleet', href: '/transportation#fleet' },
+        { label: 'Book a transfer', href: '/transportation#book' },
+        { label: 'Request a quote', href: '/transportation?quote=1#book' },
+      ] },
+    ],
+  },
+  {
+    label: 'Attraction Tickets', href: '/tickets', match: ['/tickets'],
+    groups: tickets ? [{ links: [
+      ...subcategories(tickets.slug).filter(s => s.showInMenu && s.count > 0).map(s => ({ label: s.name, href: s.href })),
+      { label: 'All attraction tickets', href: '/tickets' },
+    ] }] : undefined,
+  },
+  { label: 'Customised Tours', href: '/customised-tours', match: ['/customised-tours'] },
+  { label: 'About Us', href: '/about-us', match: ['/about-us'] },
+  { label: 'Blog', href: '/blog', match: ['/blog'] },
+  { label: 'Contact Us', href: '/contact-us', match: ['/contact-us'] },
+];
+const active = (i: Item) => i.match.some(m => (m === '/' ? path === '/' : path === m || path.startsWith(m + '/')));
+const wide = (i: Item) => (i.groups?.length ?? 0) > 2;
 ---
 <header id="site-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow">
-  <div class="container-x flex h-[84px] items-center justify-between gap-4 2xl:max-w-[1500px]">
+  <div class="container-x flex h-[80px] items-center justify-between gap-3 2xl:max-w-[1500px]">
     <a href="/" class="shrink-0" aria-label={site.name}>
-      <img src="/images/logo.png" alt={site.name} width="220" height="91" class="h-14 w-auto sm:h-16" />
+      <img src="/images/logo.png" alt={site.name} width="220" height="91" class="h-12 w-auto sm:h-14 2xl:h-16" />
     </a>
 
-    <nav class="hidden items-center gap-0.5 xl:flex" aria-label="Main">
+    <nav class="hidden items-center xl:flex" aria-label="Main">
       {nav.map(item => (
-        <a href={item.href}
-           class:list={['relative whitespace-nowrap rounded-full px-3 py-2 text-[13px] font-semibold uppercase tracking-wide transition hover:text-brand-sand',
-             path === item.href ? 'text-brand-sand' : 'text-ink']}>
-          {item.label}
-          {path === item.href && <span class="absolute inset-x-3.5 -bottom-0.5 h-0.5 rounded-full bg-brand-sand"></span>}
-        </a>
+        <div class="nav-item group relative">
+          <a href={item.href} aria-haspopup={item.groups ? 'true' : undefined}
+             class:list={['relative flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-semibold transition hover:text-brand-sand-dark 2xl:px-3.5',
+               active(item) ? 'text-brand-sand-dark' : 'text-ink']}>
+            {item.label}
+            {item.groups && <Icon name="chevron-down" size={14} class="opacity-60 transition group-hover:rotate-180" />}
+            {active(item) && <span class="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-sand"></span>}
+          </a>
+          {item.groups && (
+            <div class:list={['nav-drop invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
+              wide(item) ? 'w-[760px]' : item.groups.length > 1 ? 'w-[520px]' : 'w-[280px]']}>
+              <div class:list={['grid gap-x-6 gap-y-5 rounded-2xl border border-line bg-white p-5 shadow-2xl shadow-ink/15',
+                wide(item) ? 'grid-cols-3' : item.groups.length > 1 ? 'grid-cols-[1.4fr_1fr]' : 'grid-cols-1']}>
+                {item.groups.map(g => (
+                  <div>
+                    {g.title && (g.href
+                      ? <a href={g.href} class="flex items-center gap-1 font-display text-[15px] font-semibold text-ink hover:text-brand-sand-dark">{g.title}<Icon name="chevron-right" size={14} /></a>
+                      : <p class="text-xs font-bold uppercase tracking-wider text-ink-soft">{g.title}</p>)}
+                    {g.links.length > 0 && (
+                      <ul class:list={['space-y-1', g.title && 'mt-2']}>
+                        {g.links.map(l => <li><a href={l.href} class="block rounded-lg px-2 py-1.5 -mx-2 text-[14px] text-ink-soft transition hover:bg-sand-50 hover:text-ink">{l.label}</a></li>)}
+                      </ul>
+                    )}
+                  </div>
+                ))}
+                {item.href === '/tours' && (
+                  <a href="/tours" class="col-span-full flex items-center justify-between rounded-xl bg-sand-50 px-4 py-3 text-sm font-semibold text-ink hover:bg-sand-100">
+                    View all experiences <Icon name="arrow-right" size={16} />
+                  </a>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
       ))}
     </nav>
 
-    <div class="flex items-center gap-1 sm:gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <a href={site.phoneHref} class="grid size-11 place-items-center rounded-full bg-sand-100 text-ink transition hover:bg-brand-sand hover:text-white" aria-label={`Call ${site.phone}`}>
         <Icon name="phone" size={19} />
       </a>
@@ -30,7 +102,7 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
         <Icon name="whatsapp" size={22} />
       </a>
       <!-- Tripadvisor award stacked above the WhatsApp number -->
-      <div class="hidden flex-col items-start gap-1 pl-1 sm:flex">
+      <div class="hidden flex-col items-start gap-1 pl-1 sm:flex xl:hidden 2xl:flex">
         <AwardBadge variant="header" />
         <a href={site.whatsapp} target="_blank" rel="noopener" class="flex items-baseline gap-1.5 whitespace-nowrap leading-none hover:opacity-80">
           <span class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">WhatsApp</span>
@@ -44,10 +116,28 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
   </div>
 
   <!-- Mobile menu -->
-  <div id="mobile-menu" class="hidden border-t border-line bg-white xl:hidden">
+  <div id="mobile-menu" class="hidden max-h-[calc(100vh-80px)] overflow-y-auto border-t border-line bg-white xl:hidden">
     <nav class="container-x flex flex-col py-3" aria-label="Mobile">
-      {nav.map(item => <a href={item.href} class="rounded-lg px-3 py-3 font-medium hover:bg-sand-100">{item.label}</a>)}
-      <div class="mt-2 grid grid-cols-2 gap-2 border-t border-line pt-3">
+      {nav.map(item => item.groups ? (
+        <details class="group/m border-b border-line/60 last:border-0">
+          <summary class:list={['flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-3 font-semibold hover:bg-sand-100', active(item) && 'text-brand-sand-dark']}>
+            {item.label}<Icon name="chevron-down" size={18} class="transition group-open/m:rotate-180" />
+          </summary>
+          <div class="pb-3 pl-3">
+            <a href={item.href} class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-blue">All {item.label.toLowerCase()}</a>
+            {item.groups.map(g => (
+              <div class="mt-1">
+                {g.title && (g.href ? <a href={g.href} class="block rounded-lg px-3 py-2 text-[15px] font-semibold">{g.title}</a>
+                  : <p class="px-3 pt-2 text-xs font-bold uppercase tracking-wider text-ink-soft">{g.title}</p>)}
+                {g.links.map(l => <a href={l.href} class="block rounded-lg px-3 py-1.5 pl-6 text-sm text-ink-soft hover:bg-sand-50">{l.label}</a>)}
+              </div>
+            ))}
+          </div>
+        </details>
+      ) : (
+        <a href={item.href} class:list={['border-b border-line/60 rounded-lg px-3 py-3 font-semibold hover:bg-sand-100', active(item) && 'text-brand-sand-dark']}>{item.label}</a>
+      ))}
+      <div class="mt-3 grid grid-cols-2 gap-2 pt-1">
         <a href={site.phoneHref} class="btn-ghost"><Icon name="phone" size={16} />Call</a>
         <a href={site.whatsapp} class="btn bg-[#25D366] text-white"><Icon name="whatsapp" size={16} />WhatsApp</a>
       </div>
@@ -68,4 +158,6 @@ const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, 
     const open = menu.classList.toggle('hidden') === false;
     btn.setAttribute('aria-expanded', String(open));
   });
+  // close the desktop dropdown after choosing a link (hash links stay on the same page)
+  document.querySelectorAll<HTMLAnchorElement>('.nav-drop a').forEach(a => a.addEventListener('click', () => (document.activeElement as HTMLElement)?.blur()));
 </script>

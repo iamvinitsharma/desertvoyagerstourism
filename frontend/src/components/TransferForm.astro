@@ -1,0 +1,169 @@
+---
+// Transfer & chauffeur booking form (brief section 11): one-way / round trip / chauffeur by the hour,
+// half day or full day; pickup & drop-off, date & time, return, passengers, luggage, vehicle, flight,
+// special requirements and contact details. Shows a price when the route / vehicle has one in the
+// admin; otherwise it is sent as a quote request.
+import Icon from './Icon.astro';
+import RequestSuccess from './RequestSuccess.astro';
+import { transport } from '../data/content';
+const field = 'w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] outline-none transition focus:border-brand-sand focus:ring-4 focus:ring-orange-100';
+const lbl = 'block text-xs font-semibold text-ink-soft';
+const data = { routes: transport.routes, vehicles: transport.vehicles.map(v => ({ id: v.id, name: v.name, seats: v.seats ?? 0, rates: v.rates })) };
+const trips = [
+  { v: 'one-way', l: 'One way' }, { v: 'round-trip', l: 'Round trip' }, { v: 'hourly', l: 'By the hour' },
+  { v: 'half-day', l: 'Half day' }, { v: 'full-day', l: 'Full day' },
+];
+---
+<div id="book" data-request-box class="scroll-mt-28 overflow-hidden rounded-3xl border border-line bg-white shadow-xl shadow-ink/5">
+  <form data-request-form="transfer" class="grid gap-5 p-5 sm:p-7" novalidate>
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class={lbl}>Service
+        <select name="service" class={`${field} mt-1`}>
+          <option value="">Choose a service (optional)</option>
+          {transport.services.map(s => <option value={s.title}>{s.title}</option>)}
+        </select>
+      </label>
+      <fieldset>
+        <legend class={lbl}>Trip type</legend>
+        <div class="mt-1 flex flex-wrap gap-1.5">
+          {trips.map((t, i) => (
+            <label class="cursor-pointer">
+              <input type="radio" name="trip" value={t.v} checked={i === 0} class="peer sr-only" />
+              <span class="block rounded-full border border-line px-3.5 py-2 text-sm font-semibold transition peer-checked:border-ink peer-checked:bg-ink peer-checked:text-white peer-focus-visible:ring-4 peer-focus-visible:ring-orange-100">{t.l}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    </div>
+
+    <div data-for="route" class="grid gap-3">
+      {transport.routes.length > 0 && (
+        <label class={lbl}>Popular route
+          <select name="route_id" class={`${field} mt-1`}>
+            <option value="">Other / my own route</option>
+            {transport.routes.map(r => <option value={r.id} data-from={r.from} data-to={r.to}>{r.from} → {r.to}{r.duration ? ` (${r.duration})` : ''}</option>)}
+          </select>
+        </label>
+      )}
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-2">
+      <label class={lbl}>Pickup location *<input name="pickup" required data-label="the pickup location" placeholder="Hotel, address or airport" class={`${field} mt-1`} /></label>
+      <label class={lbl} data-for="route">Drop-off location *<input name="dropoff" required data-label="the drop-off location" placeholder="Hotel, address or airport" class={`${field} mt-1`} /></label>
+      <label class={lbl} data-for="hourly" hidden>Number of hours *
+        <select name="hours" class={`${field} mt-1`}>{[3, 4, 5, 6, 7, 8, 9, 10, 12].map(h => <option value={h}>{h} hours</option>)}</select>
+      </label>
+    </div>
+
+    <div class="grid grid-cols-2 gap-3">
+      <label class={lbl}>Pickup date *<input name="pickup_date" type="date" required data-label="the pickup date" class={`${field} mt-1`} /></label>
+      <label class={lbl}>Pickup time *<input name="pickup_time" type="time" required data-label="the pickup time" class={`${field} mt-1`} /></label>
+      <label class={lbl} data-for="round" hidden>Return date *<input name="return_date" type="date" required data-label="the return date" class={`${field} mt-1`} /></label>
+      <label class={lbl} data-for="round" hidden>Return time *<input name="return_time" type="time" required data-label="the return time" class={`${field} mt-1`} /></label>
+    </div>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <label class={lbl}>Passengers *<input name="passengers" type="number" min="1" max="60" value="2" required data-label="the number of passengers" class={`${field} mt-1`} /></label>
+      <label class={lbl}>Luggage<input name="luggage" placeholder="e.g. 2 large, 2 cabin" class={`${field} mt-1`} /></label>
+      <label class={lbl}>Flight number<input name="flight" placeholder="e.g. EY 101" class={`${field} mt-1 uppercase`} /></label>
+    </div>
+
+    {transport.vehicles.length > 0 && (
+      <fieldset>
+        <legend class={lbl}>Vehicle</legend>
+        <div class="mt-1.5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <label class="veh flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 transition has-[:checked]:border-brand-sand has-[:checked]:bg-orange-50/50">
+            <input type="radio" name="vehicle_id" value="" checked class="size-4 accent-[#e8873a]" />
+            <span class="text-sm font-semibold">Recommend for me</span>
+          </label>
+          {transport.vehicles.map(v => (
+            <label class="veh flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 transition has-[:checked]:border-brand-sand has-[:checked]:bg-orange-50/50 has-[:disabled]:cursor-not-allowed has-[:disabled]:opacity-40" data-seats={v.seats ?? 0}>
+              <input type="radio" name="vehicle_id" value={v.id} class="size-4 accent-[#e8873a]" />
+              <span class="min-w-0 flex-1"><span class="block truncate text-sm font-semibold">{v.name}</span><span class="block text-xs text-ink-soft">{v.seats ? `Up to ${v.seats} passengers` : v.class}</span></span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+
+    <label class={lbl}>Special requirements<textarea name="notes" rows="2" placeholder="Child seats, wheelchair access, extra stops, meet & greet…" class={`${field} mt-1 resize-none`}></textarea></label>
+
+    <div class="grid gap-3 sm:grid-cols-3">
+      <input name="name" required autocomplete="name" placeholder="Full name *" class={field} />
+      <input name="phone" type="tel" required autocomplete="tel" placeholder="WhatsApp no. *" class={field} />
+      <input name="email" type="email" required autocomplete="email" placeholder="Email *" class={field} />
+    </div>
+    <input name="coupon" placeholder="Coupon code (optional)" class={`${field} uppercase sm:max-w-xs`} autocomplete="off" />
+
+    <div class="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-sand-50 p-4">
+      <div>
+        <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft" data-est-label>Price</p>
+        <p class="font-display text-xl font-bold" data-est>Quote on request</p>
+        <p class="text-xs text-ink-soft" data-est-note>Choose a route and vehicle to see the price, or request a quote.</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="submit" value="book" class="btn-primary !px-6 !py-3"><span data-label>Book Now</span><Icon name="arrow-right" size={16} /></button>
+        <button type="submit" value="quote" class="btn-ghost !px-6 !py-3"><span data-label>Request a Quote</span></button>
+      </div>
+    </div>
+    <p data-error class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600" role="alert"></p>
+    <p class="-mt-2 text-xs text-ink-soft">No prepayment. We confirm your driver and vehicle on WhatsApp.</p>
+  </form>
+  <RequestSuccess title="Transfer request sent!" />
+</div>
+
+<script type="application/json" id="transfer-data" set:html={JSON.stringify(data)} />
+
+<script>
+  import { initRequestForms } from '../lib/requestForm';
+  const form = document.querySelector<HTMLFormElement>('form[data-request-form=transfer]');
+  if (form) {
+    const D = JSON.parse(document.getElementById('transfer-data')!.textContent!);
+    const $ = <T extends HTMLElement = HTMLInputElement>(n: string) => form.querySelector<T>(`[name=${n}]`)!;
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    $('pickup_date').min = today; $('return_date').min = today;
+    const sp = new URLSearchParams(location.search);
+    if (sp.get('vehicle')) { const r = form.querySelector<HTMLInputElement>(`input[name=vehicle_id][value="${sp.get('vehicle')}"]`); if (r) r.checked = true; }
+    if (sp.get('service')) { const s = $<HTMLSelectElement>('service'); [...s.options].forEach(o => { if (o.value === sp.get('service')) s.value = o.value; }); }
+    const aed = (n: number) => 'AED ' + Math.round(n).toLocaleString('en-AE');
+
+    const sync = () => {
+      const trip = (form.querySelector('input[name=trip]:checked') as HTMLInputElement).value;
+      const isRoute = trip === 'one-way' || trip === 'round-trip';
+      const show = (sel: string, on: boolean) => form.querySelectorAll<HTMLElement>(`[data-for=${sel}]`).forEach(el => {
+        el.hidden = !on; el.querySelectorAll<HTMLInputElement>('input,select').forEach(i => i.disabled = !on);
+      });
+      show('route', isRoute); show('round', trip === 'round-trip'); show('hourly', trip === 'hourly');
+      // vehicles too small for the group
+      const pax = +$('passengers').value || 1;
+      form.querySelectorAll<HTMLElement>('.veh[data-seats]').forEach(l => {
+        const inp = l.querySelector('input')!; const seats = +l.dataset.seats!;
+        inp.disabled = seats > 0 && pax > seats; if (inp.disabled && inp.checked) (form.querySelector('input[name=vehicle_id][value=""]') as HTMLInputElement).checked = true;
+      });
+      // price estimate
+      const vid = +((form.querySelector('input[name=vehicle_id]:checked') as HTMLInputElement)?.value || 0);
+      const v = D.vehicles.find((x: any) => x.id === vid);
+      let total = 0, note = '';
+      if (v && isRoute) {
+        const r = D.routes.find((x: any) => x.id === +($<HTMLSelectElement>('route_id')?.value || 0));
+        const p = r?.prices.find((x: any) => x.vehicleId === vid);
+        total = p ? (trip === 'round-trip' ? (p.roundTrip || 2 * p.oneWay) : p.oneWay) : 0;
+        note = r ? `${v.name}, ${trip === 'round-trip' ? 'round trip' : 'one way'}` : '';
+      } else if (v && trip === 'hourly') { total = v.rates.hourly * (+$<HTMLSelectElement>('hours').value || 0); note = `${v.name}, ${$<HTMLSelectElement>('hours').value} hours`; }
+      else if (v && trip === 'half-day') { total = v.rates.halfDay; note = `${v.name}, half day`; }
+      else if (v && trip === 'full-day') { total = v.rates.fullDay; note = `${v.name}, full day`; }
+      form.querySelector('[data-est]')!.textContent = total > 0 ? aed(total) : 'Quote on request';
+      form.querySelector('[data-est-label]')!.textContent = total > 0 ? 'Estimated price' : 'Price';
+      form.querySelector('[data-est-note]')!.textContent = total > 0 ? note : 'Choose a route and vehicle to see the price, or request a quote.';
+    };
+    $<HTMLSelectElement>('route_id')?.addEventListener('change', e => {
+      const o = (e.target as HTMLSelectElement).selectedOptions[0];
+      if (o?.dataset.from) { $('pickup').value = o.dataset.from; $('dropoff').value = o.dataset.to!; }
+    });
+    form.addEventListener('change', sync); form.addEventListener('input', sync);
+    sync();
+    initRequestForms();
+  }
+</script>

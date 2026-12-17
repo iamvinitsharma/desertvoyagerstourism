@@ -15,6 +15,7 @@ use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\Select;
 use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
+use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
@@ -52,9 +53,27 @@ class EnquiryResource extends Resource
     public static function whatsappUrl(Enquiry $r): string
     {
         $phone = preg_replace('/\D+/', '', $r->phone);
-        $msg = "Hi {$r->customer_name}, thank you for your booking request ({$r->ref}) for {$r->tour_title} on "
-            . $r->date->format('D, d M Y') . ". ";
+        $what = $r->tour_title ?: (Enquiry::KINDS[$r->kind] ?? 'your request');
+        $msg = "Hi {$r->customer_name}, thank you for your request ({$r->ref}) for {$what}"
+            . ($r->date ? ' on ' . $r->date->format('D, d M Y') : '') . '. ';
         return "https://wa.me/{$phone}?text=" . rawurlencode($msg);
+    }
+
+    public const DETAIL_LABELS = [
+        'option' => 'Option', 'package' => 'Package', 'vehicle' => 'Vehicle', 'trip' => 'Trip', 'service' => 'Service',
+        'pickup' => 'Pickup', 'dropoff' => 'Drop-off', 'pickup_at' => 'Pickup date & time', 'return_at' => 'Return date & time',
+        'hours' => 'Hours', 'luggage' => 'Luggage', 'arrival_flight' => 'Arrival flight', 'arrival_time' => 'Arrival time',
+        'departure_flight' => 'Departure flight', 'departure_time' => 'Departure time', 'transit_hours' => 'Transit time',
+        'nationality' => 'Nationality', 'visa_ok' => 'Can exit the airport', 'flight' => 'Flight', 'interests' => 'Interests',
+        'budget' => 'Budget', 'days' => 'Days', 'destinations' => 'Destinations', 'subject' => 'Subject', 'country' => 'Country',
+        'confirmation' => 'Confirmation', 'payment_link' => 'Wants payment link',
+    ];
+
+    public static function readableDetails(Enquiry $r): array
+    {
+        return collect($r->details ?? [])->filter(fn ($v) => $v !== null && $v !== '' && $v !== [])
+            ->mapWithKeys(fn ($v, $k) => [self::DETAIL_LABELS[$k] ?? ucfirst(str_replace('_', ' ', $k)) => is_array($v) ? implode(', ', $v) : (is_bool($v) ? ($v ? 'Yes' : 'No') : (string) $v)])
+            ->all();
     }
 
     public static function statusActions(): array
@@ -80,13 +99,15 @@ class EnquiryResource extends Resource
         return $schema->components([
             Section::make('Booking')->columns(3)->columnSpanFull()->schema([
                 Select::make('status')->options(Enquiry::STATUSES)->required(),
-                DatePicker::make('date')->label('Date')->native(false)->required(),
+                DatePicker::make('date')->label('Date')->native(false),
                 TextInput::make('time_slot')->label('Visit time')->placeholder('Tickets only'),
                 TextInput::make('pickup_time')->placeholder('3:30 pm from hotel lobby'),
                 TextInput::make('adults')->numeric()->minValue(1),
                 TextInput::make('children')->numeric()->minValue(0),
                 TextInput::make('infants')->numeric()->minValue(0),
                 TextInput::make('estimated_total')->numeric()->prefix('AED'),
+                TextInput::make('coupon_code')->label('Coupon'),
+                TextInput::make('discount')->numeric()->prefix('AED'),
                 TextInput::make('hotel')->label('Hotel / pickup location')->columnSpan(2),
             ]),
             Section::make('Customer')->columns(3)->columnSpanFull()->schema([
@@ -106,14 +127,19 @@ class EnquiryResource extends Resource
         return $schema->components([
             Grid::make(3)->columnSpanFull()->schema([
                 Section::make('Booking')->columnSpan(2)->columns(2)->schema([
-                    TextEntry::make('tour_title')->label('Tour / ticket')->weight('semibold')->columnSpanFull(),
-                    TextEntry::make('date')->label('Date')->date('l, d F Y')->suffix(fn (Enquiry $r) => $r->time_slot ? ' at ' . $r->time_slot : ''),
+                    TextEntry::make('kind')->label('Request type')->badge()->formatStateUsing(fn ($state) => Enquiry::KINDS[$state] ?? $state),
+                    TextEntry::make('tour_title')->label('Experience / service')->weight('semibold')->placeholder('—'),
+                    TextEntry::make('date')->label('Date')->date('l, d F Y')->placeholder('—')->suffix(fn (Enquiry $r) => $r->time_slot ? ' at ' . $r->time_slot : ''),
                     TextEntry::make('guests')->label('Guests'),
                     TextEntry::make('addons')->label('Extras')->placeholder('None')->badge()->color('gray'),
-                    TextEntry::make('estimated_total')->label('Estimated total')->money('AED')->weight('bold'),
+                    TextEntry::make('estimated_total')->label('Estimated total')->weight('bold')
+                        ->formatStateUsing(fn ($state) => (float) $state > 0 ? 'AED ' . number_format($state, 2) : 'Price to be quoted')
+                        ->helperText(fn (Enquiry $r) => $r->coupon_code ? "Coupon {$r->coupon_code}: −AED " . number_format($r->discount, 2) : null),
                     TextEntry::make('hotel')->label('Hotel / pickup')->placeholder('—'),
                     TextEntry::make('pickup_time')->placeholder('Not set yet'),
                     TextEntry::make('notes')->label('Customer notes')->placeholder('—')->columnSpanFull(),
+                    KeyValueEntry::make('details_readable')->label('Request details')->columnSpanFull()
+                        ->state(fn (Enquiry $r) => self::readableDetails($r))->visible(fn (Enquiry $r) => ! empty($r->details)),
                 ]),
                 Section::make('Status')->schema([
                     TextEntry::make('ref')->label('Reference')->copyable()->weight('bold'),
@@ -136,21 +162,23 @@ class EnquiryResource extends Resource
             ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
             ->columns([
                 TextColumn::make('ref')->label('Ref')->searchable()->copyable()->weight('semibold')->fontFamily('mono'),
-                TextColumn::make('tour_title')->label('Tour / ticket')->wrap()->searchable()->limit(40)
-                    ->description(fn (Enquiry $r) => $r->product?->type === 'ticket' ? 'Tickets' : 'Tour'),
-                TextColumn::make('date')->label('Date')->date('D, d M')->sortable()
+                TextColumn::make('tour_title')->label('Request')->wrap()->searchable()->limit(44)->placeholder('—')
+                    ->description(fn (Enquiry $r) => $r->kind === 'product' ? ($r->product?->type === 'ticket' ? 'Tickets' : 'Tour') : (Enquiry::KINDS[$r->kind] ?? $r->kind)),
+                TextColumn::make('date')->label('Date')->date('D, d M')->sortable()->placeholder('—')
                     ->description(fn (Enquiry $r) => $r->time_slot)
-                    ->color(fn (Enquiry $r) => $r->date->isToday() ? 'warning' : null),
+                    ->color(fn (Enquiry $r) => $r->date?->isToday() ? 'warning' : null),
                 TextColumn::make('guests'),
                 TextColumn::make('customer_name')->label('Customer')->searchable(['customer_name', 'phone', 'email'])
                     ->description(fn (Enquiry $r) => $r->phone),
-                TextColumn::make('estimated_total')->label('Est. total')->money('AED')->sortable(),
+                TextColumn::make('estimated_total')->label('Est. total')->sortable()
+                    ->formatStateUsing(fn ($state) => (float) $state > 0 ? 'AED ' . number_format($state) : 'Quote'),
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => Enquiry::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => self::statusColor($state)),
                 TextColumn::make('created_at')->label('Received')->since()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(Enquiry::STATUSES)->multiple(),
+                SelectFilter::make('kind')->label('Request type')->options(Enquiry::KINDS),
                 Filter::make('upcoming')->label('Upcoming')->query(fn (Builder $query) => $query->whereDate('date', '>=', today())),
                 Filter::make('today')->label('Today')->query(fn (Builder $query) => $query->whereDate('date', today())),
             ])

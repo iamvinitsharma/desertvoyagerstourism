@@ -1,300 +1,180 @@
 ---
+// Homepage: the 12 sections of the client brief, in order. Each section can be switched off
+// in the admin (Site settings › Homepage sections); content comes from the admin.
 import Layout from '../layouts/Layout.astro';
 import Icon from '../components/Icon.astro';
 import TourCard from '../components/TourCard.astro';
 import SearchBar from '../components/SearchBar.astro';
-import CategoryIcon from '../components/CategoryIcon.astro';
-import Carousel from '../components/Carousel.astro';
+import CategoryCards from '../components/CategoryCards.astro';
+import ProductRail from '../components/ProductRail.astro';
 import WhyChooseUs from '../components/WhyChooseUs.astro';
+import TransportShowcase from '../components/TransportShowcase.astro';
 import ReviewsWall from '../components/ReviewsWall.astro';
+import CustomToursBanner from '../components/CustomToursBanner.astro';
 import BlogSection from '../components/BlogSection.astro';
-import { getTours, getCategories, tours as allTours, type Tour } from '../data/tours';
+import FaqSection from '../components/FaqSection.astro';
+import { topCategories, featuredTours, inCategory, tours } from '../data/tours';
+import { banners, faqs } from '../data/content';
 import { site } from '../data/site';
 
-const categories = await getCategories();
-const tickets = (await getTours({ type: 'ticket' })).slice(0, 4);
-const minPrice = (slug: string) => {
-  const p = allTours.filter(t => t.category === slug).map(t => t.price);
-  return p.length ? Math.min(...p) : 0;
-};
-
-// Category tile colours (warm desert palette + brand blue/green)
-const tileStyle: Record<string, { bg: string; shadow: string }> = {
-  'desert-safari': { bg: 'bg-gradient-to-br from-[#f0954a] to-[#c9582a]', shadow: 'shadow-orange-900/25' },
-  'city-tours':    { bg: 'bg-gradient-to-br from-[#4b82cf] to-[#214b86]', shadow: 'shadow-blue-900/25' },
-  'tickets':       { bg: 'bg-gradient-to-br from-[#4fb35d] to-[#2a7a37]', shadow: 'shadow-green-900/25' },
-  'theme-parks':   { bg: 'bg-gradient-to-br from-[#f2b53a] to-[#cf7d10]', shadow: 'shadow-amber-900/25' },
-  'water':         { bg: 'bg-gradient-to-br from-[#25b5c0] to-[#0b7285]', shadow: 'shadow-cyan-900/25' },
-  'adventure':     { bg: 'bg-gradient-to-br from-[#d86a5a] to-[#9c3b3b]', shadow: 'shadow-red-900/25' },
-};
-
-
-const slides = [
-  { img: '/images/tours/image-for-half-day-desert-safari.png', eyebrow: 'Desert Safari', title: 'Ride the red dunes of Abu Dhabi', text: 'Evening safaris with dune bashing, camel rides, BBQ dinner and live shows from AED 170.' },
-  { img: '/images/tours/pexels-tommy-milanese-7891838-scaled.webp', eyebrow: 'City Tours', title: 'Discover the UAE’s iconic landmarks', text: 'Grand Mosque, Qasr Al Watan, Louvre and Dubai in one day, with hotel pickup and expert guides.' },
-  { img: '/images/tours/dubai-mall-fountain-show-jpg.webp', eyebrow: 'Attraction Tickets', title: 'Skip the line at the UAE’s top attractions', text: 'Burj Khalifa, Louvre Abu Dhabi, Ferrari World and more. Book with no prepayment; tickets on WhatsApp and email.' },
-];
-
-// Panels shown below the tiles: "Featured" + one per category (top 12, featured first, then rating)
-// featured first, otherwise keep the admin's display order
-const rank = (a: Tour, b: Tour) => Number(b.featured) - Number(a.featured);
-const featuredAll = allTours.filter(t => t.featured);
-const panels = [
-  { slug: 'featured', name: 'Featured', title: 'Featured tours & tickets', blurb: 'Handpicked tours and attraction tickets our guests love most.', items: [...featuredAll].sort(rank).slice(0, 12), total: featuredAll.length, href: '/tours' },
-  ...categories.map(c => {
-    const all = allTours.filter(t => t.category === c.slug);
-    return { slug: c.slug, name: c.name, title: c.name, blurb: c.blurb, items: [...all].sort(rank).slice(0, 12), total: all.length,
-             href: c.slug === 'tickets' ? '/tickets' : `/tours?category=${c.slug}` };
-  }),
-];
-
-
+const on = (k: string) => site.sections?.[k] !== false;
+const cats = topCategories();
+const featured = featuredTours().slice(0, 8);
+const safari = inCategory('desert-safari');
+const tickets = tours.filter(t => t.type === 'ticket').sort((a, b) => Number(b.featured) - Number(a.featured) || (a.featuredOrder || 999) - (b.featuredOrder || 999));
+const ticketCat = cats.find(c => c.href === '/tickets');
+const safariCat = cats.find(c => c.slug === 'desert-safari');
+const slides = banners.length ? banners : [{
+  eyebrow: 'Abu Dhabi tours & experiences', title: 'Discover Abu Dhabi with Local Experts',
+  subtitle: 'Private and small-group sightseeing tours, desert experiences, attraction tickets and premium transportation across the UAE.',
+  image: '/images/tours/pexels-tommy-milanese-7891838-scaled.webp', imageAlt: 'Abu Dhabi skyline',
+  buttons: [{ label: 'Explore Tours', href: '/tours' }, { label: 'Plan Your Private Trip', href: '/customised-tours' }],
+}];
 ---
 <Layout>
-  <!-- ============ HERO BANNER ============ -->
+  {on('hero') && (
   <section class="relative isolate">
-    <!-- slides (clipped separately so search dropdowns can overflow) -->
-    <div class="absolute inset-x-0 top-0 bottom-[100px] -z-10 overflow-hidden bg-ink md:bottom-[110px]">
+    <div class="absolute inset-0 -z-10 overflow-hidden bg-ink">
       {slides.map((s, i) => (
         <div class:list={['hero-slide absolute inset-0 transition-opacity duration-1000', i === 0 ? 'opacity-100' : 'opacity-0']}>
-          <img src={s.img} alt="" class="hero-img size-full object-cover" fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} />
+          <img src={s.image} alt={s.imageAlt || s.title} class="size-full object-cover" fetchpriority={i === 0 ? 'high' : 'low'} loading={i === 0 ? 'eager' : 'lazy'} />
         </div>
       ))}
-      <div class="absolute inset-0 bg-ink/20"></div>
-      <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(27,35,51,.25),rgba(27,35,51,.6))]"></div>
-      <div class="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-ink/40 to-transparent"></div>
+      <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(27,35,51,.55)_0%,rgba(27,35,51,.35)_40%,rgba(27,35,51,.75)_100%)]"></div>
     </div>
 
-    <div class="container-x relative flex min-h-[520px] flex-col items-center justify-center pb-10 pt-14 text-center sm:min-h-[560px]">
+    <div class="container-x relative flex min-h-[600px] flex-col items-center justify-center pb-14 pt-16 text-center sm:min-h-[640px]">
       {slides.map((s, i) => (
         <div class:list={['hero-copy max-w-4xl', i !== 0 && 'hidden']}>
-          <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
-            <span class="size-1.5 rounded-full bg-brand-sand"></span>{s.eyebrow}
-          </span>
-          <h1 class="mt-5 text-balance text-4xl font-semibold leading-[1.08] text-white [text-shadow:0_4px_24px_rgba(0,0,0,.35)] sm:text-5xl lg:text-[64px]">{s.title}</h1>
-          <p class="mx-auto mt-4 max-w-2xl text-balance text-base text-white/90 [text-shadow:0_2px_12px_rgba(0,0,0,.4)] sm:text-lg">{s.text}</p>
-        </div>
-      ))}
-
-      <div class="relative z-30 mt-8 w-full">
-        <SearchBar />
-      </div>
-
-      <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/85">
-        <span class="flex items-center gap-1.5"><Icon name="check" size={15} class="text-brand-sand" />Tours: no prepayment</span>
-        <span class="flex items-center gap-1.5"><Icon name="car" size={15} class="text-brand-sand" />Free hotel pickup</span>
-        <span class="flex items-center gap-1.5"><Icon name="headset" size={15} class="text-brand-sand" />Confirmed on WhatsApp</span>
-        <span class="flex items-center gap-1.5"><Icon name="headset" size={15} class="text-brand-sand" />7-day WhatsApp support</span>
-      </div>
-
-      <div class="mt-7 flex gap-2">
-        {slides.map((_, i) => (
-          <button class:list={['hero-dot h-1.5 rounded-full transition-all', i === 0 ? 'w-8 bg-brand-sand' : 'w-4 bg-white/50']} aria-label={`Slide ${i + 1}`}></button>
-        ))}
-      </div>
-    </div>
-
-    <!-- arrows -->
-    <button data-prev aria-label="Previous slide" class="absolute left-3 top-[260px] z-20 hidden size-12 place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur transition hover:bg-white hover:text-ink md:grid lg:left-6"><Icon name="chevron-left" size={24} /></button>
-    <button data-next aria-label="Next slide" class="absolute right-3 top-[260px] z-20 hidden size-12 place-items-center rounded-full border border-white/30 bg-white/10 text-white backdrop-blur transition hover:bg-white hover:text-ink md:grid lg:right-6"><Icon name="chevron-right" size={24} /></button>
-
-
-
-    <!-- ============ CATEGORY TILES SLIDER (overlaps banner bottom) ============ -->
-    <div class="container-x relative z-10">
-      <Carousel id="cat-carousel" label="Categories" trackClass="gap-3 pt-4 pb-14 -mt-4 -mb-14 px-3 -mx-3 lg:gap-4">
-        {categories.map(c => {
-          // Built-in categories use the designed gradients; new ones from the admin use their chosen colour.
-          const custom = !tileStyle[c.slug] && c.color;
-          const st = tileStyle[c.slug] ?? (custom ? { bg: '', shadow: 'shadow-ink/20' } : tileStyle['tickets']);
-          const from = minPrice(c.slug);
-          return (
-            <button type="button" data-cat={c.slug} aria-controls="cat-results" aria-pressed="false"
-               style={custom ? `background: linear-gradient(135deg, ${c.color}, color-mix(in srgb, ${c.color} 70%, #000))` : undefined}
-               class={`cat-tile group relative isolate flex min-h-[170px] w-[46%] shrink-0 snap-start flex-col overflow-hidden rounded-3xl p-4 text-left text-white shadow-lg transition duration-300 hover:-translate-y-1.5 hover:shadow-xl sm:min-h-[200px] sm:w-[31%] sm:p-5 lg:w-[calc((100%-5rem)/6)] ${st.bg} ${st.shadow}`}>
-              <svg class="pointer-events-none absolute -bottom-2 left-0 -z-10 w-full text-white/12" viewBox="0 0 200 60" preserveAspectRatio="none" aria-hidden="true">
-                <path d="M0 40 C 40 20, 80 30, 110 35 S 170 20, 200 30 L200 60 L0 60Z" fill="currentColor" />
-                <path d="M0 52 C 50 38, 120 50, 200 42 L200 60 L0 60Z" fill="currentColor" />
-              </svg>
-              <span class="pointer-events-none absolute -right-6 -top-6 -z-10 size-24 rounded-full bg-white/10 transition duration-500 group-hover:scale-150"></span>
-              <span class="cat-check absolute right-3 top-3 hidden size-7 place-items-center rounded-full bg-white text-ink shadow"><Icon name="check" size={15} /></span>
-              <CategoryIcon name={c.icon || c.slug} size={58} class="transition duration-300 group-hover:-rotate-3 group-hover:scale-110" />
-              <span class="mt-auto block pt-4 font-display text-lg font-semibold leading-tight">{c.name}</span>
-              <span class="mt-1 flex items-center justify-between gap-2">
-                <span class:list={['text-[13px] text-white/85', from && 'whitespace-nowrap']}>{from ? `From AED ${from}` : c.blurb}</span>
-                <span class="grid size-8 shrink-0 place-items-center rounded-full bg-white/20 transition group-hover:bg-white group-hover:text-ink"><Icon name="chevron-down" size={16} /></span>
-              </span>
-            </button>
-          );
-        })}
-      </Carousel>
-      <div class="mt-5 flex justify-center">
-        <button type="button" id="cat-expand" aria-expanded="false" aria-controls="cat-carousel"
-          class="hidden items-center gap-2 rounded-full border border-line bg-white px-4 py-2 text-sm font-semibold text-ink shadow-sm hover:border-ink">
-          <span data-label>View all {categories.length} categories</span><Icon name="chevron-down" size={16} />
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- ============ CATEGORY RESULTS (driven by the tiles above — one merged block) ============ -->
-  <section id="cat-results" class="scroll-mt-24 pb-16 pt-6 sm:pb-20 sm:pt-8">
-    <div class="container-x">
-      {panels.map((p, i) => (
-        <div data-panel={p.slug} role="tabpanel" class:list={[i !== 0 && 'hidden']}>
-          <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p class="eyebrow">{p.slug === 'featured' ? 'Most booked' : `${p.total} ${p.total === 1 ? 'experience' : 'experiences'}`}</p>
-              <h2 class="section-title mt-2">{p.title}</h2>
-              {p.blurb && <p class="mt-2 max-w-xl text-ink-soft">{p.blurb}</p>}
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              {p.slug !== 'featured' && (
-                <button type="button" data-back-featured class="inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-ink-soft hover:bg-sand-100 hover:text-ink">
-                  <Icon name="chevron-left" size={16} />Back to featured
-                </button>
-              )}
-              {p.total > 0 && (
-                <a href={p.href} class="btn-ghost !px-5">See all {p.slug === 'featured' ? 'tours' : p.name} <Icon name="arrow-right" size={16} /></a>
-              )}
-            </div>
-          </div>
-
-          {p.items.length > 0 ? (
-            <Carousel class="mt-7" label={p.title} trackClass="gap-5 py-3 -my-3">
-              {p.items.map(t => (
-                <div class="flex w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-3.75rem)/4)] [&>article]:w-full">
-                  <TourCard tour={t} />
-                </div>
+          {s.eyebrow && (
+            <span class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-white backdrop-blur">
+              <span class="size-1.5 rounded-full bg-brand-sand"></span>{s.eyebrow}
+            </span>
+          )}
+          {i === 0 ? <h1 class="hero-title">{s.title}</h1> : <p class="hero-title">{s.title}</p>}
+          {s.subtitle && <p class="mx-auto mt-4 max-w-2xl text-balance text-base text-white/90 [text-shadow:0_2px_12px_rgba(0,0,0,.4)] sm:text-lg">{s.subtitle}</p>}
+          {s.buttons.length > 0 && (
+            <div class="mt-7 flex flex-wrap justify-center gap-3">
+              {s.buttons.map((b, k) => (
+                <a href={b.href} class:list={['btn !px-6 !py-3.5 !text-base', k === 0 ? 'btn-primary' : 'border border-white/50 bg-white/10 text-white backdrop-blur hover:bg-white hover:text-ink']}>
+                  {b.label}{k === 0 && <Icon name="arrow-right" size={17} />}
+                </a>
               ))}
-              <a href={p.href} class="group flex w-[60%] shrink-0 snap-start flex-col items-center justify-center gap-3 rounded-2xl border-2 border-dashed border-sand-200 bg-white p-6 text-center transition hover:border-brand-sand sm:w-[30%] lg:w-[calc((100%-3.75rem)/4)]">
-                <span class="grid size-14 place-items-center rounded-full bg-brand-sand text-white transition group-hover:scale-110"><Icon name="arrow-right" size={24} /></span>
-                <span class="font-display text-lg font-semibold">See all {p.slug === 'featured' ? 'tours' : p.name}</span>
-                <span class="text-sm text-ink-soft">{p.total} {p.total === 1 ? 'option' : 'options'} available</span>
-              </a>
-            </Carousel>
-          ) : (
-            <div class="mt-7 flex flex-col items-center gap-3 rounded-2xl border border-dashed border-sand-200 bg-white p-10 text-center">
-              <span class="grid size-14 place-items-center rounded-full bg-sand-100 text-brand-sand"><Icon name="compass" size={26} /></span>
-              <p class="font-display text-lg font-semibold">{p.name} experiences are coming soon</p>
-              <p class="max-w-md text-sm text-ink-soft">We can still arrange this for you. Message us and we’ll plan it around your dates.</p>
-              <a href={site.whatsapp} target="_blank" rel="noopener" class="btn bg-[#25D366] text-white"><Icon name="whatsapp" size={16} />Ask on WhatsApp</a>
             </div>
           )}
         </div>
       ))}
+
+      <div class="relative z-30 mt-9 w-full"><SearchBar /></div>
+
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-sm text-white/90">
+        <span class="flex items-center gap-1.5"><Icon name="pin" size={15} class="text-brand-sand" />Abu Dhabi-based local experts</span>
+        <span class="flex items-center gap-1.5"><Icon name="users" size={15} class="text-brand-sand" />Private & small-group tours</span>
+        <span class="flex items-center gap-1.5"><Icon name="check" size={15} class="text-brand-sand" />Reserve now, pay later</span>
+      </div>
+
+      {slides.length > 1 && (
+        <div class="mt-7 flex gap-2">
+          {slides.map((_, i) => <button class:list={['hero-dot h-1.5 rounded-full transition-all', i === 0 ? 'w-8 bg-brand-sand' : 'w-4 bg-white/50']} aria-label={`Show banner ${i + 1}`}></button>)}
+        </div>
+      )}
     </div>
   </section>
+  )}
 
-  <!-- ============ TICKETS ============ -->
-  <section class="container-x py-16 sm:py-20">
-    <div class="grid gap-8 lg:grid-cols-[1fr_2.4fr] lg:items-start">
-      <div class="lg:sticky lg:top-28">
-        <p class="eyebrow">Attraction tickets</p>
-        <h2 class="section-title mt-2">Skip the queue at the UAE’s top attractions</h2>
-        <p class="mt-3 text-ink-soft">Send us a booking request for official entry tickets. We confirm availability on WhatsApp and send your e-tickets, with no prepayment.</p>
-        <ul class="mt-6 space-y-3 text-sm">
-          {['E-tickets on WhatsApp & email', 'Choose your date and time slot', 'Adult, child & family prices'].map(x => (
-            <li class="flex items-center gap-2.5"><span class="grid size-6 place-items-center rounded-full bg-green-50 text-brand-green"><Icon name="check" size={14} /></span>{x}</li>
-          ))}
-        </ul>
-        <a href="/tickets" class="btn-dark mt-7 !px-6 !py-3">Browse all tickets <Icon name="arrow-right" size={16} /></a>
+  {on('categories') && cats.length > 0 && (
+  <section class="py-16 sm:py-20">
+    <div class="container-x">
+      <div class="mx-auto max-w-2xl text-center">
+        <p class="font-script text-3xl text-brand-sand-dark">Explore by category</p>
+        <h2 class="section-title mt-1">Tours, safaris, tickets & transport</h2>
       </div>
-      <div class="grid gap-5 sm:grid-cols-2">
-        {tickets.map(t => <TourCard tour={t} />)}
+      <div class="mt-10"><CategoryCards items={cats} /></div>
+    </div>
+  </section>
+  )}
+
+  {on('featured') && featured.length > 0 && (
+  <section class="bg-sand-50 py-16 sm:py-20">
+    <div class="container-x">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div class="max-w-2xl">
+          <p class="font-script text-3xl text-brand-sand-dark">Featured tours & experiences</p>
+          <h2 class="section-title mt-1">Our most popular experiences</h2>
+          <p class="mt-3 text-ink-soft">Handpicked sightseeing tours, cultural visits and desert experiences, guided by our local team.</p>
+        </div>
+      </div>
+      <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {featured.map(t => <TourCard tour={t} />)}
+      </div>
+      <div class="mt-10 flex justify-center">
+        <a href="/tours" class="btn-dark !px-7 !py-3.5 !text-base">View All Experiences <Icon name="arrow-right" size={17} /></a>
       </div>
     </div>
   </section>
+  )}
 
-  <WhyChooseUs />
-  <ReviewsWall />
-  <BlogSection />
+  {on('why') && <WhyChooseUs />}
+
+  {on('transport') && <TransportShowcase />}
+
+  {on('safari') && (
+  <ProductRail id="desert-safari" eyebrow="Desert safari experiences" title={safariCat?.name ?? 'Desert Safari'}
+    text={safariCat?.blurb ?? 'Evening, sunrise, overnight and private desert safaris from Abu Dhabi.'}
+    items={safari} href={safariCat?.href ?? '/category/desert-safari'} cta="View All Desert Safaris" />
+  )}
+
+  {on('tickets') && (
+  <ProductRail eyebrow="Attraction tickets" title={ticketCat?.name ?? 'Theme Parks & Attraction Tickets'} tone="sand"
+    text="Book official entry tickets for Abu Dhabi and Dubai attractions, with or without transfers."
+    items={tickets.slice(0, 12)} href="/tickets" cta="View All Tickets">
+    <ul slot="extra" class="mt-4 flex flex-wrap gap-2 text-sm">
+      {[['ticket', 'Entry ticket only'], ['users', 'Entry + shared transfers'], ['car', 'Entry + private transfers']].map(([i, l]) => (
+        <li class="flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 font-medium"><Icon name={i} size={14} class="text-brand-sand" />{l}</li>
+      ))}
+    </ul>
+  </ProductRail>
+  )}
+
+  {on('reviews') && <ReviewsWall />}
+
+  {on('custom') && <CustomToursBanner />}
+
+  {on('blog') && <BlogSection />}
+
+  {on('faq') && <FaqSection faqs={faqs.home ?? []} tone="sand">
+    <a href={site.whatsapp} target="_blank" rel="noopener" class="btn mt-6 bg-[#25D366] !px-5 !py-3 text-white"><Icon name="whatsapp" size={18} />Ask on WhatsApp</a>
+  </FaqSection>}
 </Layout>
 
 <script>
-  import { replay, initReveal } from '../lib/motion';
-
-  // Hero slider
+  // Banner rotation: slow crossfade, paused while the search is in use and for reduced motion.
   const slides = document.querySelectorAll<HTMLElement>('.hero-slide');
   const copies = document.querySelectorAll<HTMLElement>('.hero-copy');
   const dots = document.querySelectorAll<HTMLElement>('.hero-dot');
-  let cur = 0, timer: number;
-  const show = (i: number) => {
-    cur = (i + slides.length) % slides.length;
-    slides.forEach((s, k) => { s.classList.toggle('opacity-100', k === cur); s.classList.toggle('opacity-0', k !== cur); });
-    copies.forEach((c, k) => c.classList.toggle('hidden', k !== cur));
-    replay(copies[cur], true);
-    dots.forEach((d, k) => {
-      d.classList.toggle('w-8', k === cur); d.classList.toggle('bg-brand-sand', k === cur);
-      d.classList.toggle('w-4', k !== cur); d.classList.toggle('bg-white/50', k !== cur);
-    });
-  };
-  const start = () => { clearInterval(timer); timer = window.setInterval(() => show(cur + 1), 6500); };
-  dots.forEach((d, k) => d.addEventListener('click', () => { show(k); start(); }));
-  document.querySelector('[data-prev]')?.addEventListener('click', () => { show(cur - 1); start(); });
-  document.querySelector('[data-next]')?.addEventListener('click', () => { show(cur + 1); start(); });
-  // Don't change slides while the visitor is using the search bar
-  const search = document.getElementById('dv-search');
-  search?.addEventListener('focusin', () => clearInterval(timer));
-  search?.addEventListener('focusout', () => start());
-  start();
-
-  // ---- Category tiles → show that category's slider directly below.
-  // Clicking the selected tile again (or "Back to featured") returns to Featured.
-  const tiles = document.querySelectorAll<HTMLButtonElement>('.cat-tile');
-  const panelsEl = document.querySelectorAll<HTMLElement>('[data-panel]');
-  const results = document.getElementById('cat-results')!;
-  let current = 'featured';
-  const selectCat = (slug: string, scroll: boolean) => {
-    current = slug;
-    tiles.forEach(t => {
-      const on = t.dataset.cat === slug;
-      t.classList.toggle('is-active', on); t.setAttribute('aria-pressed', String(on));
-    });
-    panelsEl.forEach(p => {
-      const on = p.dataset.panel === slug;
-      p.classList.toggle('hidden', !on);
-      if (on) {
-        (p.querySelector('[data-carousel]') as any)?.refresh?.();
-        replay(p.firstElementChild);
-        replay(p.querySelector('[data-track]'), true);
-      }
-    });
-    if (scroll && results.getBoundingClientRect().top > innerHeight * 0.55) results.scrollIntoView({ behavior: 'smooth' });
-  };
-  tiles.forEach(t => t.addEventListener('click', () => {
-    const slug = t.dataset.cat!;
-    selectCat(current === slug ? 'featured' : slug, current !== slug);
-  }));
-  document.querySelectorAll('[data-back-featured]').forEach(b => b.addEventListener('click', () => selectCat('featured', false)));
-
-  // ---- "View all categories" (only shown when tiles don't all fit)
-  const catCar = document.getElementById('cat-carousel')!;
-  const catTrack = catCar.querySelector<HTMLElement>('[data-track]')!;
-  const expand = document.getElementById('cat-expand')!;
-  const syncExpand = () => {
-    const overflow = catTrack.scrollWidth > catTrack.clientWidth + 2;
-    const open = catCar.hasAttribute('data-expanded');
-    expand.classList.toggle('hidden', !overflow && !open); expand.classList.toggle('inline-flex', overflow || open);
-  };
-  expand.addEventListener('click', () => {
-    const open = catCar.toggleAttribute('data-expanded');
-    expand.setAttribute('aria-expanded', String(open));
-    expand.querySelector('[data-label]')!.textContent = open ? 'Show less' : `View all ${tiles.length} categories`;
-    expand.querySelector('svg')!.style.transform = open ? 'rotate(180deg)' : '';
-    syncExpand();
-  });
-  new ResizeObserver(syncExpand).observe(catTrack);
-  addEventListener('resize', syncExpand);
-  addEventListener('load', syncExpand);
-  syncExpand();
-
-  // ---- Gentle reveal for sections below the banner
-  document.querySelectorAll('main > section:nth-of-type(n+3) > .container-x').forEach(el => el.setAttribute('data-reveal', ''));
-  initReveal();
+  if (slides.length > 1) {
+    let cur = 0, timer: number;
+    const show = (i: number) => {
+      cur = (i + slides.length) % slides.length;
+      slides.forEach((s, k) => { s.classList.toggle('opacity-100', k === cur); s.classList.toggle('opacity-0', k !== cur); });
+      copies.forEach((c, k) => c.classList.toggle('hidden', k !== cur));
+      dots.forEach((d, k) => {
+        d.classList.toggle('w-8', k === cur); d.classList.toggle('bg-brand-sand', k === cur);
+        d.classList.toggle('w-4', k !== cur); d.classList.toggle('bg-white/50', k !== cur);
+      });
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start = () => { clearInterval(timer); if (!reduce) timer = window.setInterval(() => show(cur + 1), 7000); };
+    dots.forEach((d, k) => d.addEventListener('click', () => { show(k); start(); }));
+    const search = document.getElementById('dv-search');
+    search?.addEventListener('focusin', () => clearInterval(timer));
+    search?.addEventListener('focusout', () => start());
+    start();
+  }
 </script>
 
 <style is:global>
-  .cat-tile.is-active { transform: translateY(-6px); outline: 3px solid #fff; outline-offset: -3px; box-shadow: 0 18px 40px -12px rgba(27,35,51,.45); }
-  .cat-tile.is-active .cat-check { display: grid; }
+  .hero-title { margin-top: 1.25rem; text-wrap: balance; font-family: var(--font-display); font-size: 2.25rem; font-weight: 600; line-height: 1.08; color: #fff; text-shadow: 0 4px 24px rgba(0,0,0,.35); }
+  @media (min-width: 640px) { .hero-title { font-size: 3rem; } }
+  @media (min-width: 1024px) { .hero-title { font-size: 64px; } }
 </style>

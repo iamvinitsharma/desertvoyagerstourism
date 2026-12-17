@@ -21,7 +21,7 @@ const more = posts.filter(p => p.slug !== post.slug).slice(0, 3);
 <Layout title={post.seo?.title || `${post.title} | Desert Voyagers Tourism`} description={post.seo?.description || post.excerpt}>
   <article>
     <header class="relative isolate overflow-hidden bg-ink">
-      <img src={post.image} alt="" class="absolute inset-0 -z-10 size-full object-cover opacity-50" />
+      <img src={post.image || "/images/tours/pexels-tommy-milanese-7891838-scaled.webp"} alt={post.title} class="absolute inset-0 -z-10 size-full object-cover opacity-50" />
       <div class="absolute inset-0 -z-10 bg-gradient-to-t from-ink via-ink/60 to-ink/20"></div>
       <div class="container-x max-w-4xl py-16 sm:py-24">
         <nav class="flex items-center gap-1.5 text-sm text-white/70" aria-label="Breadcrumb">
@@ -68,7 +68,7 @@ const more = posts.filter(p => p.slug !== post.slug).slice(0, 3);
         <div class="mt-6 grid gap-6 sm:grid-cols-3">
           {more.map(p => (
             <a href={`/blog/${p.slug}`} class="group overflow-hidden rounded-3xl border border-line bg-white transition hover:shadow-xl hover:shadow-ink/5">
-              <span class="block aspect-[16/10] overflow-hidden"><img src={p.image} alt="" loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
+              <span class="block aspect-[16/10] overflow-hidden"><img src={p.image || "/images/tours/pexels-tommy-milanese-7891838-scaled.webp"} alt={p.title} loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" /></span>
               <span class="block p-5"><span class="text-xs font-bold uppercase tracking-wide text-brand-sand">{p.category}</span><span class="mt-1 block font-display font-semibold leading-snug group-hover:text-brand-blue">{p.title}</span></span>
             </a>
           ))}

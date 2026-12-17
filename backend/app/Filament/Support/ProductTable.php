@@ -10,6 +10,7 @@ use Filament\Actions\EditAction;
 use Filament\Actions\ReplicateAction;
 use Filament\Tables\Columns\ImageColumn;
 use Filament\Tables\Columns\TextColumn;
+use Filament\Tables\Columns\TextInputColumn;
 use Filament\Tables\Columns\ToggleColumn;
 use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Filters\TernaryFilter;
@@ -25,23 +26,29 @@ class ProductTable
         $path = $type === 'tour' ? 'tours' : 'tickets';
 
         return $table
+            ->modifyQueryUsing(fn ($query) => $query->with(['category', 'categories']))
             ->defaultSort('sort_order')
             ->reorderable('sort_order')
             ->columns([
                 ImageColumn::make('cover_image')->label('')->disk('public')->square()->imageSize(52),
                 TextColumn::make('title')->searchable()->sortable()->weight('semibold')->wrap()
                     ->description(fn ($record) => collect([$record->location, $record->duration])->filter()->join(' · ')),
-                TextColumn::make('category.name')->badge()->color('gray')->sortable(),
-                TextColumn::make('price')->label('From')->money('AED')->sortable()
-                    ->description(fn ($record) => $record->old_price ? 'was AED ' . number_format($record->old_price) : null),
-                TextColumn::make('badge')->badge()->color('warning')->placeholder('—')->toggleable(),
-                TextColumn::make('rating')->formatStateUsing(fn ($state, $record) => "★ {$state} ({$record->reviews_count})")->toggleable(),
+                TextColumn::make('category.name')->label('Main category')->badge()->color('gray')->sortable()
+                    ->description(fn ($record) => $record->categories->where('id', '!=', $record->category_id)->pluck('name')->join(', ') ?: null),
+                TextColumn::make('price')->label('From')->sortable()
+                    ->formatStateUsing(fn ($state, $record) => $record->pricing_method === 'on_request' || (float) $state <= 0 ? 'On request' : 'AED ' . number_format($state))
+                    ->description(fn ($record) => \App\Models\Product::PRICING[$record->pricing_method] ?? null),
+                TextColumn::make('tour_style')->label('Type')->badge()->color('info')->formatStateUsing(fn ($state) => \App\Models\Product::STYLES[$state] ?? $state)->toggleable(),
                 ToggleColumn::make('is_featured')->label('Featured'),
+                TextInputColumn::make('featured_order')->label('Featured #')->type('number')->width('90px')->toggleable(),
                 ToggleColumn::make('is_active')->label('Published'),
                 TextColumn::make('updated_at')->since()->label('Updated')->sortable()->toggleable(isToggledHiddenByDefault: true),
             ])
             ->filters([
-                SelectFilter::make('category')->relationship('category', 'name'),
+                SelectFilter::make('category')->label('Category')->options(fn () => ProductForm::categoryOptions())
+                    ->query(fn ($query, array $data) => $data['value'] ? $query->where(fn ($q) => $q->where('category_id', $data['value'])
+                        ->orWhereHas('categories', fn ($c) => $c->where('categories.id', $data['value']))) : $query),
+                SelectFilter::make('pricing_method')->label('Pricing')->options(\App\Models\Product::PRICING),
                 TernaryFilter::make('is_featured')->label('Featured'),
                 TernaryFilter::make('is_active')->label('Published'),
             ])
@@ -55,7 +62,13 @@ class ProductTable
                         $replica->title .= ' (copy)';
                         $replica->slug = Str::slug($replica->title) . '-' . Str::lower(Str::random(4));
                         $replica->is_active = false;
-                    }),
+                        $replica->is_featured = false;
+                    })
+                    ->after(function ($replica, $record) {
+                        $replica->categories()->sync($record->categories->pluck('id'));
+                        foreach ($record->priceRules as $rule) $replica->priceRules()->create($rule->only(['name', 'starts_on', 'ends_on', 'adjustment', 'value', 'is_active']));
+                    })
+                    ->successNotificationTitle('Duplicated as an unpublished copy'),
             ])
             ->toolbarActions([
                 BulkActionGroup::make([

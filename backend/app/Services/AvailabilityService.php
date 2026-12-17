@@ -11,10 +11,18 @@ class AvailabilityService
 {
     public const MAX_DAYS_AHEAD = 180;
 
-    /** First bookable date for a product (respects "book at least X days ahead"). */
+    /** First bookable date: respects "book at least X days ahead" and the booking cut-off (hours). */
     public function minDate(Product $product): Carbon
     {
-        return today()->addDays((int) $product->min_notice_days);
+        $notice = today()->addDays((int) $product->min_notice_days);
+        $cutoff = now()->addHours((int) $product->cutoff_hours)->startOfDay();
+        return $notice->max($cutoff);
+    }
+
+    /** For timed products: is the slot still outside the cut-off window? */
+    public function slotOpen(Product $product, string $date, string $slot): bool
+    {
+        return Carbon::parse("{$date} {$slot}")->gte(now()->addHours((int) $product->cutoff_hours));
     }
 
     public function dayStatus(Product $product, string $date): string
@@ -42,7 +50,8 @@ class AvailabilityService
             ->whereBetween('date', [today(), today()->addDays(self::MAX_DAYS_AHEAD)])->get();
 
         return [
-            'minNoticeDays' => (int) $product->min_notice_days,
+            'minNoticeDays' => (int) today()->diffInDays($this->minDate($product)),
+            'cutoffHours' => (int) $product->cutoff_hours,
             'days' => $rules->whereNull('time_slot')->mapWithKeys(fn ($r) => [$r->date->toDateString() => $r->status])->all(),
             'slots' => $rules->whereNotNull('time_slot')->mapWithKeys(fn ($r) => [$r->date->toDateString() . '|' . $r->time_slot => $r->status])->all(),
         ];

@@ -1,0 +1,116 @@
+---
+// Airport layover landing page: 4h / 6h / 10h / custom packages with the flight-aware booking form.
+import Layout from '../layouts/Layout.astro';
+import Icon from '../components/Icon.astro';
+import BookingRequest from '../components/BookingRequest.astro';
+import FaqSection from '../components/FaqSection.astro';
+import TourCard from '../components/TourCard.astro';
+import { tours, topCategories, formatAED } from '../data/tours';
+import { getDetails } from '../data/details';
+import { faqs } from '../data/content';
+import { waLink } from '../data/site';
+import { getAvailability } from '../lib/data';
+import { breadcrumbLd, productLd } from '../lib/seo';
+
+const cat = topCategories().find(c => c.href === '/airport-layover-tours');
+const layovers = tours.filter(t => t.bookingForm === 'layover');
+const main = layovers[0];
+const details = main ? getDetails(main) : null;
+const availability = main ? await getAvailability(main.slug) : null;
+const origin = Astro.site?.origin ?? Astro.url.origin;
+const steps = [
+  { icon: 'plane', title: 'Send your flight details', text: 'Arrival and departure flight numbers and times, passengers and luggage.' },
+  { icon: 'check', title: 'We check your transit time', text: 'We confirm the tour fits your connection, allowing for immigration and check-in.' },
+  { icon: 'car', title: 'Meet your guide at arrivals', text: 'Private vehicle and guide, then back to the airport in good time for your flight.' },
+];
+const ld = [breadcrumbLd(origin, [{ name: 'Home', href: '/' }, { name: cat?.name ?? 'Airport Layover Tours', href: '/airport-layover-tours' }]),
+  ...(main && details ? [productLd(origin, main, details)] : [])];
+---
+<Layout title={cat?.seo?.title || 'Abu Dhabi Airport Layover Tours: 4, 6 & 10 Hours | Desert Voyagers Tourism'}
+  description={cat?.seo?.description || 'Private Abu Dhabi stopover tours from the airport: 4-hour, 6-hour, 10-hour or custom layover packages with pickup and drop-off at the airport. We check your flight times before confirming.'}
+  image={cat?.image} jsonLd={ld}>
+  <section class="relative isolate overflow-hidden bg-ink text-white">
+    {cat?.image && <img src={cat.image} alt={cat.imageAlt ?? 'Abu Dhabi'} class="absolute inset-0 -z-10 size-full object-cover opacity-40" />}
+    <div class="absolute inset-0 -z-10 bg-gradient-to-r from-ink via-ink/80 to-ink/30"></div>
+    <div class="container-x py-14 sm:py-20">
+      <nav class="flex items-center gap-1.5 text-sm text-white/70" aria-label="Breadcrumb"><a href="/" class="hover:text-white">Home</a><Icon name="chevron-right" size={14} /><span class="text-white">Airport Layover Tours</span></nav>
+      <div class="mt-4 max-w-3xl">
+        <p class="font-script text-3xl text-brand-sand">Abu Dhabi stopover tours</p>
+        <h1 class="mt-1 font-display text-4xl font-semibold leading-tight sm:text-5xl">{cat?.name ?? 'Airport Layover Tours'}</h1>
+        <p class="mt-4 text-lg text-white/80">{cat?.description || cat?.blurb || 'Make the most of a long connection with a private tour from Abu Dhabi International Airport, timed around your flights.'}</p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="#book" class="btn-primary !px-6 !py-3.5">Check my transit time <Icon name="arrow-right" size={16} /></a>
+          <a href={waLink('Hi Desert Voyagers, I have a layover in Abu Dhabi and would like a tour')} target="_blank" rel="noopener" class="btn bg-[#25D366] !px-6 !py-3.5 text-white"><Icon name="whatsapp" size={17} />Chat on WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  {details && details.packages.length > 0 && (
+  <section class="py-14 sm:py-16">
+    <div class="container-x">
+      <div class="max-w-2xl"><p class="font-script text-3xl text-brand-sand-dark">Layover packages</p><h2 class="section-title mt-1">Choose by how much time you have</h2></div>
+      <div class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {details.packages.map(p => (
+          <a href="#book" data-pick-pkg={p.key} class="group flex flex-col rounded-3xl border border-line bg-white p-6 transition hover:-translate-y-1 hover:border-brand-sand hover:shadow-xl hover:shadow-ink/5">
+            <span class="grid size-12 place-items-center rounded-2xl bg-blue-50 text-brand-blue"><Icon name={p.hours ? 'clock' : 'sparkles'} size={22} /></span>
+            <h3 class="mt-4 font-display text-lg font-semibold leading-snug">{p.label}</h3>
+            <p class="mt-auto pt-4 text-sm">{p.price > 0 ? <>From <b class="text-base">{formatAED(p.price)}</b> <span class="text-ink-soft">per group</span></> : <span class="font-semibold text-ink-soft">Price on request</span>}</p>
+            <span class="mt-3 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-sand group-hover:gap-2.5">Select <Icon name="arrow-right" size={14} /></span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+  )}
+
+  <section class="bg-sand-50 py-14 sm:py-16">
+    <div class="container-x grid gap-10 lg:grid-cols-[minmax(0,1fr)_420px]">
+      <div>
+        <p class="font-script text-3xl text-brand-sand-dark">How it works</p>
+        <h2 class="section-title mt-1">Tour safely between your flights</h2>
+        <ol class="mt-8 space-y-4">
+          {steps.map((s, i) => (
+            <li class="flex gap-4 rounded-3xl border border-line bg-white p-5">
+              <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-orange-50 text-brand-sand"><Icon name={s.icon} size={22} /></span>
+              <div><p class="text-xs font-bold uppercase tracking-wider text-brand-sand">Step {i + 1}</p><h3 class="font-display text-lg font-semibold">{s.title}</h3><p class="mt-1 text-sm text-ink-soft">{s.text}</p></div>
+            </li>
+          ))}
+        </ol>
+        {details && details.overview.length > 0 && (
+          <div class="mt-8 space-y-3 leading-relaxed text-ink-soft">{details.overview.map(p => <p>{p}</p>)}</div>
+        )}
+        {details && details.inclusions.length > 0 && (
+          <div class="mt-8 grid gap-6 rounded-3xl border border-line bg-white p-6 sm:grid-cols-2">
+            <div><p class="font-display font-semibold">Included</p><ul class="mt-3 space-y-2 text-sm">{details.inclusions.map(x => <li class="flex gap-2"><Icon name="check" size={15} class="mt-0.5 shrink-0 text-brand-green" />{x}</li>)}</ul></div>
+            <div><p class="font-display font-semibold">Good to know</p><ul class="mt-3 space-y-2 text-sm text-ink-soft">{[...details.exclusions, ...details.info].slice(0, 6).map(x => <li class="flex gap-2"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-sand"></span>{x}</li>)}</ul></div>
+          </div>
+        )}
+        {layovers.length > 1 && (
+          <div class="mt-10 grid gap-5 sm:grid-cols-2">{layovers.slice(1).map(t => <TourCard tour={t} />)}</div>
+        )}
+      </div>
+      <aside id="book" class="scroll-mt-28">
+        <div class="lg:sticky lg:top-28">
+          {main && details ? <BookingRequest tour={main} details={details} availability={availability} /> : (
+            <div class="rounded-3xl border border-line bg-white p-6 text-center">
+              <p class="font-display text-lg font-semibold">Plan your layover tour</p>
+              <p class="mt-2 text-sm text-ink-soft">Send us your flight details on WhatsApp and we will suggest the best tour for your transit time.</p>
+              <a href={waLink('Hi Desert Voyagers, I have a layover in Abu Dhabi')} target="_blank" rel="noopener" class="btn mt-4 w-full bg-[#25D366] !py-3 text-white"><Icon name="whatsapp" size={18} />Chat on WhatsApp</a>
+            </div>
+          )}
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <FaqSection faqs={faqs.layover ?? []} title="Layover tour FAQs" />
+</Layout>
+
+<script>
+  // Clicking a package card selects it in the booking form.
+  document.querySelectorAll<HTMLElement>('[data-pick-pkg]').forEach(a => a.addEventListener('click', () => {
+    const r = document.querySelector<HTMLInputElement>(`#enquiry-form input[name=option][value="${a.dataset.pickPkg}"]`);
+    if (r) { r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); }
+  }));
+</script>

@@ -3,7 +3,14 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Banner;
 use App\Models\Category;
+use App\Models\Faq;
+use App\Models\Page;
+use App\Models\Redirect;
+use App\Models\TransferRoute;
+use App\Models\TransportService;
+use App\Models\Vehicle;
 use App\Models\Post;
 use App\Models\Product;
 use App\Models\Reel;
@@ -32,72 +39,155 @@ class CatalogController extends Controller
 
     public function catalog(): JsonResponse
     {
-        $categories = Category::where('is_active', true)->orderBy('sort_order')->get()
-            ->map(fn (Category $c) => [
-                'slug' => $c->slug, 'name' => $c->name, 'icon' => $c->icon, 'blurb' => $c->blurb, 'color' => $c->color,
-            ])->values();
+        $cats = Category::with('children')->active()->orderBy('sort_order')->get();
+        $activeIds = $cats->pluck('id');
+        $products = Product::with(['category.parent', 'categories.parent', 'priceRules'])->active()->orderBy('sort_order')->get()
+            // a product is visible if at least one of its categories (main or extra) is active
+            ->filter(fn (Product $p) => $this->productCategories($p)->contains(fn ($c) => $c->is_active && (! $c->parent || $c->parent->is_active)));
+        $counts = [];
+        foreach ($products as $p) foreach ($this->productCategories($p)->pluck('slug')->unique() as $slug) $counts[$slug] = ($counts[$slug] ?? 0) + 1;
 
-        $products = Product::with('category')->active()->orderBy('sort_order')->get()
-            ->filter(fn (Product $p) => $p->category?->is_active)
-            ->map(fn (Product $p) => $this->product($p))->values();
+        $mapCat = fn (Category $c) => [
+            'slug' => $c->slug, 'name' => $c->name, 'icon' => $c->icon, 'blurb' => $c->blurb, 'description' => $c->description,
+            'color' => $c->color, 'image' => self::media($c->image), 'imageAlt' => $c->image_alt ?: $c->name,
+            'href' => $c->link_url ?: "/category/{$c->slug}", 'parent' => $c->parent_id ? optional($cats->firstWhere('id', $c->parent_id))->slug : null,
+            'showInMenu' => (bool) $c->show_in_menu, 'count' => $counts[$c->slug] ?? 0, 'sort' => (int) $c->sort_order,
+            'seo' => ['title' => $c->seo_title, 'description' => $c->seo_description],
+        ];
+        $categories = $cats->filter(fn ($c) => ! $c->parent_id || $activeIds->contains($c->parent_id))->map($mapCat)->values();
 
-        return response()->json(['categories' => $categories, 'products' => $products, 'site' => $this->site()])
-            ->header('Cache-Control', 'public, max-age=30');
+        return response()->json([
+            'categories' => $categories,
+            'products' => $products->map(fn (Product $p) => $this->product($p))->values(),
+            'site' => $this->site(),
+            'transport' => $this->transport(),
+        ])->header('Cache-Control', 'public, max-age=30');
+    }
+
+    /** Main category + extra categories + the parents of any subcategories. */
+    private function productCategories(Product $p)
+    {
+        $all = collect([$p->category])->merge($p->categories)->filter();
+        return $all->merge($all->pluck('parent')->filter())->unique('id')->values();
     }
 
     private function product(Product $p): array
     {
         $isTicket = $p->type === 'ticket';
-        $child = $p->child_price !== null ? (float) $p->child_price : round($p->price * ($isTicket ? 0.8 : 0.75));
-        $gallery = collect($p->gallery ?? [])->map(fn ($g) => self::media($g))->filter()->values();
-        $cover = self::media($p->cover_image) ?? $gallery->first();
-        if ($cover && ! $gallery->contains($cover)) $gallery->prepend($cover);
+        $onRequest = $p->pricing_method === 'on_request' || (float) $p->price <= 0;
+        $base = (float) $p->price;
+        $child = $p->child_price !== null ? (float) $p->child_price : ($onRequest ? 0 : round($base * ($isTicket ? 0.8 : 0.75)));
+        $galleryRaw = collect($p->gallery ?? []);
+        $alts = collect($p->gallery_alt ?? [])->values();
+        $gallery = $galleryRaw->map(fn ($g, $i) => ['src' => self::media($g), 'alt' => $alts[$i] ?? $p->title])->filter(fn ($g) => $g['src'])->values();
+        $cover = self::media($p->cover_image) ?? ($gallery[0]['src'] ?? null);
+        if ($cover && ! $gallery->contains(fn ($g) => $g['src'] === $cover)) $gallery->prepend(['src' => $cover, 'alt' => $p->cover_image_alt ?: $p->title]);
+
+        // Lowest real price for "From AED …"
+        $from = match ($p->pricing_method) {
+            'per_group' => collect($p->group_prices ?? [])->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: $base,
+            'duration' => collect($p->package_options ?? [])->where('enabled', true)->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: $base,
+            default => $base,
+        };
+        $from = (float) $from;
+        $onRequest = $p->pricing_method === 'on_request' || $from <= 0;
 
         return [
             'slug' => $p->slug,
             'type' => $p->type,
             'title' => $p->title,
-            'category' => $p->category->slug,
+            'category' => $p->category?->slug,
+            'categories' => $this->productCategories($p)->pluck('slug')->values()->all(),
             'location' => $p->location ?? '',
             'image' => $cover,
+            'imageAlt' => $p->cover_image_alt ?: $p->title,
             'duration' => $p->duration ?? '',
             'timing' => $p->timing,
-            'price' => (float) $p->price,
-            'oldPrice' => $p->old_price ? (float) $p->old_price : null,
+            'price' => $onRequest ? 0 : $from,
+            'onRequest' => $onRequest,
+            'oldPrice' => null,
             'rating' => (float) $p->rating,
             'reviews' => (int) $p->reviews_count,
-            'badge' => $p->badge,
+            'badge' => null,
             'featured' => (bool) $p->is_featured,
+            'featuredOrder' => (int) $p->featured_order,
             'pickup' => (bool) $p->hotel_pickup,
-            'instant' => $isTicket,
-            'highlights' => $p->highlights ?? [],
+            'instant' => false,
+            'style' => $p->tour_style,
+            'pricing' => $p->pricing_method,
+            'bookingForm' => $p->booking_form,
+            'highlights' => array_values($p->highlights ?? []),
             'details' => [
-                'gallery' => $gallery->take(8)->all(),
+                'gallery' => $gallery->take(12)->pluck('src')->all(),
+                'galleryAlt' => $gallery->take(12)->pluck('alt')->all(),
                 'overview' => collect(preg_split("/\n\s*\n/", (string) $p->overview))->map('trim')->filter()->values()->all(),
                 'features' => $p->features ?? [],
-                'inclusions' => $p->inclusions ?? [],
-                'exclusions' => $p->exclusions ?? [],
-                'itinerary' => $p->itinerary ?? [],
-                'pickup' => $p->hotel_pickup ? ['areas' => $p->pickup_areas ?? '', 'time' => $p->pickup_time ?? ''] : null,
-                'info' => $p->good_to_know ?? [],
-                'cancellation' => $p->cancellation ?? [],
+                'inclusions' => array_values($p->inclusions ?? []),
+                'exclusions' => array_values($p->exclusions ?? []),
+                'itinerary' => collect($p->itinerary ?? [])->map(fn ($s) => ['kind' => $s['kind'] ?? 'guided', 'time' => $s['time'] ?? '', 'title' => $s['title'] ?? '', 'text' => $s['text'] ?? ''])->values()->all(),
+                'pickup' => ($p->pickup_areas || $p->hotel_pickup) ? ['areas' => $p->pickup_areas ?? '', 'time' => $p->pickup_time ?? ''] : null,
+                'info' => array_values($p->good_to_know ?? []),
+                'dressCode' => $p->dress_code,
+                'cancellation' => array_values($p->cancellation ?? []),
                 'faqs' => $p->faqs ?? [],
                 'language' => $p->languages ?? 'English',
-                'groupType' => $p->group_type ?? '',
+                'groupType' => $p->group_type ?? (Product::STYLES[$p->tour_style] ?? ''),
                 'prices' => [
-                    ['key' => 'adult', 'label' => 'Adult', 'sub' => 'Age 12+', 'price' => (float) $p->price],
+                    ['key' => 'adult', 'label' => 'Adult', 'sub' => 'Age 12+', 'price' => $base],
                     ['key' => 'child', 'label' => 'Child', 'sub' => 'Age 3–11', 'price' => $child],
                     ['key' => 'infant', 'label' => 'Infant', 'sub' => 'Under 3', 'price' => (float) $p->infant_price],
                 ],
+                'groupPrices' => $p->pricing_method === 'per_group' ? collect($p->group_prices ?? [])->map(fn ($g, $i) => [
+                    'key' => (string) $i, 'label' => $g['label'] ?? '', 'vehicle' => $g['vehicle'] ?? null,
+                    'maxPax' => (int) ($g['max_pax'] ?? 0), 'price' => (float) ($g['price'] ?? 0),
+                ])->values()->all() : [],
+                'packages' => $p->pricing_method === 'duration' ? collect($p->package_options ?? [])->where('enabled', true)->map(fn ($o) => [
+                    'key' => $o['key'], 'label' => $o['label'], 'hours' => $o['hours'] ?? null, 'price' => (float) ($o['price'] ?? 0),
+                ])->values()->all() : [],
+                'ticketOptions' => $isTicket ? collect($p->ticket_options ?? [])->where('enabled', true)->map(fn ($o) => [
+                    'key' => $o['key'], 'label' => $o['label'],
+                    'adult' => (float) ($o['adult'] ?? 0), 'child' => (float) ($o['child'] ?? 0), 'infant' => (float) ($o['infant'] ?? 0),
+                ])->values()->all() : [],
+                'seasonal' => $p->priceRules->where('is_active', true)->map(fn ($r) => [
+                    'from' => $r->starts_on->toDateString(), 'to' => $r->ends_on->toDateString(), 'type' => $r->adjustment, 'value' => (float) $r->value,
+                ])->values()->all(),
                 'addons' => collect($p->addons ?? [])->map(fn ($a) => [
                     'key' => $a['key'], 'label' => $a['label'], 'sub' => $a['sub'] ?? null,
                     'price' => (float) $a['price'], 'per' => $a['per'] ?? 'person',
                 ])->values()->all(),
-                'timeSlots' => $isTicket ? array_values($p->time_slots ?? []) : [],
-                'minGuests' => 1,
+                'timeSlots' => array_values($p->time_slots ?? []),
+                'minGuests' => max(1, (int) $p->min_pax),
+                'maxGuests' => $p->max_pax ? (int) $p->max_pax : null,
                 'minNoticeDays' => (int) $p->min_notice_days,
+                'cutoffHours' => (int) $p->cutoff_hours,
+                'confirmation' => $p->confirmation_method,
+                'paymentLink' => (bool) $p->payment_link_on_request,
             ],
             'seo' => ['title' => $p->seo_title, 'description' => $p->seo_description],
+        ];
+    }
+
+    private function transport(): array
+    {
+        $vehicles = Vehicle::where('is_active', true)->orderBy('sort_order')->get();
+        return [
+            'services' => TransportService::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($s) => [
+                'slug' => $s->slug, 'title' => $s->title, 'summary' => $s->summary, 'description' => $s->description,
+                'icon' => $s->icon, 'image' => self::media($s->image), 'pricing' => $s->pricing,
+            ])->values(),
+            'vehicles' => $vehicles->map(fn ($v) => [
+                'id' => $v->id, 'slug' => $v->slug, 'name' => $v->name, 'class' => $v->vehicle_class, 'seats' => $v->seats, 'luggage' => $v->luggage,
+                'description' => $v->description, 'features' => $v->features ?? [], 'services' => $v->services ?? [],
+                'exterior' => collect($v->exterior_images ?? [])->map(fn ($i) => self::media($i))->values(),
+                'interior' => collect($v->interior_images ?? [])->map(fn ($i) => self::media($i))->values(),
+                'rates' => ['hourly' => (float) $v->hourly_rate, 'halfDay' => (float) $v->half_day_rate, 'fullDay' => (float) $v->full_day_rate],
+            ])->values(),
+            'routes' => TransferRoute::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($r) => [
+                'id' => $r->id, 'from' => $r->from_location, 'to' => $r->to_location, 'duration' => $r->duration,
+                'prices' => collect($r->prices ?? [])->filter(fn ($x) => $vehicles->contains('id', (int) ($x['vehicle_id'] ?? 0)))->map(fn ($x) => [
+                    'vehicleId' => (int) $x['vehicle_id'], 'oneWay' => (float) ($x['one_way'] ?? 0), 'roundTrip' => (float) ($x['round_trip'] ?? 0),
+                ])->values(),
+            ])->values(),
         ];
     }
 
@@ -105,20 +195,30 @@ class CatalogController extends Controller
     {
         $s = SiteSetting::current();
         $wa = preg_replace('/\D+/', '', (string) $s->whatsapp);
+        $tel = fn ($n) => $n ? 'tel:' . preg_replace('/[^\d+]/', '', (string) $n) : null;
 
         return [
             'name' => 'Desert Voyagers Tourism',
             'legalName' => $s->company_name,
             'phone' => $s->phone,
-            'phoneHref' => 'tel:' . preg_replace('/[^\d+]/', '', (string) $s->phone),
+            'phoneHref' => $tel($s->phone),
+            'phone2' => $s->phone_2,
+            'phone2Href' => $tel($s->phone_2),
             'whatsappNumber' => $wa,
             'whatsapp' => "https://wa.me/{$wa}?text=" . rawurlencode('Hi Desert Voyagers, I would like to book a tour'),
             'email' => $s->email,
             'hours' => $s->hours,
             'address' => $s->address,
+            'poBox' => $s->po_box,
+            'tradeLicence' => $s->trade_licence,
+            'paymentMethods' => $s->payment_methods,
             'social' => ['facebook' => $s->facebook, 'instagram' => $s->instagram, 'youtube' => $s->youtube],
-            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'href' => $s->award_url],
+            'reviewLinks' => ['tripadvisor' => $s->tripadvisor_url, 'google' => $s->google_reviews_url],
+            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'href' => $s->award_url ?: $s->tripadvisor_url],
             'rating' => ['average' => (float) $s->rating_average, 'total' => (int) $s->rating_total],
+            'sections' => collect(SiteSetting::SECTIONS)->mapWithKeys(fn ($l, $k) => [$k => $s->sectionOn($k)]),
+            'ga4' => $s->ga4_id,
+            'gscVerification' => $s->gsc_verification,
         ];
     }
 
@@ -130,6 +230,7 @@ class CatalogController extends Controller
                 'date' => $r->review_date?->format('M Y') ?? '', 'rating' => (int) $r->rating,
                 'title' => $r->title ?? '', 'text' => $r->text,
                 'tour' => $r->product?->title ?? '', 'tourHref' => $r->product ? self::productUrl($r->product) : '#',
+                'source' => $r->source, 'sourceUrl' => $r->source_url, 'photo' => self::media($r->photo),
             ])->values();
 
         $reels = Reel::with('product')->where('is_published', true)->orderBy('sort_order')->get()->map(fn (Reel $r) => [
@@ -153,8 +254,18 @@ class CatalogController extends Controller
         $s = SiteSetting::current();
 
         return response()->json([
+            'banners' => Banner::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($b) => [
+                'eyebrow' => $b->eyebrow, 'title' => $b->title, 'subtitle' => $b->subtitle, 'image' => self::media($b->image), 'imageAlt' => $b->image_alt ?: $b->title,
+                'buttons' => collect([[$b->button1_label, $b->button1_url], [$b->button2_label, $b->button2_url]])->filter(fn ($x) => $x[0] && $x[1])->map(fn ($x) => ['label' => $x[0], 'href' => $x[1]])->values(),
+            ])->values(),
+            'faqs' => Faq::where('is_active', true)->orderBy('sort_order')->get()->groupBy('page')->map(fn ($g) => $g->map(fn ($f) => ['q' => $f->question, 'a' => $f->answer])->values()),
+            'pages' => Page::where('is_active', true)->get()->mapWithKeys(fn ($pg) => [$pg->slug => [
+                'title' => $pg->title, 'heading' => $pg->heading ?: $pg->title, 'html' => (string) $pg->body,
+                'seo' => ['title' => $pg->seo_title, 'description' => $pg->seo_description],
+            ]]),
+            'redirects' => Redirect::where('is_active', true)->get()->mapWithKeys(fn ($r) => [rtrim($r->from_path, '/') ?: '/' => ['to' => $r->to_path, 'status' => (int) $r->status_code]]),
             'reviews' => $reviews,
-            'reviewSummary' => ['average' => (float) ($s->rating_average ?? 5), 'total' => (int) ($s->rating_total ?? 0), 'breakdown' => $this->breakdown()],
+            'reviewSummary' => ['average' => (float) ($s->rating_average ?? 0), 'total' => (int) ($s->rating_total ?? 0), 'breakdown' => $this->breakdown()],
             'reels' => $reels,
             'posts' => $posts,
         ])->header('Cache-Control', 'public, max-age=30');
