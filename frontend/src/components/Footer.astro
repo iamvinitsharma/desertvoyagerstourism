@@ -10,7 +10,7 @@ const topLinks = [
   { label: 'Attraction Tickets', href: '/tickets' }, { label: 'Customised Tours', href: '/customised-tours' },
   { label: 'About Us', href: '/about-us' }, { label: 'Blog', href: '/blog' }, { label: 'Contact Us', href: '/contact-us' },
 ];
-const policies = [['terms', 'Terms & conditions'], ['privacy', 'Privacy policy'], ['cancellation-policy', 'Cancellation & refund policy']]
+const policies = [['terms', 'Terms & conditions'], ['privacy', 'Privacy policy'], ['cancellation-policy', 'Cancellation & refund policy'], ['photo-credits', 'Photo credits']]
   .filter(([slug]) => pages[slug]).map(([slug, label]) => ({ href: `/${slug}`, label }));
 const social = [
   { href: site.social.facebook, label: 'Facebook', icon: 'facebook', hover: 'hover:bg-[#1877f2]' },

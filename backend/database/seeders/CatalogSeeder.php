@@ -41,6 +41,7 @@ class CatalogSeeder extends Seeder
         $this->pages();
         $this->settings();
         $this->relink();
+        $this->call(PhotoSeeder::class);
     }
 
     /** Blog posts and reels pointed at old product ids: link them to the new catalogue. */

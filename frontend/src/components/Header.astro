@@ -8,38 +8,33 @@ import { transport } from '../data/content';
 // strip the deploy base (GitHub Pages preview) so active-link matching works everywhere
 const path = Astro.url.pathname.replace(import.meta.env.BASE_URL.replace(/\/$/, ''), '').replace(/\/$/, '') || '/';
 
-type Link = { label: string; href: string; sub?: string | null };
-type Item = { label: string; href: string; match: string[]; groups?: { title?: string; href?: string; links: Link[] }[] };
+type Link = { label: string; href: string; strong?: boolean };
+type Item = { label: string; href: string; match: string[]; links?: Link[] };
 
-// Menu from the client brief. Dropdown contents come from the admin (categories, transport services).
+// Menu from the client brief: simple two-level dropdowns (menu → submenu, no third level).
+// Dropdown contents come from the admin (categories, transport services).
 const tickets = getCategory('theme-parks-attraction-tickets');
 const experiences = topCategories().filter(c => c.showInMenu && !['/transportation', '/tickets'].includes(c.href));
 const nav: Item[] = [
   { label: 'Home', href: '/', match: ['/'] },
   {
     label: 'Tours & Experiences', href: '/tours', match: ['/tours', '/category', '/airport-layover-tours'],
-    groups: experiences.map(c => ({
-      title: c.name, href: c.href,
-      links: subcategories(c.slug).filter(s => s.showInMenu && s.count > 0).map(s => ({ label: s.name, href: s.href })),
-    })),
+    links: [...experiences.map(c => ({ label: c.name, href: c.href })), { label: 'All experiences', href: '/tours', strong: true }],
   },
   {
     label: 'Transportation', href: '/transportation', match: ['/transportation'],
-    groups: [
-      { title: 'Services', links: transport.services.slice(0, 9).map(s => ({ label: s.title, href: `/transportation#${s.slug}` })) },
-      { title: 'Book', links: [
-        { label: 'Our fleet', href: '/transportation#fleet' },
-        { label: 'Book a transfer', href: '/transportation#book' },
-        { label: 'Request a quote', href: '/transportation?quote=1#book' },
-      ] },
+    links: [
+      ...transport.services.map(s => ({ label: s.title, href: `/transportation#${s.slug}` })),
+      { label: 'Our fleet', href: '/transportation#fleet', strong: true },
+      { label: 'Book a transfer', href: '/transportation#book', strong: true },
     ],
   },
   {
     label: 'Attraction Tickets', href: '/tickets', match: ['/tickets'],
-    groups: tickets ? [{ links: [
-      ...subcategories(tickets.slug).filter(s => s.showInMenu && s.count > 0).map(s => ({ label: s.name, href: s.href })),
-      { label: 'All attraction tickets', href: '/tickets' },
-    ] }] : undefined,
+    links: [
+      ...(tickets ? subcategories(tickets.slug).filter(s => s.showInMenu && s.count > 0).map(s => ({ label: s.name, href: s.href })) : []),
+      { label: 'All attraction tickets', href: '/tickets', strong: true },
+    ],
   },
   { label: 'Customised Tours', href: '/customised-tours', match: ['/customised-tours'] },
   { label: 'About Us', href: '/about-us', match: ['/about-us'] },
@@ -47,7 +42,6 @@ const nav: Item[] = [
   { label: 'Contact Us', href: '/contact-us', match: ['/contact-us'] },
 ];
 const active = (i: Item) => i.match.some(m => (m === '/' ? path === '/' : path === m || path.startsWith(m + '/')));
-const wide = (i: Item) => (i.groups?.length ?? 0) > 2;
 ---
 <header id="site-header" class="sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow">
   <div class="container-x flex h-[80px] items-center justify-between gap-3 2xl:max-w-[1500px]">
@@ -58,36 +52,21 @@ const wide = (i: Item) => (i.groups?.length ?? 0) > 2;
     <nav class="hidden items-center xl:flex" aria-label="Main">
       {nav.map(item => (
         <div class="nav-item group relative">
-          <a href={item.href} aria-haspopup={item.groups ? 'true' : undefined}
+          <a href={item.href} aria-haspopup={item.links ? 'true' : undefined}
              class:list={['relative flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-2 text-[14px] font-semibold transition hover:text-brand-sand-dark 2xl:px-3.5',
                active(item) ? 'text-brand-sand-dark' : 'text-ink']}>
             {item.label}
-            {item.groups && <Icon name="chevron-down" size={14} class="opacity-60 transition group-hover:rotate-180" />}
+            {item.links && <Icon name="chevron-down" size={14} class="opacity-60 transition group-hover:rotate-180" />}
             {active(item) && <span class="absolute inset-x-3 -bottom-0.5 h-0.5 rounded-full bg-brand-sand"></span>}
           </a>
-          {item.groups && (
-            <div class:list={['nav-drop invisible absolute left-1/2 top-full z-50 -translate-x-1/2 pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100',
-              wide(item) ? 'w-[760px]' : item.groups.length > 1 ? 'w-[520px]' : 'w-[280px]']}>
-              <div class:list={['grid gap-x-6 gap-y-5 rounded-2xl border border-line bg-white p-5 shadow-2xl shadow-ink/15',
-                wide(item) ? 'grid-cols-3' : item.groups.length > 1 ? 'grid-cols-[1.4fr_1fr]' : 'grid-cols-1']}>
-                {item.groups.map(g => (
-                  <div>
-                    {g.title && (g.href
-                      ? <a href={g.href} class="flex items-center gap-1 font-display text-[15px] font-semibold text-ink hover:text-brand-sand-dark">{g.title}<Icon name="chevron-right" size={14} /></a>
-                      : <p class="text-xs font-bold uppercase tracking-wider text-ink-soft">{g.title}</p>)}
-                    {g.links.length > 0 && (
-                      <ul class:list={['space-y-1', g.title && 'mt-2']}>
-                        {g.links.map(l => <li><a href={l.href} class="block rounded-lg px-2 py-1.5 -mx-2 text-[14px] text-ink-soft transition hover:bg-sand-50 hover:text-ink">{l.label}</a></li>)}
-                      </ul>
-                    )}
-                  </div>
+          {item.links && (
+            <div class="nav-drop invisible absolute left-0 top-full z-50 w-[290px] pt-3 opacity-0 transition duration-200 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+              <ul class="rounded-2xl border border-line bg-white p-2 shadow-2xl shadow-ink/15">
+                {item.links.map(l => (
+                  <li><a href={l.href} class:list={['block rounded-lg px-3 py-2 text-[14px] transition hover:bg-sand-50 hover:text-brand-sand-dark',
+                    l.strong ? 'font-semibold text-ink' : 'text-ink-soft', path === l.href && 'text-brand-sand-dark']}>{l.label}</a></li>
                 ))}
-                {item.href === '/tours' && (
-                  <a href="/tours" class="col-span-full flex items-center justify-between rounded-xl bg-sand-50 px-4 py-3 text-sm font-semibold text-ink hover:bg-sand-100">
-                    View all experiences <Icon name="arrow-right" size={16} />
-                  </a>
-                )}
-              </div>
+              </ul>
             </div>
           )}
         </div>
@@ -118,20 +97,13 @@ const wide = (i: Item) => (i.groups?.length ?? 0) > 2;
   <!-- Mobile menu -->
   <div id="mobile-menu" class="hidden max-h-[calc(100vh-80px)] overflow-y-auto border-t border-line bg-white xl:hidden">
     <nav class="container-x flex flex-col py-3" aria-label="Mobile">
-      {nav.map(item => item.groups ? (
+      {nav.map(item => item.links ? (
         <details class="group/m border-b border-line/60 last:border-0">
           <summary class:list={['flex cursor-pointer list-none items-center justify-between rounded-lg px-3 py-3 font-semibold hover:bg-sand-100', active(item) && 'text-brand-sand-dark']}>
             {item.label}<Icon name="chevron-down" size={18} class="transition group-open/m:rotate-180" />
           </summary>
           <div class="pb-3 pl-3">
-            <a href={item.href} class="block rounded-lg px-3 py-2 text-sm font-semibold text-brand-blue">All {item.label.toLowerCase()}</a>
-            {item.groups.map(g => (
-              <div class="mt-1">
-                {g.title && (g.href ? <a href={g.href} class="block rounded-lg px-3 py-2 text-[15px] font-semibold">{g.title}</a>
-                  : <p class="px-3 pt-2 text-xs font-bold uppercase tracking-wider text-ink-soft">{g.title}</p>)}
-                {g.links.map(l => <a href={l.href} class="block rounded-lg px-3 py-1.5 pl-6 text-sm text-ink-soft hover:bg-sand-50">{l.label}</a>)}
-              </div>
-            ))}
+            {item.links.map(l => <a href={l.href} class:list={['block rounded-lg px-3 py-2 text-[15px] hover:bg-sand-50', l.strong ? 'font-semibold text-ink' : 'text-ink-soft']}>{l.label}</a>)}
           </div>
         </details>
       ) : (
