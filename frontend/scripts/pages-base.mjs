@@ -6,9 +6,13 @@ import { join } from 'node:path';
 
 const BASE = '/desertvoyagerstourism';
 const DIST = new URL('../dist/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
-const SECTIONS = 'images|tours|tickets|blog|cart|checkout|about|contact|terms|privacy|cancellation-policy|booking|favicon';
+// Every top-level page/folder in the build (tours, category, transportation, photo-credits, …),
+// read from dist itself so newly added pages are never missed.
+const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const SECTIONS = (await readdir(DIST)).filter(n => !n.startsWith('_') && n !== 'index.html' && n !== '404.html')
+  .map(n => n.replace(/\.html$/, '')).sort((a, b) => b.length - a.length).map(esc).join('|');
 // "/images…", '/tours…', (/blog…), =/cart…, &quot;/tickets…  — but not //cdn… or already-prefixed paths
-const pathRe = new RegExp(`(["'\`(=]|&quot;)/(?!/|${BASE.slice(1)}/)(?=(?:${SECTIONS})\\b)`, 'g');
+const pathRe = new RegExp(`(["'\`(=]|&quot;)/(?!/|${BASE.slice(1)}/)(?=(?:${SECTIONS})(?:[/?#"'\`)&]|$))`, 'g');
 const homeRe = /href=(["'])\/\1/g;
 
 async function* walk(dir) {
