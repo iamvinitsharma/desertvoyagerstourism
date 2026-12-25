@@ -43,10 +43,12 @@ class ReviewResource extends Resource
                 Select::make('rating')->options([5 => '★★★★★ 5', 4 => '★★★★ 4', 3 => '★★★ 3', 2 => '★★ 2', 1 => '★ 1'])->default(5)->required(),
                 Select::make('product_id')->label('Tour / ticket')->relationship('product', 'title')->searchable()->preload(),
                 TextInput::make('title')->label('Headline')->columnSpanFull(),
-                Textarea::make('text')->label('Review')->rows(5)->required()->columnSpanFull(),
+                Textarea::make('text')->label('Review (excerpt)')->rows(5)->required()->columnSpanFull(),
                 DatePicker::make('review_date')->native(false)->default(today()),
                 Select::make('source')->options(['Website' => 'Website', 'Google' => 'Google', 'Tripadvisor' => 'Tripadvisor', 'WhatsApp' => 'WhatsApp'])->default('Website'),
                 TextInput::make('profile_url')->label("Reviewer's profile link")->url()->placeholder('Google / Tripadvisor profile of the reviewer'),
+                TextInput::make('source_url')->label('Link to the original review')->url()->columnSpanFull()
+                    ->helperText('For Google and Tripadvisor excerpts: paste the review link so guests can read it in full. Copy the guest\'s words exactly; shorten with "…" only.'),
                 Toggle::make('is_published')->label('Published')->default(true),
                 Toggle::make('is_featured')->label('Show on homepage'),
             ]),

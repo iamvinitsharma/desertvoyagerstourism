@@ -166,6 +166,8 @@ class ProductForm
                     Section::make('Booking rules')->columns(3)->schema([
                         TextInput::make('min_notice_days')->label('Book at least (days ahead)')->numeric()->default($isTour ? 1 : 0),
                         TextInput::make('cutoff_hours')->label('Booking cut-off (hours before)')->numeric()->default(24),
+                        CheckboxList::make('closed_weekdays')->label('Closed every week on')->options(Product::WEEKDAYS)->columns(4)->columnSpanFull()
+                            ->helperText('Those days cannot be chosen on the website (e.g. Louvre Abu Dhabi closes on Mondays). Single dates: use Availability.'),
                         TextInput::make('daily_capacity')->label('Daily capacity')->numeric()->placeholder('Unlimited'),
                         TextInput::make('min_pax')->label('Minimum guests')->numeric()->default(1),
                         TextInput::make('max_pax')->label('Maximum guests')->numeric()->placeholder('No limit'),

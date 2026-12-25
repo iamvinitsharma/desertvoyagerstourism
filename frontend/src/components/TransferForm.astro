@@ -149,8 +149,12 @@ const trips = [
       if (v && isRoute) {
         const r = D.routes.find((x: any) => x.id === +($<HTMLSelectElement>('route_id')?.value || 0));
         const p = r?.prices.find((x: any) => x.vehicleId === vid);
-        total = p ? (trip === 'round-trip' ? (p.roundTrip || 2 * p.oneWay) : p.oneWay) : 0;
+        // Return leg: the reverse route's own fare when it exists (airport pickups include arrival charges)
+        const back = r && D.routes.find((x: any) => x.from === r.to && x.to === r.from && x.id !== r.id)?.prices.find((x: any) => x.vehicleId === vid);
+        total = p ? (trip === 'round-trip' ? (p.roundTrip || p.oneWay + (back?.oneWay || p.oneWay)) : p.oneWay) : 0;
         note = r ? `${v.name}, ${trip === 'round-trip' ? 'round trip' : 'one way'}` : '';
+        const airportPickup = r && /airport/i.test(r.from) || (trip === 'round-trip' && r && /airport/i.test(r.to));
+        if (airportPickup && total > 0) note += ' · includes airport arrival charges';
       } else if (v && trip === 'hourly') { total = v.rates.hourly * (+$<HTMLSelectElement>('hours').value || 0); note = `${v.name}, ${$<HTMLSelectElement>('hours').value} hours`; }
       else if (v && trip === 'half-day') { total = v.rates.halfDay; note = `${v.name}, half day (5 hours)`; }
       else if (v && trip === 'full-day') { total = v.rates.fullDay; note = `${v.name}, full day (10 hours) in Abu Dhabi`; }

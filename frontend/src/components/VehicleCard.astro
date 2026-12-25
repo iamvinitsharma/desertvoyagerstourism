@@ -6,18 +6,21 @@ import { formatAED } from '../data/tours';
 interface Props { v: Vehicle; services?: Record<string, string>; detailed?: boolean }
 const { v, services = {}, detailed = false } = Astro.props;
 const photos = [...v.exterior, ...v.interior];
+// Licensed photos of the same model are used until the fleet's own photos are uploaded in the admin
+const sample = photos.length > 0 && photos[0].includes('/fleet-');
 ---
 <article class="vehicle-card group flex flex-col overflow-hidden rounded-3xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10" id={detailed ? `vehicle-${v.slug}` : undefined}>
   <div class="relative aspect-[16/10] overflow-hidden bg-gradient-to-br from-ink to-[#2c3a55]">
     {photos.length ? (
-      <img src={photos[0]} alt={`${v.name} exterior`} loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" />
+      <img src={photos[0]} alt={sample ? `${v.name} (sample photo of this model)` : `${v.name} exterior`} loading="lazy" class="size-full object-cover transition duration-500 group-hover:scale-105" />
     ) : (
       <div class="grid size-full place-items-center text-white/80">
         <div class="text-center"><CategoryIcon name="transport" size={92} class="mx-auto" /><p class="mt-1 text-[11px] font-semibold uppercase tracking-widest text-white/55">Photos coming soon</p></div>
       </div>
     )}
     {v.class && <span class="absolute left-3 top-3 rounded-full bg-white px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-ink shadow">{v.class}</span>}
-    {photos.length > 1 && <span class="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white"><Icon name="camera" size={12} />{v.exterior.length} exterior · {v.interior.length} interior</span>}
+    {sample && <span class="absolute bottom-3 left-3 rounded-full bg-ink/70 px-2.5 py-1 text-[10px] font-medium text-white/90 backdrop-blur">Sample photo of this model</span>}
+    {photos.length > 1 && !sample && <span class="absolute bottom-3 right-3 flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white"><Icon name="camera" size={12} />{v.exterior.length} exterior · {v.interior.length} interior</span>}
   </div>
   <div class="flex flex-1 flex-col p-5">
     <h3 class="font-display text-lg font-semibold">{v.name}</h3>

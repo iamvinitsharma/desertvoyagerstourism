@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\Page;
 use App\Models\Product;
+use App\Models\Vehicle;
 use Illuminate\Database\Seeder;
 
 /**
@@ -35,6 +36,18 @@ class PhotoSeeder extends Seeder
                 'gallery_alt' => array_pad($alts, count($gallery), $product->title),
             ]);
             foreach ($items as $p) $credits[] = $p + ['product' => $product->title];
+        }
+
+        // Fleet: representative photos of each vehicle model (data/fleet-photos.json) until the client's own photos are uploaded.
+        // Photos already uploaded in the admin are kept first.
+        $fleetFile = __DIR__ . '/data/fleet-photos.json';
+        foreach (is_file($fleetFile) ? (json_decode(file_get_contents($fleetFile), true) ?: []) : [] as $slug => $items) {
+            $vehicle = Vehicle::where('slug', $slug)->first();
+            if (! $vehicle || ! $items) continue;
+            $paths = array_map(fn ($p) => 'media/' . $p['local'], $items);
+            $own = array_values(array_filter($vehicle->exterior_images ?? [], fn ($x) => ! str_starts_with($x, 'media/fleet-')));
+            $vehicle->update(['exterior_images' => array_values(array_unique(array_merge($own, $paths)))]);
+            foreach ($items as $p) $credits[] = $p + ['product' => $vehicle->name];
         }
 
         if (! $credits) return;

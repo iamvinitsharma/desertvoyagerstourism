@@ -66,6 +66,9 @@ class BookingController extends Controller
 
         $status = $this->availability->dayStatus($product, $d['date']);
         if ($status === 'past') return $this->fail('Please choose a later date. Bookings close ' . ($product->cutoff_hours ?: 24) . ' hours before.');
+        if ($product->closedOn($d['date'])) {
+            return $this->fail('This experience does not run on ' . \Illuminate\Support\Carbon::parse($d['date'])->format('l') . 's. Please choose another date', 409);
+        }
         if ($status === 'soldout') return $this->fail('Sorry, that date is fully booked. Please choose another date', 409);
 
         $slots = $product->time_slots ?? [];
@@ -177,7 +180,12 @@ class BookingController extends Controller
             if ($vehicle && $route && in_array($d['trip'], ['one-way', 'round-trip'], true)) {
                 $p = collect($route->prices ?? [])->first(fn ($x) => (int) ($x['vehicle_id'] ?? 0) === $vehicle->id);
                 $total = (float) ($p[$d['trip'] === 'round-trip' ? 'round_trip' : 'one_way'] ?? 0);
-                if ($d['trip'] === 'round-trip' && $total <= 0 && ! empty($p['one_way'])) $total = 2 * (float) $p['one_way'];
+                if ($d['trip'] === 'round-trip' && $total <= 0 && ! empty($p['one_way'])) {
+                    // Return leg at the reverse route's fare (airport pickups include arrival charges), else the same fare
+                    $reverse = \App\Models\TransferRoute::where('is_active', true)->where('from_location', $route->to_location)->where('to_location', $route->from_location)->where('id', '!=', $route->id)->first();
+                    $back = collect($reverse?->prices ?? [])->first(fn ($x) => (int) ($x['vehicle_id'] ?? 0) === $vehicle->id);
+                    $total = (float) $p['one_way'] + (float) (($back['one_way'] ?? 0) ?: $p['one_way']);
+                }
             } elseif ($vehicle && $d['trip'] === 'hourly') {
                 $total = (float) $vehicle->hourly_rate * (int) ($d['hours'] ?? 0);
             } elseif ($vehicle && $d['trip'] === 'half-day') {

@@ -71,7 +71,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     {onRequest ? (
       <>
         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">Price</p>
-        <p class="mt-0.5 font-display text-2xl font-bold text-ink">Price on Request</p>
+        <p class="mt-0.5 font-display text-2xl font-bold text-ink">On Request</p>
         <p class="mt-1 text-sm text-ink-soft">Send your details and we reply with availability and the best price.</p>
       </>
     ) : (
@@ -90,7 +90,8 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     <input type="hidden" name="slug" value={tour.slug} />
     <input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
-    <DatePicker name="date" slug={tour.slug} label={isLayover ? 'Arrival date' : isTicket ? 'Visit date' : 'Tour date'} minOffsetDays={d.minNoticeDays ?? (isTicket ? 0 : 1)} accent="sand" availability={availability} />
+    <DatePicker name="date" slug={tour.slug} closedWeekdays={d.closedWeekdays ?? []} label={isLayover ? 'Arrival date' : isTicket ? 'Visit date' : 'Tour date'} minOffsetDays={d.minNoticeDays ?? (isTicket ? 0 : 1)} accent="sand" availability={availability} />
+    {(d.closedWeekdays ?? []).length > 0 && <p class="-mt-2 text-xs text-ink-soft">Not available on {(d.closedWeekdays ?? []).map(n => ['Sundays','Mondays','Tuesdays','Wednesdays','Thursdays','Fridays','Saturdays'][n]).join(' or ')}.</p>}
 
     {hasSlots && (
       <fieldset>
@@ -383,6 +384,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
         + (vatPart ? ` · includes ${aed(Math.round(vatPart * 100) / 100)} VAT (${P.vat}%)` : '') + (!known || total <= 0 ? ' · we will send you a quote' : '');
       const dep = $('[data-departure]'); if (dep) dep.classList.toggle('hidden', !(P.minDeparture && pax < P.minDeparture));
       (form as any)._total = known ? total : 0;
+      (form as any)._syncWa?.(); // keep the WhatsApp message in step with guests, date, option and total
       checkTransit();
     };
 
@@ -442,8 +444,10 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       const extras = [...form.querySelectorAll<HTMLInputElement>('input[name=addons]:checked')].map(cb => P.addons.find((y: any) => y.key === cb.value)?.label).filter(Boolean);
       const hotel = ($<HTMLInputElement>('[name=hotel]')?.value || '').trim();
       const flights = isLayover ? ['arrival_flight', 'arrival_time', 'departure_flight', 'departure_time'].map(k => ($<HTMLInputElement>(`[name=d_${k}]`)?.value || '').trim()) : [];
+      const custName = ($<HTMLInputElement>('[name=name]')?.value || '').trim();
       const lines = [
         ref ? `Hi Desert Voyagers, I just sent a booking request (Ref: ${ref}).` : 'Hi Desert Voyagers, I would like to book:',
+        custName && `Name: ${custName}`,
         `Experience: ${card.dataset.title}`,
         date.value && `Date: ${date.value}${time ? ' at ' + time : ''}`,
         guests && `Guests: ${guests}`,
@@ -455,10 +459,15 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       ].filter(Boolean);
       return `https://wa.me/${card.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
     };
-    const waBtn = $<HTMLAnchorElement>('[data-wa-book]');
-    const syncWa = () => { if (waBtn) waBtn.href = waMessage(); };
+    const waBtns = [...card.querySelectorAll<HTMLAnchorElement>('[data-wa-book]')];
+    const syncWa = () => { const href = waMessage(); waBtns.forEach(b => { b.href = href; }); };
+    (form as any)._syncWa = syncWa;
     form.addEventListener('change', syncWa); form.addEventListener('input', syncWa);
-    waBtn?.addEventListener('click', () => { syncWa(); (window as any).dvTrack?.('whatsapp_booking', { item: card.dataset.title }); });
+    // Rebuild at the moment of the click too, so the message always matches what is on screen
+    waBtns.forEach(b => b.addEventListener('click', e => {
+      e.preventDefault(); syncWa(); window.open(b.href, '_blank', 'noopener');
+      (window as any).dvTrack?.('whatsapp_booking', { item: card.dataset.title });
+    }));
 
     const err = $('[data-error]')!;
     const btn = $<HTMLButtonElement>('button[type=submit]');

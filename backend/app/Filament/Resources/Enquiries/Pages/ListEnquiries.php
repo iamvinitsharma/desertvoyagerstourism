@@ -44,12 +44,12 @@ class ListEnquiries extends ListRecords
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Ref', 'Received', 'Type', 'Status', 'Experience / service', 'Date', 'Time', 'Adults', 'Children', 'Infants',
-                'Estimated total (AED)', 'Coupon', 'Discount (AED)', 'Customer', 'Phone', 'Email', 'Hotel / pickup', 'Customer notes', 'Details', 'Internal notes']);
+                'Estimated total (AED)', 'Amount paid (AED)', 'Balance (AED)', 'Coupon', 'Discount (AED)', 'Customer', 'Phone', 'Email', 'Hotel / pickup', 'Customer notes', 'Details', 'Internal notes']);
             foreach ($rows as $r) {
                 fputcsv($out, [
                     $r->ref, $r->created_at?->format('Y-m-d H:i'), Enquiry::KINDS[$r->kind] ?? $r->kind, Enquiry::STATUSES[$r->status] ?? $r->status,
                     $r->tour_title, $r->date?->format('Y-m-d'), $r->time_slot, $r->adults, $r->children, $r->infants,
-                    $r->estimated_total, $r->coupon_code, $r->discount, $r->customer_name, $r->phone, $r->email, $r->hotel, $r->notes,
+                    $r->estimated_total, $r->amount_paid, $r->balance, $r->coupon_code, $r->discount, $r->customer_name, $r->phone, $r->email, $r->hotel, $r->notes,
                     collect(EnquiryResource::readableDetails($r))->map(fn ($v, $k) => "{$k}: {$v}")->join(' | '), $r->admin_notes,
                 ]);
             }

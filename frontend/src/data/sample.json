@@ -481,6 +481,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": 2,
+     "closedWeekdays": [],
      "vat": 5,
      "related": [
       "private-abu-dhabi-half-day-city-tour",
@@ -806,6 +807,7 @@
      "minGuests": 1,
      "maxGuests": 50,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": 5,
      "related": [
       "abu-dhabi-half-day-small-group-tour",
@@ -844,12 +846,12 @@
     "location": "Abu Dhabi",
     "image": "/images/tours/qasr-al-watan.png",
     "imageAlt": "Private Abu Dhabi Full-Day City Tour with Grand Mosque, Qasr Al Watan & Louvre",
-    "duration": "8–9 hours",
-    "timing": "Flexible start time",
-    "price": 0,
-    "onRequest": true,
-    "vatIncluded": false,
-    "priceNote": null,
+    "duration": "Approx. 8.5 hours",
+    "timing": "Morning pickup, time confirmed on WhatsApp",
+    "price": 1470,
+    "onRequest": false,
+    "vatIncluded": true,
+    "priceNote": "Up to 4 guests",
     "oldPrice": null,
     "rating": 5,
     "reviews": 0,
@@ -862,10 +864,14 @@
     "pricing": "per_group",
     "bookingForm": "standard",
     "highlights": [
-     "Sheikh Zayed Grand Mosque",
-     "Qasr Al Watan presidential palace",
-     "Louvre Abu Dhabi",
-     "Emirates Palace"
+     "Private vehicle and licensed guide for your group",
+     "Guided visit to Sheikh Zayed Grand Mosque",
+     "Mosque reflections from Wahat Al Karama",
+     "Free time inside Qasr Al Watan",
+     "Lunch break at Marina Mall",
+     "Free time inside Louvre Abu Dhabi",
+     "All three admission tickets included",
+     "Door-to-door hotel transfers"
     ],
     "details": {
      "gallery": [
@@ -879,21 +885,38 @@
       "Private Abu Dhabi Full-Day City Tour with Grand Mosque, Qasr Al Watan & Louvre"
      ],
      "overview": [
-      "Private Abu Dhabi Full-Day City Tour with Grand Mosque, Qasr Al Watan & Louvre. A private experience for your group with a licensed local guide and hotel pickup in Abu Dhabi."
+      "Spend a full day discovering Abu Dhabi's three great landmarks with a private vehicle and your own local guide.",
+      "Begin at Sheikh Zayed Grand Mosque, then capture its reflection from Wahat Al Karama. Explore the halls and exhibitions of Qasr Al Watan, the working presidential palace, at your own pace before a relaxed lunch break at Marina Mall.",
+      "In the afternoon, cross to Saadiyat Island for free time inside Louvre Abu Dhabi, where art from every continent sits beneath the museum's famous dome.",
+      "All three admission tickets are included, so you can simply enjoy the day while your guide takes care of the route and timings."
      ],
      "features": [],
      "inclusions": [
-      "Hotel pickup & drop-off in Abu Dhabi",
-      "Private air-conditioned vehicle for your group",
-      "Licensed, English-speaking tourist guide",
-      "Bottled water"
+      "Private hotel pickup and drop-off",
+      "Private air-conditioned vehicle exclusively for your group",
+      "English-speaking licensed driver-guide or tour guide",
+      "Sheikh Zayed Grand Mosque admission",
+      "Qasr Al Watan admission",
+      "Louvre Abu Dhabi admission",
+      "Bottled drinking water"
      ],
      "exclusions": [
-      "Meals unless stated",
-      "Entry tickets unless stated",
-      "Tips and personal expenses"
+      "Lunch and refreshments",
+      "Personal expenses and shopping",
+      "Additional attractions outside the itinerary",
+      "Additional hours beyond the booked duration",
+      "Gratuities (optional)"
      ],
      "itinerary": [
+      {
+       "kind": "pickup",
+       "kinds": [
+        "pickup"
+       ],
+       "time": "",
+       "title": "Private hotel pickup",
+       "text": "Meet your guide at your Abu Dhabi hotel or residence and set off in your private air-conditioned vehicle."
+      },
       {
        "kind": "guided",
        "kinds": [
@@ -901,25 +924,7 @@
        ],
        "time": "",
        "title": "Sheikh Zayed Grand Mosque",
-       "text": "Guided visit inside the mosque courtyards and prayer halls."
-      },
-      {
-       "kind": "guided",
-       "kinds": [
-        "guided"
-       ],
-       "time": "",
-       "title": "Qasr Al Watan presidential palace",
-       "text": "Entry ticket included."
-      },
-      {
-       "kind": "free",
-       "kinds": [
-        "free"
-       ],
-       "time": "",
-       "title": "Louvre Abu Dhabi",
-       "text": "Free time inside the museum. Entry ticket included."
+       "text": "Discover the white marble domes, floral inlays, chandeliers and hand-knotted carpet with your guide, and learn about Islamic architecture and the vision of Sheikh Zayed."
       },
       {
        "kind": "photo",
@@ -927,59 +932,109 @@
         "photo"
        ],
        "time": "",
-       "title": "Emirates Palace",
-       "text": ""
+       "title": "Wahat Al Karama",
+       "text": "Photograph the Grand Mosque reflected across the pool of this memorial to the UAE's fallen heroes."
       },
       {
-       "kind": "drive",
+       "kind": "visit",
        "kinds": [
-        "drive"
+        "visit",
+        "free"
        ],
        "time": "",
-       "title": "Corniche & Saadiyat Island",
-       "text": ""
+       "title": "Qasr Al Watan",
+       "text": "Free time inside the presidential palace: the Great Hall, the House of Knowledge and exhibitions on the UAE’s governance and heritage. Admission included."
+      },
+      {
+       "kind": "free",
+       "kinds": [
+        "free"
+       ],
+       "time": "",
+       "title": "Marina Mall – lunch break",
+       "text": "Choose your own lunch from the restaurants and cafés at Marina Mall (meal at your own expense)."
+      },
+      {
+       "kind": "visit",
+       "kinds": [
+        "visit",
+        "free"
+       ],
+       "time": "",
+       "title": "Louvre Abu Dhabi",
+       "text": "Free time inside the museum on Saadiyat Island to explore the galleries and the “rain of light” beneath the dome. Admission included."
+      },
+      {
+       "kind": "dropoff",
+       "kinds": [
+        "dropoff"
+       ],
+       "time": "",
+       "title": "Private hotel drop-off",
+       "text": "Return to your hotel or residence in your private vehicle."
       }
      ],
-     "itineraryNote": null,
+     "itineraryNote": "The order of visits can be adjusted to opening hours, traffic and your interests within the booked duration. Louvre Abu Dhabi is closed on Mondays, so this tour does not run on Mondays.",
      "pickup": {
-      "areas": "Hotels and residences in Abu Dhabi city, Yas Island and Saadiyat",
-      "time": "Confirmed on WhatsApp the day before",
-      "note": null
+      "areas": "Selected hotels and residences in Abu Dhabi City, Yas Island and Saadiyat Island",
+      "time": "Exact pickup time is confirmed on WhatsApp before the tour",
+      "note": "Other pickup locations can be arranged on request and may involve additional charges.\nAirport passengers are recommended to book our Abu Dhabi Airport Layover Tour."
      },
      "info": [
-      "Carry your passport or Emirates ID.",
-      "Opening hours of attractions may change on public holidays and during Ramadan.",
-      "Pickup time is confirmed on WhatsApp the day before."
+      "This is a private tour exclusively for your group.",
+      "Not available on Mondays (Louvre Abu Dhabi is closed).",
+      "Tour duration includes pickup and drop-off.",
+      "Comfortable walking shoes are recommended.",
+      "Carry a valid passport or Emirates ID.",
+      "Attraction access may change during Ramadan, religious occasions, public holidays and official events.",
+      "Luxury vehicle upgrades and larger groups are available on request."
      ],
-     "dressCode": "Sheikh Zayed Grand Mosque: modest, loose clothing covering arms and legs. Women must cover their hair. No shorts, sleeveless or see-through clothing.",
+     "dressCode": "Women\n• Long, loose-fitting clothing covering arms and ankles\n• Headscarf covering the hair\n• No transparent or tight-fitting clothing\nMen\n• Long trousers covering the ankles\n• Modest shirts covering the shoulders\n• No shorts or sleeveless shirts\nGuests are requested to arrive appropriately dressed to ensure smooth entry into the mosque.",
      "cancellation": [
-      "Free cancellation up to 24 hours before the tour.",
-      "Cancellations within 24 hours and no-shows are non-refundable."
+      "Free cancellation up to 24 hours before departure.",
+      "Cancellations within 24 hours and no-shows are non-refundable.",
+      "If Desert Voyagers Tourism cancels the tour, you may choose an alternative date or a full refund."
      ],
      "faqs": [
       {
-       "q": "Do I need to pay online?",
-       "a": "No. Send a booking request with no upfront payment and we confirm availability on WhatsApp. A secure payment link can be sent on request."
+       "q": "Are the admission tickets included?",
+       "a": "Yes. Sheikh Zayed Grand Mosque, Qasr Al Watan and Louvre Abu Dhabi admissions are all included in the price."
       },
       {
-       "q": "Is hotel pickup included?",
-       "a": "Yes, from hotels and residences in Abu Dhabi city. Pickup from other locations can be arranged on request."
+       "q": "Is the price per person or per group?",
+       "a": "AED 1,470 including VAT covers a private group of up to four guests. Larger groups and vehicle upgrades are quoted on request."
+      },
+      {
+       "q": "Why can I not book on a Monday?",
+       "a": "Louvre Abu Dhabi is closed on Mondays, so this tour runs Tuesday to Sunday."
+      },
+      {
+       "q": "Is lunch included?",
+       "a": "No. We stop at Marina Mall, where you can choose from many restaurants and cafés at your own expense."
+      },
+      {
+       "q": "Do we have a guide inside Qasr Al Watan and the Louvre?",
+       "a": "You have free time to explore both at your own pace. A licensed museum guide can be arranged on request."
+      },
+      {
+       "q": "How do I confirm my booking?",
+       "a": "Submit your booking request online. Our team will confirm availability and share a secure payment link to complete your reservation."
       }
      ],
-     "language": "English, Arabic",
-     "groupType": "Private",
+     "language": "English",
+     "groupType": "Private – exclusive to your group",
      "prices": [
       {
        "key": "adult",
        "label": "Adult",
        "sub": "Age 12+",
-       "price": 0
+       "price": 1470
       },
       {
        "key": "child",
        "label": "Child",
        "sub": "Age 3–11",
-       "price": 0
+       "price": 1103
       },
       {
        "key": "infant",
@@ -991,48 +1046,65 @@
      "groupPrices": [
       {
        "key": "0",
-       "label": "Sedan · up to 3 guests",
-       "vehicle": "Standard Sedan",
-       "maxPax": 3,
-       "price": 0
+       "label": "Standard private tour · 1–4 guests",
+       "vehicle": "Private car",
+       "maxPax": 4,
+       "price": 1470
       },
       {
        "key": "1",
-       "label": "Kia Carnival · up to 6 guests",
-       "vehicle": "Kia Carnival",
+       "label": "5–6 guests",
+       "vehicle": "Private van",
        "maxPax": 6,
        "price": 0
       },
       {
        "key": "2",
-       "label": "Mercedes-Benz V-Class · up to 6 guests",
-       "vehicle": "Mercedes-Benz V-Class",
-       "maxPax": 6,
+       "label": "7–12 guests",
+       "vehicle": "Private minibus",
+       "maxPax": 12,
        "price": 0
       },
       {
        "key": "3",
-       "label": "Toyota Hiace · up to 12 guests",
-       "vehicle": "Toyota Hiace",
-       "maxPax": 12,
+       "label": "Larger group (13+ guests)",
+       "vehicle": "Coach",
+       "maxPax": 50,
        "price": 0
       }
      ],
      "packages": [],
      "ticketOptions": [],
      "seasonal": [],
-     "addons": [],
+     "addons": [
+      {
+       "key": "v-class",
+       "label": "Mercedes-Benz V-Class upgrade",
+       "sub": "Premium vehicle upgrade",
+       "price": 0,
+       "per": "group"
+      }
+     ],
      "timeSlots": [],
      "minGuests": 1,
-     "maxGuests": 12,
+     "maxGuests": 50,
      "minDeparture": null,
-     "vat": null,
-     "related": [],
+     "closedWeekdays": [
+      1
+     ],
+     "vat": 5,
+     "related": [
+      "private-abu-dhabi-half-day-city-tour",
+      "abu-dhabi-full-day-small-group-city-tour",
+      "saadiyat-cultural-district-tour",
+      "abu-dhabi-golden-hour-sunset-tour"
+     ],
      "minNoticeDays": 1,
      "cutoffHours": 24,
      "confirmation": "request",
      "bookingOptions": [
       "request",
+      "quote",
       "whatsapp"
      ],
      "deposit": null,
@@ -1041,8 +1113,8 @@
      "paymentLink": true
     },
     "seo": {
-     "title": null,
-     "description": null
+     "title": "Private Abu Dhabi Full-Day Tour: Grand Mosque, Qasr Al Watan & Louvre",
+     "description": "Private 8.5-hour Abu Dhabi tour with Grand Mosque, Wahat Al Karama, Qasr Al Watan and Louvre Abu Dhabi. All admissions included, hotel pickup, AED 1,470 for up to 4."
     }
    },
    {
@@ -1201,6 +1273,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-abu-dhabi-full-day-city-tour",
@@ -1360,6 +1433,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-evening-city-tour",
@@ -1525,6 +1599,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-golden-hour-sunset-tour",
@@ -1692,6 +1767,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-abu-dhabi-half-day-city-tour",
@@ -1889,6 +1965,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-half-day-small-group-tour",
@@ -2057,6 +2134,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-abu-dhabi-full-day-city-tour",
@@ -2241,6 +2319,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-sheikh-zayed-grand-mosque-tour",
@@ -2427,6 +2506,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "grand-mosque-baps-hindu-mandir-tour",
@@ -2586,6 +2666,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-customisable-abu-dhabi-city-tour",
@@ -2743,6 +2824,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "louvre-abu-dhabi-guided-tour",
@@ -2950,6 +3032,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "dubai-full-day-small-group-city-tour",
@@ -3119,6 +3202,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-dubai-city-tour-from-abu-dhabi",
@@ -3297,6 +3381,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-dubai-city-tour-from-abu-dhabi",
@@ -3474,6 +3559,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "fujairah-east-coast-tour",
@@ -3654,6 +3740,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -3820,6 +3907,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-evening-desert-safari",
@@ -3986,6 +4074,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -4153,6 +4242,7 @@
      "minGuests": 1,
      "maxGuests": 6,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -4320,6 +4410,7 @@
      "minGuests": 1,
      "maxGuests": 6,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -4486,6 +4577,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -4662,6 +4754,7 @@
      "minGuests": 1,
      "maxGuests": 6,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-evening-desert-safari",
@@ -4829,6 +4922,7 @@
      "minGuests": 1,
      "maxGuests": 30,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "abu-dhabi-morning-desert-safari",
@@ -5020,6 +5114,7 @@
      "minGuests": 1,
      "maxGuests": 12,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [
       "private-abu-dhabi-half-day-city-tour",
@@ -5171,6 +5266,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -5319,6 +5415,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -5469,6 +5566,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -5619,6 +5717,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -5769,6 +5868,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -5916,6 +6016,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6063,6 +6164,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6206,6 +6308,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6349,6 +6452,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6492,6 +6596,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6635,6 +6740,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6784,6 +6890,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -6942,6 +7049,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7091,6 +7199,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7234,6 +7343,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7381,6 +7491,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7528,6 +7639,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7677,6 +7789,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7826,6 +7939,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -7976,6 +8090,7 @@
      "minGuests": 1,
      "maxGuests": null,
      "minDeparture": null,
+     "closedWeekdays": [],
      "vat": null,
      "related": [],
      "minNoticeDays": 0,
@@ -8021,8 +8136,8 @@
     "google": "https://maps.app.goo.gl/daafP8WZv3fRaCrt6"
    },
    "award": {
-    "name": "Certificate of Excellence",
-    "year": 2026,
+    "name": null,
+    "year": null,
     "href": "https://www.tripadvisor.com/Attraction_Review-g294013-d26176225-Reviews-Desert_Voyagers_Tourism_LLC-Abu_Dhabi_Emirate_of_Abu_Dhabi.html",
     "badge": null
    },
@@ -8157,7 +8272,9 @@
       "intercity-transfers",
       "chauffeur-services"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-standard-sedan-1.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8189,7 +8306,10 @@
       "luxury-vip-transportation",
       "corporate-event-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-executive-sedan-lexus-1.jpg",
+      "/images/tours/fleet-executive-sedan-lexus-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8218,7 +8338,10 @@
       "intercity-transfers",
       "chauffeur-services"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-kia-carnival-1.jpg",
+      "/images/tours/fleet-kia-carnival-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8241,7 +8364,10 @@
       "Professional chauffeur"
      ],
      "services": [],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-seven-seater-1.jpg",
+      "/images/tours/fleet-seven-seater-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8273,7 +8399,10 @@
       "mercedes-v-class-chauffeur",
       "luxury-vip-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-mercedes-v-class-1.jpg",
+      "/images/tours/fleet-mercedes-v-class-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8300,7 +8429,10 @@
       "luxury-vip-transportation",
       "corporate-event-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-mercedes-v-class-falcon-edition-1.jpg",
+      "/images/tours/fleet-mercedes-v-class-falcon-edition-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8330,7 +8462,10 @@
       "chauffeur-services",
       "luxury-vip-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-luxury-suv-1.jpg",
+      "/images/tours/fleet-luxury-suv-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8359,7 +8494,10 @@
       "chauffeur-services",
       "group-transportation-bus-rental"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-toyota-hiace-1.jpg",
+      "/images/tours/fleet-toyota-hiace-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8386,7 +8524,10 @@
       "corporate-event-transportation",
       "intercity-transfers"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-toyota-coaster-1.jpg",
+      "/images/tours/fleet-toyota-coaster-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8412,7 +8553,9 @@
       "group-transportation-bus-rental",
       "corporate-event-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-luxury-bus-30-35-seater-1.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -8438,7 +8581,10 @@
       "group-transportation-bus-rental",
       "corporate-event-transportation"
      ],
-     "exterior": [],
+     "exterior": [
+      "/images/tours/fleet-luxury-coach-50-seater-1.jpg",
+      "/images/tours/fleet-luxury-coach-50-seater-2.jpg"
+     ],
      "interior": [],
      "rates": {
       "hourly": 0,
@@ -9289,7 +9435,7 @@
    "photo-credits": {
     "title": "Photo credits",
     "heading": "Photo credits",
-    "html": "<p>Some photos on this website are used under free licences from Wikimedia Commons. We thank the photographers listed below.</p><ul><li><strong>Private BAPS Hindu Mandir Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Side_profile_of_the_BAPS_Hindu_Mandir,_Abu_Dhabi..jpg\" rel=\"nofollow noopener\" target=\"_blank\">Side profile of the BAPS Hindu Mandir, Abu Dhabi..jpg</a> by Bhavyaahir, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private BAPS Hindu Mandir Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Carving_at_the_BAPS_Hindu_Mandir,_Abu_Dhabi_of_Krishna_showing_his_Vishvarupa_to_Arjuna.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Carving at the BAPS Hindu Mandir, Abu Dhabi of Krishna showing his Vishvarupa to Arjuna.jpg</a> by Bhavyaahir, <a href=\"https://creativecommons.org/licenses/by/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Falcon Hospital Tour with Hotel Transfers</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Falcon_club.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Falcon club.jpg</a> by TaniaRudenskykh, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Falcon Hospital Tour with Hotel Transfers</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Falconry_booth,_UAE_section.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Falconry booth, UAE section.jpg</a> by Ser Amantio di Nicolao, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Miracle Garden &amp; Global Village Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Inside_the_Global_Village_in_Dubai_February_2019.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Inside the Global Village in Dubai February 2019.jpg</a> by Slayym, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Fujairah &amp; East Coast Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2011-0209-Al_Badiyah_Mosque.jpg\" rel=\"nofollow noopener\" target=\"_blank\">2011-0209-Al Badiyah Mosque.jpg</a> by Bobak Ha&#039;Eri, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Fujairah &amp; East Coast Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Al_Bidyah_Mosque_(2008)-04.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Al Bidyah Mosque (2008)-04.JPG</a> by en:User:MMuzammils, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Liwa Overnight Desert Safari</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Moreeb_dune_desert.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Moreeb dune desert.jpg</a> by 73ahmed, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC0</a>, via Wikimedia Commons (resized)</li><li><strong>Liwa Overnight Desert Safari</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Moreeb_dunes.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Moreeb dunes.jpg</a> by Zamir at en.wikipedia, Public domain, via Wikimedia Commons (resized)</li><li><strong>Private Yacht Charter</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_Marina_Yacht_Club_@_Yellow_Boats_Tour_@_Dubai_Marina_(15870312765).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai Marina Yacht Club @ Yellow Boats Tour @ Dubai Marina (15870312765).jpg</a> by Guilhem Vellut from Annecy, France, <a href=\"https://creativecommons.org/licenses/by/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>Mangrove Kayaking</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Eastern_Mangroves,_Abu_Dhabi.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Eastern Mangroves, Abu Dhabi.jpg</a> by Slywire, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Mangrove Kayaking</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Mangroves,_Al_Gurm_Corniche.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Mangroves, Al Gurm Corniche.jpg</a> by Surya Prakash Gajagouni, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Speedboat Sightseeing Tour</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Speedboat Sightseeing Tour</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Boat Tours</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_from_a_boat_tour.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline from a boat tour.jpg</a> by AdnanDekedek, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Boat Tours</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Magan_boat_Abu_Dhabi_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Magan boat Abu Dhabi 04.jpg</a> by Artem.G, <a href=\"https://creativecommons.org/licenses/by/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Half-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Full-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Full-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Shore Excursion from Zayed Port</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Ferrari World Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Ferrari_world-abu_dhabi-2011_(19).JPG\" rel=\"nofollow noopener\" target=\"_blank\">Ferrari world-abu dhabi-2011 (19).JPG</a> by Alberto-g-rovi, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Warner Bros. World Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Warner_Bros._World_Abu_Dhabi_03.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Warner Bros. World Abu Dhabi 03.jpg</a> by Dasomm, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC0</a>, via Wikimedia Commons (resized)</li><li><strong>SeaWorld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Penguin_portrait_in_the_Sea_world_aquarium,_Abu_Dhabi_city,_UAE.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Penguin portrait in the Sea world aquarium, Abu Dhabi city, UAE.jpg</a> by Tashmetova808, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>SeaWorld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Portrait_of_a_pengiun_in_the_Sea_world_aquarium,_Abu_Dhabi_city.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Portrait of a pengiun in the Sea world aquarium, Abu Dhabi city.jpg</a> by Tashmetova808, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Waterworld</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Yas_Waterworld_Abu_Dhabi_3.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Yas Waterworld Abu Dhabi 3.jpg</a> by LittleOneM, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Waterworld</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Yas_Waterworld_Abu_Dhabi_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Yas Waterworld Abu Dhabi 2.jpg</a> by LittleOneM, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Island Multi-Park Passes</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:North_Grandstand_at_the_Yas_Marina_circuit_in_Abu_Dhabi.jpg\" rel=\"nofollow noopener\" target=\"_blank\">North Grandstand at the Yas Marina circuit in Abu Dhabi.jpg</a> by TravelPhotosNL, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Island Multi-Park Passes</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:YasMarina1.jpeg\" rel=\"nofollow noopener\" target=\"_blank\">YasMarina1.jpeg</a> by Pi3.124, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Qasr Al Hosn</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Qasr_Al_Hosn_in_Front_of_skyline.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Qasr Al Hosn in Front of skyline.jpg</a> by Aeroid, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Qasr Al Hosn</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Qasr_al-Hosn_(1).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Qasr al-Hosn (1).jpg</a> by Radosław Botev, <a href=\"https://creativecommons.org/licenses/by/3.0/pl/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0 pl</a>, via Wikimedia Commons (resized)</li><li><strong>Burj Khalifa At The Top</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Burj Khalifa (16260269606).jpg</a> by Laika ac, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>Burj Khalifa At The Top</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Aerial_photographs_of_Dubai_(taken_from_Burj_Khalifa_)_01.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Aerial photographs of Dubai (taken from Burj Khalifa ) 01.jpg</a> by Paasikivi, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Museum of the Future</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Museum_of_the_Future_DNA_Library-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Museum of the Future DNA Library-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Museum of the Future</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Museum_of_the_Future_Audi_Etron-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Museum of the Future Audi Etron-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Miracle Garden</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_Miracle_Garden_-_%E0%B4%A6%E0%B5%81%E0%B4%AC%E0%B4%BE%E0%B4%AF%E0%B5%8D_%E0%B4%AE%E0%B4%BF%E0%B4%B1%E0%B4%BE%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B4%BF%E0%B5%BE_%E0%B4%97%E0%B4%BE%E0%B5%BC%E0%B4%A1%E0%B5%BB_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai Miracle Garden - ദുബായ് മിറാക്കിൾ ഗാർഡൻ 04.jpg</a> by Shijan Kaakkara, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Global Village</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Inside_the_Global_Village_in_Dubai_February_2019.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Inside the Global Village in Dubai February 2019.jpg</a> by Slayym, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>The View at The Palm</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Palm_Jumeirah,Dubai_(15048707596).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Palm Jumeirah,Dubai (15048707596).jpg</a> by Alec Wilson from Khon Kaen, Thailand, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>The View at The Palm</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Vereinigte_Arabische_Emirate_-_Dubai_-_Palm_Jumeirah_und_Dubai_Marina_-_im_Vordergrund_das_Hotel_Atlantis_-_panoramio.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Vereinigte Arabische Emirate - Dubai - Palm Jumeirah und Dubai Marina - im Vordergrund das Hotel Atlantis - panoramio.jpg</a> by giggel, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Aquarium &amp; Underwater Zoo</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:The_Dubai_Mall_Aquarium_and_underwater_Zoo_(Ank_Kumar,_Infosys)_07.jpg\" rel=\"nofollow noopener\" target=\"_blank\">The Dubai Mall Aquarium and underwater Zoo (Ank Kumar, Infosys) 07.jpg</a> by Ank Kumar, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Aquarium &amp; Underwater Zoo</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:The_Dubai_Mall_Aquarium_and_underwater_Zoo_(Ank_Kumar,_Infosys)_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">The Dubai Mall Aquarium and underwater Zoo (Ank Kumar, Infosys) 04.jpg</a> by Ank Kumar, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Aquaventure Waterpark</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Aquaventure_Beach-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Aquaventure Beach-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Aquaventure Waterpark</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_-_View_from_the_monorail_over_to_Aquaventure_Water_Park_at_Burj_Al_Arab_-_%D8%A7%D9%84%D9%85%D9%86%D8%B8%D8%B1_%D9%85%D9%86_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A_%D9%84%D8%A3%D9%83%D8%AB%D8%B1_%D9%85%D9%86_%D8%A8%D8%A7%D8%B1%D9%83_%D8%A3%D9%83%D9%88%D8%A7%D9%81%D9%8A%D9%86%D8%B4%D8%B1_%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87_%D9%81%D9%8A_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8_-_panoramio.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai - View from the monorail over to Aquaventure Water Park at Burj Al Arab - المنظر من القطار الكهربائي لأكثر من بارك أكوافينشر المياه في برج العرب - panoramio.jpg</a> by giggel, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li></ul>",
+    "html": "<p>Some photos on this website are used under free licences from Wikimedia Commons. We thank the photographers listed below.</p><ul><li><strong>Private BAPS Hindu Mandir Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Side_profile_of_the_BAPS_Hindu_Mandir,_Abu_Dhabi..jpg\" rel=\"nofollow noopener\" target=\"_blank\">Side profile of the BAPS Hindu Mandir, Abu Dhabi..jpg</a> by Bhavyaahir, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private BAPS Hindu Mandir Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Carving_at_the_BAPS_Hindu_Mandir,_Abu_Dhabi_of_Krishna_showing_his_Vishvarupa_to_Arjuna.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Carving at the BAPS Hindu Mandir, Abu Dhabi of Krishna showing his Vishvarupa to Arjuna.jpg</a> by Bhavyaahir, <a href=\"https://creativecommons.org/licenses/by/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Falcon Hospital Tour with Hotel Transfers</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Falcon_club.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Falcon club.jpg</a> by TaniaRudenskykh, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Falcon Hospital Tour with Hotel Transfers</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Falconry_booth,_UAE_section.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Falconry booth, UAE section.jpg</a> by Ser Amantio di Nicolao, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Miracle Garden &amp; Global Village Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Inside_the_Global_Village_in_Dubai_February_2019.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Inside the Global Village in Dubai February 2019.jpg</a> by Slayym, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Fujairah &amp; East Coast Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2011-0209-Al_Badiyah_Mosque.jpg\" rel=\"nofollow noopener\" target=\"_blank\">2011-0209-Al Badiyah Mosque.jpg</a> by Bobak Ha&#039;Eri, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Fujairah &amp; East Coast Tour from Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Al_Bidyah_Mosque_(2008)-04.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Al Bidyah Mosque (2008)-04.JPG</a> by en:User:MMuzammils, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Liwa Overnight Desert Safari</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Moreeb_dune_desert.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Moreeb dune desert.jpg</a> by 73ahmed, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC0</a>, via Wikimedia Commons (resized)</li><li><strong>Liwa Overnight Desert Safari</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Moreeb_dunes.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Moreeb dunes.jpg</a> by Zamir at en.wikipedia, Public domain, via Wikimedia Commons (resized)</li><li><strong>Private Yacht Charter</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_Marina_Yacht_Club_@_Yellow_Boats_Tour_@_Dubai_Marina_(15870312765).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai Marina Yacht Club @ Yellow Boats Tour @ Dubai Marina (15870312765).jpg</a> by Guilhem Vellut from Annecy, France, <a href=\"https://creativecommons.org/licenses/by/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>Mangrove Kayaking</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Eastern_Mangroves,_Abu_Dhabi.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Eastern Mangroves, Abu Dhabi.jpg</a> by Slywire, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Mangrove Kayaking</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Mangroves,_Al_Gurm_Corniche.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Mangroves, Al Gurm Corniche.jpg</a> by Surya Prakash Gajagouni, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Speedboat Sightseeing Tour</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Speedboat Sightseeing Tour</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Boat Tours</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_from_a_boat_tour.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline from a boat tour.jpg</a> by AdnanDekedek, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Boat Tours</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Magan_boat_Abu_Dhabi_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Magan boat Abu Dhabi 04.jpg</a> by Artem.G, <a href=\"https://creativecommons.org/licenses/by/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Half-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Full-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Abu Dhabi Full-Day Shore Excursion</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_skyline_-_corniche_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi skyline - corniche 2.jpg</a> by Sabithnav, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Private Shore Excursion from Zayed Port</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Abu_Dhabi_Skyline_fron_Corniche_Rd.JPG\" rel=\"nofollow noopener\" target=\"_blank\">Abu Dhabi Skyline fron Corniche Rd.JPG</a> by FritzDaCat, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Ferrari World Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Ferrari_world-abu_dhabi-2011_(19).JPG\" rel=\"nofollow noopener\" target=\"_blank\">Ferrari world-abu dhabi-2011 (19).JPG</a> by Alberto-g-rovi, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Warner Bros. World Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Warner_Bros._World_Abu_Dhabi_03.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Warner Bros. World Abu Dhabi 03.jpg</a> by Dasomm, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC0</a>, via Wikimedia Commons (resized)</li><li><strong>SeaWorld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Penguin_portrait_in_the_Sea_world_aquarium,_Abu_Dhabi_city,_UAE.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Penguin portrait in the Sea world aquarium, Abu Dhabi city, UAE.jpg</a> by Tashmetova808, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>SeaWorld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Portrait_of_a_pengiun_in_the_Sea_world_aquarium,_Abu_Dhabi_city.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Portrait of a pengiun in the Sea world aquarium, Abu Dhabi city.jpg</a> by Tashmetova808, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Waterworld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Yas_Waterworld_Abu_Dhabi_3.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Yas Waterworld Abu Dhabi 3.jpg</a> by LittleOneM, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Waterworld Abu Dhabi</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Yas_Waterworld_Abu_Dhabi_2.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Yas Waterworld Abu Dhabi 2.jpg</a> by LittleOneM, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Island Multi-Park Passes</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:North_Grandstand_at_the_Yas_Marina_circuit_in_Abu_Dhabi.jpg\" rel=\"nofollow noopener\" target=\"_blank\">North Grandstand at the Yas Marina circuit in Abu Dhabi.jpg</a> by TravelPhotosNL, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Yas Island Multi-Park Passes</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:YasMarina1.jpeg\" rel=\"nofollow noopener\" target=\"_blank\">YasMarina1.jpeg</a> by Pi3.124, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Qasr Al Hosn</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Qasr_Al_Hosn_in_Front_of_skyline.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Qasr Al Hosn in Front of skyline.jpg</a> by Aeroid, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Qasr Al Hosn</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Qasr_al-Hosn_(1).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Qasr al-Hosn (1).jpg</a> by Radosław Botev, <a href=\"https://creativecommons.org/licenses/by/3.0/pl/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0 pl</a>, via Wikimedia Commons (resized)</li><li><strong>Burj Khalifa At The Top</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Burj_Khalifa_(16260269606).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Burj Khalifa (16260269606).jpg</a> by Laika ac, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>Burj Khalifa At The Top</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Aerial_photographs_of_Dubai_(taken_from_Burj_Khalifa_)_01.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Aerial photographs of Dubai (taken from Burj Khalifa ) 01.jpg</a> by Paasikivi, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Museum of the Future</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Museum_of_the_Future_DNA_Library-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Museum of the Future DNA Library-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Museum of the Future</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Museum_of_the_Future_Audi_Etron-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Museum of the Future Audi Etron-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Miracle Garden</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_Miracle_Garden_-_%E0%B4%A6%E0%B5%81%E0%B4%AC%E0%B4%BE%E0%B4%AF%E0%B5%8D_%E0%B4%AE%E0%B4%BF%E0%B4%B1%E0%B4%BE%E0%B4%95%E0%B5%8D%E0%B4%95%E0%B4%BF%E0%B5%BE_%E0%B4%97%E0%B4%BE%E0%B5%BC%E0%B4%A1%E0%B5%BB_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai Miracle Garden - ദുബായ് മിറാക്കിൾ ഗാർഡൻ 04.jpg</a> by Shijan Kaakkara, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Global Village</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Inside_the_Global_Village_in_Dubai_February_2019.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Inside the Global Village in Dubai February 2019.jpg</a> by Slayym, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>The View at The Palm</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Palm_Jumeirah,Dubai_(15048707596).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Palm Jumeirah,Dubai (15048707596).jpg</a> by Alec Wilson from Khon Kaen, Thailand, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 2.0</a>, via Wikimedia Commons (resized)</li><li><strong>The View at The Palm</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Vereinigte_Arabische_Emirate_-_Dubai_-_Palm_Jumeirah_und_Dubai_Marina_-_im_Vordergrund_das_Hotel_Atlantis_-_panoramio.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Vereinigte Arabische Emirate - Dubai - Palm Jumeirah und Dubai Marina - im Vordergrund das Hotel Atlantis - panoramio.jpg</a> by giggel, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Aquarium &amp; Underwater Zoo</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:The_Dubai_Mall_Aquarium_and_underwater_Zoo_(Ank_Kumar,_Infosys)_07.jpg\" rel=\"nofollow noopener\" target=\"_blank\">The Dubai Mall Aquarium and underwater Zoo (Ank Kumar, Infosys) 07.jpg</a> by Ank Kumar, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Dubai Aquarium &amp; Underwater Zoo</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:The_Dubai_Mall_Aquarium_and_underwater_Zoo_(Ank_Kumar,_Infosys)_04.jpg\" rel=\"nofollow noopener\" target=\"_blank\">The Dubai Mall Aquarium and underwater Zoo (Ank Kumar, Infosys) 04.jpg</a> by Ank Kumar, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Aquaventure Waterpark</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Aquaventure_Beach-Dubai_UAE-Andres_Larin.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Aquaventure Beach-Dubai UAE-Andres Larin.jpg</a> by Saaremees, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Aquaventure Waterpark</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Dubai_-_View_from_the_monorail_over_to_Aquaventure_Water_Park_at_Burj_Al_Arab_-_%D8%A7%D9%84%D9%85%D9%86%D8%B8%D8%B1_%D9%85%D9%86_%D8%A7%D9%84%D9%82%D8%B7%D8%A7%D8%B1_%D8%A7%D9%84%D9%83%D9%87%D8%B1%D8%A8%D8%A7%D8%A6%D9%8A_%D9%84%D8%A3%D9%83%D8%AB%D8%B1_%D9%85%D9%86_%D8%A8%D8%A7%D8%B1%D9%83_%D8%A3%D9%83%D9%88%D8%A7%D9%81%D9%8A%D9%86%D8%B4%D8%B1_%D8%A7%D9%84%D9%85%D9%8A%D8%A7%D9%87_%D9%81%D9%8A_%D8%A8%D8%B1%D8%AC_%D8%A7%D9%84%D8%B9%D8%B1%D8%A8_-_panoramio.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Dubai - View from the monorail over to Aquaventure Water Park at Burj Al Arab - المنظر من القطار الكهربائي لأكثر من بارك أكوافينشر المياه في برج العرب - panoramio.jpg</a> by giggel, <a href=\"https://creativecommons.org/licenses/by/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Standard Sedan</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2018_Toyota_Camry_(ASV70R)_Ascent_sedan_(2018-08-27)_01.jpg\" rel=\"nofollow noopener\" target=\"_blank\">2018 Toyota Camry (ASV70R) Ascent sedan (2018-08-27) 01.jpg</a> by EurovisionNim, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Executive Sedan – Lexus</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:LEXUS_ES_300h(XZ10)_China.jpg\" rel=\"nofollow noopener\" target=\"_blank\">LEXUS ES 300h(XZ10) China.jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Executive Sedan – Lexus</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:LEXUS_ES_300h_(XV60)_China.jpg\" rel=\"nofollow noopener\" target=\"_blank\">LEXUS ES 300h (XV60) China.jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Kia Carnival</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:KIA_CARNIVAL_(KA4)_China_(5).jpg\" rel=\"nofollow noopener\" target=\"_blank\">KIA CARNIVAL (KA4) China (5).jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Kia Carnival</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:KIA_CARNIVAL_(KA4)_China_(7).jpg\" rel=\"nofollow noopener\" target=\"_blank\">KIA CARNIVAL (KA4) China (7).jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>7-Seater Minivan</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:TOYOTA_PREVIA_(XR50)_China_(39).jpg\" rel=\"nofollow noopener\" target=\"_blank\">TOYOTA PREVIA (XR50) China (39).jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>7-Seater Minivan</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:TOYOTA_PREVIA_(XR50)_China_(32).jpg\" rel=\"nofollow noopener\" target=\"_blank\">TOYOTA PREVIA (XR50) China (32).jpg</a> by Dinkun Chen, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Mercedes-Benz V-Class</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Mercedes-Benz_V_300_d_4MATIC_Exklusive_Lang_(V_447,_2._Facelift)_%E2%80%93_f_05072025.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Mercedes-Benz V 300 d 4MATIC Exklusive Lang (V 447, 2. Facelift) – f 05072025.jpg</a> by © M 93, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0 de</a>, via Wikimedia Commons (resized)</li><li><strong>Mercedes-Benz V-Class</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Mercedes-Benz_V_300_d_4MATIC_Exklusive_Lang_(V_447,_2._Facelift)_%E2%80%93_h_05072025.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Mercedes-Benz V 300 d 4MATIC Exklusive Lang (V 447, 2. Facelift) – h 05072025.jpg</a> by © M 93, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0 de</a>, via Wikimedia Commons (resized)</li><li><strong>Mercedes-Benz V-Class Falcon Edition</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Mercedes-Benz_V_300_d_4MATIC_Exklusive_Lang_(V_447,_2._Facelift)_%E2%80%93_h_05072025.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Mercedes-Benz V 300 d 4MATIC Exklusive Lang (V 447, 2. Facelift) – h 05072025.jpg</a> by © M 93, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0 de</a>, via Wikimedia Commons (resized)</li><li><strong>Mercedes-Benz V-Class Falcon Edition</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Mercedes-Benz_V_300_d_4MATIC_Exklusive_Lang_(V_447,_2._Facelift)_%E2%80%93_f_05072025.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Mercedes-Benz V 300 d 4MATIC Exklusive Lang (V 447, 2. Facelift) – f 05072025.jpg</a> by © M 93, <a href=\"https://creativecommons.org/licenses/by-sa/3.0/de/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0 de</a>, via Wikimedia Commons (resized)</li><li><strong>Luxury SUVs</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:GMC_Yukon_XL_Denali_2021.jpg\" rel=\"nofollow noopener\" target=\"_blank\">GMC Yukon XL Denali 2021.jpg</a> by Ethan Llamas, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Luxury SUVs</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2021_GMC_Yukon_Denali,_dashboard.jpg\" rel=\"nofollow noopener\" target=\"_blank\">2021 GMC Yukon Denali, dashboard.jpg</a> by Mr.choppers, <a href=\"https://creativecommons.org/licenses/by-sa/3.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 3.0</a>, via Wikimedia Commons (resized)</li><li><strong>Toyota Hiace</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2019_Toyota_HiAce_(front).jpg\" rel=\"nofollow noopener\" target=\"_blank\">2019 Toyota HiAce (front).jpg</a> by User3204, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Toyota Hiace</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2019_Toyota_HiAce.jpg\" rel=\"nofollow noopener\" target=\"_blank\">2019 Toyota HiAce.jpg</a> by User3204, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>Toyota Coaster</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Toyota_Coaster_in_Nonthaburi_(5).jpg\" rel=\"nofollow noopener\" target=\"_blank\">Toyota Coaster in Nonthaburi (5).jpg</a> by Patiparn.Nice2002bkk, <a href=\"http://creativecommons.org/publicdomain/zero/1.0/deed.en\" rel=\"nofollow noopener\" target=\"_blank\">CC0</a>, via Wikimedia Commons (resized)</li><li><strong>Toyota Coaster</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Toyota_Coaster_Line_1662.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Toyota Coaster Line 1662.jpg</a> by Khxwklong, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>30–35 Seater Luxury Buses</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:20210627_A_Yutong_coach_towards_Yuzhou.jpg\" rel=\"nofollow noopener\" target=\"_blank\">20210627 A Yutong coach towards Yuzhou.jpg</a> by Windmemories, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>50-Seater Luxury Coaches</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:Zhongtong_LCK6117HE1_coach_bus_in_Shanghai.jpg\" rel=\"nofollow noopener\" target=\"_blank\">Zhongtong LCK6117HE1 coach bus in Shanghai.jpg</a> by Kevauto, <a href=\"https://creativecommons.org/licenses/by-sa/4.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 4.0</a>, via Wikimedia Commons (resized)</li><li><strong>50-Seater Luxury Coaches</strong>: <a href=\"https://commons.wikimedia.org/wiki/File:2010_09_27_Hannover_102532_(8599545391).jpg\" rel=\"nofollow noopener\" target=\"_blank\">2010 09 27 Hannover 102532 (8599545391).jpg</a> by Norbert Schnitzler from Aachen, Deutschland, NRW, <a href=\"https://creativecommons.org/licenses/by-sa/2.0\" rel=\"nofollow noopener\" target=\"_blank\">CC BY-SA 2.0</a>, via Wikimedia Commons (resized)</li></ul>",
     "seo": {
      "title": null,
      "description": null

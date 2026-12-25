@@ -2042,8 +2042,8 @@
     },
     "currency": "AED",
     "award": {
-      "name": "Certificate of Excellence",
-      "year": 2026,
+      "name": null,
+      "year": null,
       "href": "https://www.tripadvisor.com/"
     }
   }

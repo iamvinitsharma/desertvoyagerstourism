@@ -41,6 +41,8 @@ export interface Details {
   freeCancellationHours?: number | null;
   /** Minimum guests for the departure to run (smaller requests are accepted but not auto-confirmed). */
   minDeparture?: number | null;
+  /** Weekdays the product never runs (0 = Sunday … 6 = Saturday). */
+  closedWeekdays?: number[];
   /** VAT % already included in every price shown (prices from the API are VAT-inclusive). */
   vat?: number | null;
   /** Hand-picked related experiences (slugs, in order). */

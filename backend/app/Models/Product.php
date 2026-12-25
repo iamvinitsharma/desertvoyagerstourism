@@ -40,7 +40,7 @@ class Product extends Model
         'addons' => 'array', 'group_prices' => 'array', 'package_options' => 'array', 'ticket_options' => 'array',
         'gallery' => 'array', 'gallery_alt' => 'array', 'highlights' => 'array', 'features' => 'array',
         'inclusions' => 'array', 'exclusions' => 'array', 'itinerary' => 'array', 'good_to_know' => 'array',
-        'cancellation' => 'array', 'faqs' => 'array', 'time_slots' => 'array', 'related_products' => 'array', 'vat_percent' => 'decimal:2',
+        'cancellation' => 'array', 'faqs' => 'array', 'time_slots' => 'array', 'related_products' => 'array', 'closed_weekdays' => 'array', 'vat_percent' => 'decimal:2',
     ];
 
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
@@ -52,6 +52,14 @@ class Product extends Model
     public function scopeTours(Builder $q): Builder { return $q->where('type', 'tour'); }
     public function scopeTickets(Builder $q): Builder { return $q->where('type', 'ticket'); }
     public function scopeActive(Builder $q): Builder { return $q->where('is_active', true); }
+
+    public const WEEKDAYS = [1 => 'Monday', 2 => 'Tuesday', 3 => 'Wednesday', 4 => 'Thursday', 5 => 'Friday', 6 => 'Saturday', 0 => 'Sunday'];
+
+    /** Is the product closed on this date's weekday? */
+    public function closedOn(string $date): bool
+    {
+        return in_array((int) \Illuminate\Support\Carbon::parse($date)->dayOfWeek, array_map('intval', $this->closed_weekdays ?? []), true);
+    }
 
     /** Multiplier that turns a pre-VAT price into the VAT-inclusive price shown to guests. */
     public function vatFactor(): float

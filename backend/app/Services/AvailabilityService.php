@@ -29,6 +29,7 @@ class AvailabilityService
     {
         $d = Carbon::parse($date)->startOfDay();
         if ($d->lt($this->minDate($product)) || $d->gt(today()->addDays(self::MAX_DAYS_AHEAD))) return 'past';
+        if ($product->closedOn($date)) return 'soldout'; // weekday the product never runs
 
         return Availability::where('product_id', $product->id)->whereDate('date', $d)->whereNull('time_slot')
             ->value('status') ?? 'available';

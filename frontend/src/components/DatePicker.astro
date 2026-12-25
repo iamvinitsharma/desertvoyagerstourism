@@ -3,12 +3,12 @@
 // Emits `change` on the hidden input and `dp:change` (detail = ISO date) on the root.
 import Icon from './Icon.astro';
 import type { LiveAvailability } from '../lib/availability';
-interface Props { name: string; slug: string; label: string; minOffsetDays?: number; accent?: 'green' | 'sand'; availability?: LiveAvailability | null }
-const { name, slug, label, minOffsetDays = 0, accent = 'green', availability = null } = Astro.props;
+interface Props { name: string; slug: string; label: string; minOffsetDays?: number; accent?: 'green' | 'sand'; availability?: LiveAvailability | null; closedWeekdays?: number[] }
+const { name, slug, label, minOffsetDays = 0, accent = 'green', availability = null, closedWeekdays = [] } = Astro.props;
 const focusRing = accent === 'green' ? 'focus-visible:ring-green-100 focus-visible:border-brand-green' : 'focus-visible:ring-orange-100 focus-visible:border-brand-sand';
 ---
 <div class="dp relative" data-dp data-slug={slug} data-min-offset={availability ? availability.minNoticeDays : minOffsetDays} data-accent={accent}
-     data-availability={availability ? JSON.stringify(availability) : undefined}>
+     data-availability={availability ? JSON.stringify(availability) : undefined} data-closed={closedWeekdays.join(',')}>
   <span class="mb-1.5 block text-sm font-semibold">{label}</span>
   <button type="button" data-dp-field aria-haspopup="dialog" aria-expanded="false"
     class={`flex w-full items-center gap-3 rounded-xl border border-line bg-white px-3.5 py-3 text-left transition hover:border-ink/40 focus-visible:outline-none focus-visible:ring-4 ${focusRing}`}>
@@ -46,6 +46,7 @@ const focusRing = accent === 'green' ? 'focus-visible:ring-green-100 focus-visib
   .dp-day[data-s="limited"] { background: #fff5e3; color: #9a5b06; }
   .dp-day[data-s="limited"]:hover { background: #ffe8bf; transform: translateY(-1px); }
   .dp-day[data-s="limited"]::after { content: ""; position: absolute; bottom: 5px; width: 4px; height: 4px; border-radius: 9999px; background: #f59e0b; }
+  .dp-day[data-s="closed"] { color: rgba(27,35,51,.25); cursor: not-allowed; }
   .dp-day[data-s="soldout"] { color: rgba(27,35,51,.3); text-decoration: line-through; cursor: not-allowed; }
   .dp-day[data-s="past"] { color: rgba(27,35,51,.22); cursor: not-allowed; }
   .dp-day[data-today] { box-shadow: inset 0 0 0 1.5px rgba(27,35,51,.25); }
@@ -76,7 +77,8 @@ const focusRing = accent === 'green' ? 'focus-visible:ring-green-100 focus-visib
 
     const pretty = (iso: string) => new Date(iso + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
     const checker = makeChecker(slug, root.dataset.availability ? JSON.parse(root.dataset.availability) : null);
-    const status = (iso: string) => iso > maxIso ? 'past' : checker.day(iso, minIso);
+    const closed = (root.dataset.closed || '').split(',').filter(Boolean).map(Number);
+    const status = (iso: string) => iso > maxIso ? 'past' : closed.includes(new Date(iso + 'T00:00').getDay()) && iso >= minIso ? 'closed' : checker.day(iso, minIso);
 
     const render = () => {
       monthEl.textContent = view.toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
@@ -88,8 +90,8 @@ const focusRing = accent === 'green' ? 'focus-visible:ring-green-100 focus-visib
       for (let d = 1; d <= days; d++) {
         const iso = isoDate(new Date(view.getFullYear(), view.getMonth(), d));
         const s = status(iso);
-        const off = s === 'past' || s === 'soldout';
-        const label = s === 'soldout' ? 'sold out' : s === 'limited' ? 'few left' : s === 'past' ? 'unavailable' : 'available';
+        const off = s === 'past' || s === 'soldout' || s === 'closed';
+        const label = s === 'soldout' ? 'sold out' : s === 'closed' ? 'closed on this day' : s === 'limited' ? 'few left' : s === 'past' ? 'unavailable' : 'available';
         html += `<button type="button" class="dp-day" data-iso="${iso}" data-s="${s}" ${iso === todayIso ? 'data-today' : ''}
           aria-pressed="${input.value === iso}" ${off ? 'disabled' : ''} aria-label="${pretty(iso)}, ${label}">${d}</button>`;
       }

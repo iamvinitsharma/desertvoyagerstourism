@@ -171,6 +171,7 @@ class CatalogController extends Controller
                 'minGuests' => max(1, (int) $p->min_pax),
                 'maxGuests' => $p->max_pax ? (int) $p->max_pax : null,
                 'minDeparture' => $p->min_departure_pax ? (int) $p->min_departure_pax : null,
+                'closedWeekdays' => array_values(array_map('intval', $p->closed_weekdays ?? [])),
                 'vat' => (float) $p->vat_percent ?: null,
                 'related' => array_values($p->related_products ?? []),
                 'minNoticeDays' => (int) $p->min_notice_days,
