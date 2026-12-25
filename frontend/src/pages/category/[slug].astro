@@ -15,7 +15,7 @@ if (!cat) return Astro.rewrite('/404');
 if (cat.href !== `/category/${cat.slug}`) return Astro.redirect(cat.href, 301);
 const origin = Astro.site?.origin ?? Astro.url.origin;
 const title = cat.seo?.title || `${cat.name} in Abu Dhabi | Desert Voyagers Tourism`;
-const description = cat.seo?.description || cat.blurb || `${cat.name} with Desert Voyagers Tourism, Abu Dhabi. Reserve now, pay later.`;
+const description = cat.seo?.description || cat.blurb || `${cat.name} with Desert Voyagers Tourism, Abu Dhabi. No upfront payment to enquire.`;
 ---
 <Layout title={title} description={description} image={cat.image} jsonLd={breadcrumbLd(origin, categoryCrumbs(cat))}>
   <ListingPage mode="category" cat={cat} />

@@ -20,14 +20,17 @@ const details = getDetails(tour);
 const availability = await getAvailability(tour.slug); // live admin rules (null = offline)
 // Related: same main category first, then products sharing any category
 const others = tours.filter(t => t.slug !== tour.slug);
+// Hand-picked in the admin first, then same main category, then shared categories
+const picked = (details.related ?? []).map(sl => others.find(t => t.slug === sl)).filter(Boolean) as typeof others;
 const related = [...new Set([
-  ...others.filter(t => t.category === tour.category),
-  ...others.filter(t => t.categories.some(c => tour.categories.includes(c))),
+  ...picked,
+  ...(picked.length ? [] : others.filter(t => t.category === tour.category)),
+  ...(picked.length ? [] : others.filter(t => t.categories.some(c => tour.categories.includes(c)))),
 ])].slice(0, 8);
 const origin = Astro.site?.origin ?? Astro.url.origin;
 const price = tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)}`;
 const title = tour.seo?.title || `${tour.title} | Desert Voyagers Tourism`;
-const description = tour.seo?.description || `${tour.title} in ${tour.location}. ${tour.highlights.slice(0, 3).join(', ')}. ${price}. Reserve now and pay later; we confirm on WhatsApp.`;
+const description = tour.seo?.description || `${tour.title} in ${tour.location}. ${tour.highlights.slice(0, 3).join(', ')}. ${price}. Request booking with no upfront payment; our Abu Dhabi team confirms availability.`;
 const jsonLd = [productLd(origin, tour, details), breadcrumbLd(origin, productCrumbs(tour)), faqLd(details.faqs)].filter(Boolean) as Record<string, unknown>[];
 ---
 <Layout title={title} description={description} image={tour.image} jsonLd={jsonLd} bodyClass="has-cta">

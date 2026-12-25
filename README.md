@@ -63,4 +63,4 @@ npm run build:pages  # static GitHub Pages preview (forms run in demo mode)
 - Upload real photos (product galleries, fleet exterior/interior, category images) and fill in prices that are still "On request".
 - Add the policy texts (terms, privacy, cancellation), trade licence number, GA4 measurement ID and Search Console verification in the admin.
 - Add genuine reviews / guest photos if wanted (the Tripadvisor award and profile links show already).
-- Booking notification emails are not set up yet: new requests are in the admin (and the guest is offered WhatsApp).
+- Set the `MAIL_*` settings in `backend/.env` (e.g. Hostinger SMTP for info@desertvoyagerstourism.com). Locally mail is only logged. The guest gets an automatic "request received" email, the team gets a copy (Site settings → Notifications), and the guest gets a "booking confirmed" email when a request is marked Booking Confirmed.

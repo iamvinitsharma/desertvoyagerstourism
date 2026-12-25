@@ -44,8 +44,8 @@ class EnquiryResource extends Resource
     public static function statusColor(?string $state): string
     {
         return match ($state) {
-            'new' => 'warning', 'contacted' => 'info', 'confirmed' => 'success',
-            'completed' => 'gray', 'cancelled' => 'danger', default => 'gray',
+            'request_received' => 'warning', 'awaiting_payment' => 'info', 'partially_paid' => 'primary',
+            'confirmed' => 'success', 'completed' => 'gray', 'cancelled' => 'danger', default => 'gray',
         };
     }
 
@@ -66,7 +66,7 @@ class EnquiryResource extends Resource
         'departure_flight' => 'Departure flight', 'departure_time' => 'Departure time', 'transit_hours' => 'Transit time',
         'nationality' => 'Nationality', 'visa_ok' => 'Can exit the airport', 'flight' => 'Flight', 'interests' => 'Interests',
         'budget' => 'Budget', 'days' => 'Days', 'destinations' => 'Destinations', 'subject' => 'Subject', 'country' => 'Country',
-        'confirmation' => 'Confirmation', 'payment_link' => 'Wants payment link',
+        'confirmation' => 'Booking option', 'payment_link' => 'Wants payment link', 'deposit' => 'Deposit', 'payment_terms' => 'Payment terms', 'vat' => 'VAT', 'departure' => 'Departure',
     ];
 
     public static function readableDetails(Enquiry $r): array
@@ -87,10 +87,20 @@ class EnquiryResource extends Resource
             });
 
         return [
-            $make('contacted', 'Mark contacted', 'heroicon-o-chat-bubble-left-right', 'info'),
-            $make('confirmed', 'Confirm booking', 'heroicon-o-check-badge', 'success'),
+            $make('awaiting_payment', 'Mark awaiting payment', 'heroicon-o-clock', 'info'),
+            $make('partially_paid', 'Mark partially paid', 'heroicon-o-banknotes', 'primary'),
+            $make('confirmed', 'Confirm booking (emails the guest)', 'heroicon-o-check-badge', 'success'),
             $make('completed', 'Mark completed', 'heroicon-o-flag', 'gray'),
             $make('cancelled', 'Cancel', 'heroicon-o-x-circle', 'danger'),
+            Action::make('resend_email')->label('Re-send email to guest')->icon('heroicon-o-envelope')->color('gray')
+                ->requiresConfirmation()
+                ->modalDescription(fn (Enquiry $r) => $r->status === 'confirmed' ? 'Sends the booking confirmation email again.' : 'Sends the "request received" email again.')
+                ->action(function (Enquiry $record) {
+                    $type = $record->status === 'confirmed' ? 'confirmed' : 'received';
+                    \Illuminate\Support\Facades\Mail::to($record->email)->send(new \App\Mail\BookingMail($record, $type));
+                    $record->forceFill([$type === 'confirmed' ? 'confirmed_email_sent_at' : 'request_email_sent_at' => now()])->saveQuietly();
+                    Notification::make()->success()->title("Email sent to {$record->email}")->send();
+                }),
         ];
     }
 
@@ -109,6 +119,14 @@ class EnquiryResource extends Resource
                 TextInput::make('coupon_code')->label('Coupon'),
                 TextInput::make('discount')->numeric()->prefix('AED'),
                 TextInput::make('hotel')->label('Hotel / pickup location')->columnSpan(2),
+            ]),
+            Section::make('Payment')->description('Record payments here. A future payment gateway can fill these in automatically.')->columns(3)->columnSpanFull()->schema([
+                TextInput::make('amount_due')->label('Amount requested (deposit / full)')->numeric()->prefix('AED'),
+                DatePicker::make('payment_due_on')->label('Payment due by')->native(false),
+                TextInput::make('amount_paid')->label('Amount received')->numeric()->prefix('AED')->default(0),
+                TextInput::make('payment_link')->label('Secure payment link')->url()->columnSpan(2)
+                    ->helperText('Included in the confirmation email.'),
+                TextInput::make('payment_reference')->label('Payment reference'),
             ]),
             Section::make('Customer')->columns(3)->columnSpanFull()->schema([
                 TextInput::make('customer_name')->required(),
@@ -146,6 +164,14 @@ class EnquiryResource extends Resource
                     TextEntry::make('status')->badge()->formatStateUsing(fn ($state) => Enquiry::STATUSES[$state] ?? $state)
                         ->color(fn ($state) => self::statusColor($state)),
                     TextEntry::make('created_at')->label('Received')->dateTime('d M Y, H:i')->since(),
+                    TextEntry::make('payment')->label('Payment')
+                        ->state(fn (Enquiry $r) => 'Paid AED ' . number_format((float) $r->amount_paid) . ((float) $r->estimated_total > 0 ? ' of AED ' . number_format((float) $r->estimated_total) : '')
+                            . ($r->amount_due ? ' · requested AED ' . number_format((float) $r->amount_due) . ($r->payment_due_on ? ' by ' . $r->payment_due_on->format('d M') : '') : '')),
+                    TextEntry::make('emails')->label('Automatic emails')
+                        ->state(fn (Enquiry $r) => collect([
+                            $r->request_email_sent_at ? 'Request received: ' . $r->request_email_sent_at->format('d M H:i') : 'Request received: not sent',
+                            $r->confirmed_email_sent_at ? 'Confirmation: ' . $r->confirmed_email_sent_at->format('d M H:i') : null,
+                        ])->filter()->join(' · ')),
                     TextEntry::make('customer_name')->label('Customer')->weight('semibold'),
                     TextEntry::make('phone')->copyable()->url(fn (Enquiry $r) => self::whatsappUrl($r), true)->color('success'),
                     TextEntry::make('email')->copyable()->url(fn (Enquiry $r) => "mailto:{$r->email}"),
@@ -192,12 +218,12 @@ class EnquiryResource extends Resource
 
     public static function getNavigationBadge(): ?string
     {
-        $n = Enquiry::where('status', 'new')->count();
+        $n = Enquiry::where('status', 'request_received')->count();
         return $n ? (string) $n : null;
     }
 
     public static function getNavigationBadgeColor(): ?string { return 'warning'; }
-    public static function getNavigationBadgeTooltip(): ?string { return 'New requests waiting for a reply'; }
+    public static function getNavigationBadgeTooltip(): ?string { return 'Booking requests waiting for a reply'; }
 
     public static function getPages(): array
     {

@@ -2,6 +2,7 @@
 
 namespace App\Filament\Support;
 
+use Filament\Forms\Components\CheckboxList;
 use App\Models\Category;
 use App\Models\Product;
 use Filament\Forms\Components\DatePicker;
@@ -31,7 +32,8 @@ class ProductForm
     ];
 
     public const STOP_KINDS = [
-        'guided' => 'Guided visit', 'photo' => 'Photo stop', 'drive' => 'Drive-through / pass by', 'free' => 'Free time inside',
+        'pickup' => 'Hotel pickup', 'guided' => 'Guided visit', 'visit' => 'Visit', 'photo' => 'Photo stop',
+        'drive' => 'Drive past', 'scenic' => 'Scenic drive', 'free' => 'Free time', 'dropoff' => 'Hotel drop-off',
     ];
 
     public static function configure(Schema $schema, string $type): Schema
@@ -101,6 +103,8 @@ class ProductForm
                             ->hidden($method('on_request')),
                         TextInput::make('child_price')->label('Child (3–11)')->numeric()->prefix('AED')->visible($method('per_person', 'per_ticket')),
                         TextInput::make('infant_price')->label('Infant (under 3)')->numeric()->prefix('AED')->default(0)->visible($method('per_person', 'per_ticket')),
+                        TextInput::make('vat_percent')->label('VAT')->numeric()->suffix('%')->minValue(0)->maxValue(100)->placeholder('Prices already include VAT')
+                            ->helperText('Enter prices before VAT and set 5 here: the website shows VAT-inclusive prices with a VAT line in the booking summary.'),
                     ]),
                     Section::make('Vehicle / group prices')->description('Fixed price for the whole group. Guests choose the vehicle that fits their group.')
                         ->visible($method('per_group'))->schema([
@@ -165,11 +169,24 @@ class ProductForm
                         TextInput::make('daily_capacity')->label('Daily capacity')->numeric()->placeholder('Unlimited'),
                         TextInput::make('min_pax')->label('Minimum guests')->numeric()->default(1),
                         TextInput::make('max_pax')->label('Maximum guests')->numeric()->placeholder('No limit'),
+                        TextInput::make('min_departure_pax')->label('Minimum guests for departure')->numeric()->placeholder('None')
+                            ->helperText('Smaller requests (e.g. solo travellers) are still accepted, but marked "subject to minimum departure".'),
                     ]),
-                    Section::make('Confirmation')->columns(2)->schema([
-                        Select::make('confirmation_method')->options(Product::CONFIRMATION)->default('request')->required()
-                            ->helperText('How this product is confirmed. Block dates in Availability.'),
-                        Toggle::make('payment_link_on_request')->label('Offer a payment link on request')->default(true)->inline(false),
+                    Section::make('Booking & payment options')->description('Switch on the ways guests can book this product. The main option sets the main button.')->columns(2)->schema([
+                        CheckboxList::make('booking_options')->label('Options shown to guests')->options(Product::CONFIRMATION)
+                            ->default(['request', 'whatsapp'])->columns(2)->required()->live()->columnSpanFull(),
+                        Select::make('confirmation_method')->label('Main option (main button)')->required()->default('request')
+                            ->options(fn (Get $get) => collect(Product::CONFIRMATION)->only($get('booking_options') ?: array_keys(Product::CONFIRMATION))->all()),
+                        Toggle::make('payment_link_on_request')->label('Guests can ask for a secure payment link')->default(true)->inline(false),
+                        Select::make('deposit_type')->label('Deposit')->options(Product::DEPOSIT_TYPES)->placeholder('No deposit')->live()
+                            ->visible(fn (Get $get) => in_array('deposit', $get('booking_options') ?? [], true)),
+                        TextInput::make('deposit_value')->label('Deposit amount')->numeric()->minValue(0)
+                            ->suffix(fn (Get $get) => $get('deposit_type') === 'percent' ? '%' : 'AED')
+                            ->visible(fn (Get $get) => in_array('deposit', $get('booking_options') ?? [], true) && $get('deposit_type')),
+                        TextInput::make('payment_deadline')->label('Payment deadline')->placeholder('Full payment 48 hours before the tour')
+                            ->helperText('Shown on the product page and in emails.'),
+                        TextInput::make('free_cancellation_hours')->label('Free cancellation up to (hours before)')->numeric()->minValue(0)
+                            ->placeholder('Leave empty if not cancellable')->helperText('Shown on product cards, e.g. "Free cancellation (24h)". Full policy text: Pickup & policies tab.'),
                     ]),
                 ]),
 
@@ -187,15 +204,18 @@ class ProductForm
                         Section::make('Inclusions')->schema([$list('inclusions', 'Included', 'Hotel pickup in a 4x4')]),
                         Section::make('Exclusions')->schema([$list('exclusions', 'Excluded', 'Tips and personal expenses')]),
                     ]),
-                    Section::make('Itinerary – individual stops')->description('Mark each stop as a guided visit, photo stop, drive-through or free time.')->schema([
+                    Section::make('Itinerary – individual stops')->description('Mark each stop as a guided visit, photo stop, drive past, scenic drive or free time (several allowed, e.g. Visit + Free time).')->schema([
                         Repeater::make('itinerary')->hiddenLabel()->columns(4)->defaultItems(0)->reorderable()
                             ->itemLabel(fn (array $state) => $state['title'] ?? null)->collapsible()
                             ->addActionLabel('Add stop')->schema([
-                                Select::make('kind')->label('Type')->options(self::STOP_KINDS)->default('guided')->required(),
+                                Select::make('kinds')->label('Type')->options(self::STOP_KINDS)->multiple()->required()
+                                    ->afterStateHydrated(fn (Select $component, $state, Get $get) => $state ? null : $component->state(array_values(array_filter([$get('kind') ?: 'guided'])))),
                                 TextInput::make('time')->placeholder('3:00 pm'),
                                 TextInput::make('title')->required()->columnSpan(2),
-                                Textarea::make('text')->rows(2)->columnSpanFull(),
+                                Textarea::make('text')->rows(3)->columnSpanFull(),
                             ]),
+                        Textarea::make('itinerary_note')->label('Note under the itinerary')->rows(2)
+                            ->placeholder('The itinerary sequence may change depending on traffic and opening hours.'),
                     ]),
                 ]),
 
@@ -203,6 +223,8 @@ class ProductForm
                     Section::make('Pickup & drop-off')->columns(2)->schema([
                         TextInput::make('pickup_areas')->placeholder('Hotels in Abu Dhabi city, Yas & Saadiyat'),
                         TextInput::make('pickup_time')->placeholder('Confirmed on WhatsApp the day before'),
+                        Textarea::make('pickup_note')->label('Pickup notes')->rows(3)->columnSpanFull()
+                            ->placeholder("Pickup from Dubai and other emirates is not included.\nTransit passengers can book our Airport Layover Tour."),
                     ]),
                     Section::make('Details')->columns(2)->schema([
                         TextInput::make('group_type')->placeholder($isTour ? 'Private / small group' : 'Self-guided entry'),
@@ -215,6 +237,12 @@ class ProductForm
                     ]),
                 ]),
 
+                Tab::make('Related')->icon('heroicon-o-squares-2x2')->schema([
+                    Select::make('related_products')->label('Related experiences (in this order)')->multiple()
+                        ->options(fn () => Product::orderBy('title')->pluck('title', 'slug')->all())->searchable()
+                        ->helperText('Leave empty to show experiences from the same category.'),
+                ]),
+
                 Tab::make('FAQ')->icon('heroicon-o-question-mark-circle')->schema([
                     Repeater::make('faqs')->hiddenLabel()->defaultItems(0)->reorderable()->addActionLabel('Add question')
                         ->itemLabel(fn (array $state): ?string => $state['q'] ?? null)->collapsible()
@@ -222,6 +250,11 @@ class ProductForm
                             TextInput::make('q')->label('Question')->required(),
                             Textarea::make('a')->label('Answer')->rows(3)->required(),
                         ]),
+                ]),
+
+                Tab::make('Team notes')->icon('heroicon-o-lock-closed')->schema([
+                    Textarea::make('internal_notes')->label('Internal notes (never shown on the website)')->rows(8)
+                        ->helperText('Checks to complete before publishing: prices to confirm, supplier terms, photo brief…'),
                 ]),
 
                 Tab::make('SEO & reviews')->icon('heroicon-o-magnifying-glass')->schema([

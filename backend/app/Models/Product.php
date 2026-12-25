@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Product extends Model
 {
     protected $guarded = [];
+    protected $attributes = ['booking_options' => '["request","whatsapp"]', 'confirmation_method' => 'request'];
 
     public const PRICING = [
         'per_person' => 'Per person (shared tours)',
@@ -20,21 +21,26 @@ class Product extends Model
         'on_request' => 'Price on request',
     ];
     public const STYLES = ['shared' => 'Shared', 'small-group' => 'Small group', 'private' => 'Private', 'self-guided' => 'Self-guided entry'];
+    /** Booking options the client can switch on per product (the "main" one sets the main button). */
     public const CONFIRMATION = [
-        'request' => 'Request availability (we confirm)',
-        'reserve_pay_later' => 'Reserve now & pay later',
-        'whatsapp' => 'WhatsApp enquiry',
+        'request' => 'Request Booking',
+        'reserve_pay_later' => 'Reserve Now, Pay Later',
+        'deposit' => 'Advance Deposit Required',
+        'full_payment' => 'Full Advance Payment Required',
+        'quote' => 'Request a Quote',
+        'whatsapp' => 'Book via WhatsApp',
     ];
+    public const DEPOSIT_TYPES = ['percent' => '% of the total', 'fixed' => 'Fixed amount (AED)'];
     public const FORMS = ['standard' => 'Standard tour form', 'ticket' => 'Ticket form (date, time, ticket options)', 'layover' => 'Airport layover form (flights, luggage)'];
 
     protected $casts = [
         'price' => 'decimal:2', 'old_price' => 'decimal:2', 'child_price' => 'decimal:2', 'infant_price' => 'decimal:2',
         'rating' => 'decimal:1', 'is_featured' => 'boolean', 'is_active' => 'boolean', 'hotel_pickup' => 'boolean',
-        'payment_link_on_request' => 'boolean',
+        'payment_link_on_request' => 'boolean', 'booking_options' => 'array', 'deposit_value' => 'decimal:2',
         'addons' => 'array', 'group_prices' => 'array', 'package_options' => 'array', 'ticket_options' => 'array',
         'gallery' => 'array', 'gallery_alt' => 'array', 'highlights' => 'array', 'features' => 'array',
         'inclusions' => 'array', 'exclusions' => 'array', 'itinerary' => 'array', 'good_to_know' => 'array',
-        'cancellation' => 'array', 'faqs' => 'array', 'time_slots' => 'array',
+        'cancellation' => 'array', 'faqs' => 'array', 'time_slots' => 'array', 'related_products' => 'array', 'vat_percent' => 'decimal:2',
     ];
 
     public function category(): BelongsTo { return $this->belongsTo(Category::class); }
@@ -46,6 +52,12 @@ class Product extends Model
     public function scopeTours(Builder $q): Builder { return $q->where('type', 'tour'); }
     public function scopeTickets(Builder $q): Builder { return $q->where('type', 'ticket'); }
     public function scopeActive(Builder $q): Builder { return $q->where('is_active', true); }
+
+    /** Multiplier that turns a pre-VAT price into the VAT-inclusive price shown to guests. */
+    public function vatFactor(): float
+    {
+        return 1 + max(0, (float) $this->vat_percent) / 100;
+    }
 
     /** The adult / "from" price on a given date after seasonal rules. Null = price on request. */
     public function priceOn(?string $date = null): ?float

@@ -54,6 +54,7 @@ class BookingController extends Controller
             'option' => 'nullable|string|max:40', 'addons' => 'nullable|array', 'addons.*' => 'string',
             'hotel' => 'nullable|string|max:200', 'coupon' => 'nullable|string|max:40', 'payment_link' => 'nullable|boolean',
             'details' => 'nullable|array', 'details.*' => 'nullable|string|max:200',
+            'mode' => 'nullable|string|in:' . implode(',', array_keys(Product::CONFIRMATION)),
         ], ['phone.regex' => 'Please enter a valid phone number.']);
         if ($v->fails()) return $this->fail($v->errors()->first());
         $d = $v->validated();
@@ -88,7 +89,25 @@ class BookingController extends Controller
         if ($c['error'] && ! $c['coupon']) return $this->fail($c['error']);
 
         if ($q['label']) $details = ['option' => $q['label']] + $details;
-        $details['confirmation'] = \App\Models\Product::CONFIRMATION[$product->confirmation_method] ?? $product->confirmation_method;
+
+        // Which booking option the guest used (must be switched on for this product)
+        $allowed = $product->booking_options ?: [$product->confirmation_method];
+        $mode = in_array($d['mode'] ?? null, $allowed, true) ? $d['mode'] : $product->confirmation_method;
+        $details['confirmation'] = Product::CONFIRMATION[$mode] ?? $mode;
+        $total = max(0, $q['total'] - $c['discount']);
+        $amountDue = null;
+        if ($mode === 'deposit' && $product->deposit_type && (float) $product->deposit_value > 0) {
+            $amountDue = $product->deposit_type === 'percent' ? round($total * $product->deposit_value / 100, 2) : (float) $product->deposit_value;
+            $details['deposit'] = $product->deposit_type === 'percent' ? rtrim(rtrim(number_format($product->deposit_value, 2), '0'), '.') . '% of the total' : 'AED ' . number_format($product->deposit_value);
+        } elseif ($mode === 'full_payment') {
+            $amountDue = $total ?: null;
+        }
+        if ($mode === 'quote') $details['quote'] = 'Quote requested';
+        if ($product->payment_deadline) $details['payment_terms'] = $product->payment_deadline;
+        if (($q['vat'] ?? 0) > 0) $details['vat'] = 'AED ' . number_format($q['vat'], 2) . ' (' . rtrim(rtrim((string) $product->vat_percent, '0'), '.') . '% VAT included)';
+        if ($product->min_departure_pax && ((int) $d['adult'] + (int) ($d['child'] ?? 0)) < $product->min_departure_pax) {
+            $details['departure'] = "Subject to minimum departure of {$product->min_departure_pax} guests";
+        }
         if (! empty($d['payment_link'])) $details['payment_link'] = 'Yes';
 
         $enquiry = Enquiry::create([
@@ -96,13 +115,12 @@ class BookingController extends Controller
             'date' => $d['date'], 'time_slot' => $slots ? $time : null,
             'adults' => (int) $d['adult'], 'children' => (int) ($d['child'] ?? 0), 'infants' => (int) ($d['infant'] ?? 0),
             'addons' => collect($product->addons ?? [])->whereIn('key', $d['addons'] ?? [])->pluck('label')->values()->all(),
-            'estimated_total' => max(0, $q['total'] - $c['discount']),
+            'estimated_total' => $mode === 'quote' ? 0 : $total, 'amount_due' => $amountDue && $amountDue > 0 ? $amountDue : null,
             'coupon_code' => $c['coupon']?->code, 'discount' => $c['discount'],
             'customer_name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'],
-            'hotel' => $d['hotel'] ?? null, 'notes' => $d['notes'] ?? null, 'details' => $details, 'status' => 'new',
+            'hotel' => $d['hotel'] ?? null, 'notes' => $d['notes'] ?? null, 'details' => $details, 'status' => 'request_received',
         ]);
         if ($c['coupon'] && $c['discount'] > 0) $c['coupon']->increment('used_count');
-        // TODO: email the team (SiteSetting::notification_email) + customer confirmation.
 
         return response()->json([
             'ok' => true, 'ref' => $enquiry->ref, 'tour' => $product->title,
@@ -119,7 +137,7 @@ class BookingController extends Controller
 
         $rules = self::CONTACT_RULES + match ($kind) {
             'transfer' => [
-                'service' => 'nullable|string|max:120', 'trip' => 'required|in:one-way,round-trip,hourly,half-day,full-day',
+                'service' => 'nullable|string|max:120', 'trip' => 'required|in:one-way,round-trip,hourly,half-day,full-day,full-day-dubai',
                 'route_id' => 'nullable|integer', 'vehicle_id' => 'nullable|integer',
                 'pickup' => 'required|string|max:200', 'dropoff' => 'nullable|string|max:200',
                 'pickup_date' => 'required|date_format:Y-m-d|after_or_equal:today', 'pickup_time' => 'required|date_format:H:i',
@@ -144,7 +162,7 @@ class BookingController extends Controller
         $d = $v->validated();
 
         $base = ['ref' => $this->ref(), 'kind' => $kind, 'customer_name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'],
-            'notes' => $d['notes'] ?? null, 'status' => 'new'];
+            'notes' => $d['notes'] ?? null, 'status' => 'request_received'];
 
         if ($kind === 'transfer') {
             $route = ! empty($d['route_id']) ? TransferRoute::where('is_active', true)->find($d['route_id']) : null;
@@ -166,6 +184,8 @@ class BookingController extends Controller
                 $total = (float) $vehicle->half_day_rate;
             } elseif ($vehicle && $d['trip'] === 'full-day') {
                 $total = (float) $vehicle->full_day_rate;
+            } elseif ($vehicle && $d['trip'] === 'full-day-dubai') {
+                $total = (float) $vehicle->full_day_dubai_rate;
             }
             if (! empty($d['quote'])) $total = 0; // "Request a quote" button
 
@@ -173,7 +193,7 @@ class BookingController extends Controller
             if ($c['error'] && ! $c['coupon']) return $this->fail($c['error']);
 
             $title = $route ? "Transfer: {$route->label}" : ('Transfer: ' . $d['pickup'] . (! empty($d['dropoff']) ? ' → ' . $d['dropoff'] : ''));
-            if (in_array($d['trip'], ['hourly', 'half-day', 'full-day'], true)) $title = 'Chauffeur service (' . str_replace('-', ' ', $d['trip']) . ')';
+            if (in_array($d['trip'], ['hourly', 'half-day', 'full-day', 'full-day-dubai'], true)) $title = 'Chauffeur service (' . ($d['trip'] === 'full-day-dubai' ? 'full day in Dubai' : str_replace('-', ' ', $d['trip'])) . ')';
 
             $e = Enquiry::create($base + [
                 'tour_title' => $title, 'date' => $d['pickup_date'], 'time_slot' => $d['pickup_time'], 'adults' => $d['passengers'],

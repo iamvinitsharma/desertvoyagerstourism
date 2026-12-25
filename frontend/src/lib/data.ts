@@ -6,7 +6,7 @@
  * results are cached for 30 seconds.
  */
 import sample from '../data/sample.json';
-import { tours, categories, type Tour, type Category } from '../data/tours';
+import { tours, categories, hasContent, type Tour, type Category } from '../data/tours';
 import { setLiveDetails, type Details } from '../data/details';
 import { reviews, reels, reviewSummary } from '../data/reviews';
 import { posts } from '../data/blog';
@@ -35,7 +35,7 @@ async function getJson(path: string, timeout = 4000) {
 function apply(cat: any, content: any) {
   const details: Record<string, Details> = {};
   const list: Tour[] = cat.products.map((p: any) => { details[p.slug] = p.details; const { details: _d, ...t } = p; return t; });
-  replace(categories, cat.categories as Category[]);
+  replace(categories, (cat.categories as Category[]).filter(hasContent));
   replace(tours, list);
   setLiveDetails(details);
   replace(reviews, content.reviews ?? []);

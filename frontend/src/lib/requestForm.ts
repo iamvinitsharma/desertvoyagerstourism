@@ -5,6 +5,32 @@
  */
 import { STATIC_PREVIEW, demoRef, url } from './preview';
 
+/** WhatsApp message with the request details the guest entered (service, trip, vehicle, dates, guests…). */
+function waText(form: HTMLFormElement, kind: string, body: Record<string, any>, ref: string) {
+  const checkedLabel = (name: string) => {
+    const el = form.querySelector<HTMLInputElement>(`input[name="${name}"]:checked`);
+    return el?.value ? (el.closest('label')?.querySelector('b, .font-semibold')?.textContent || el.closest('label')?.textContent || '').replace(/\s+/g, ' ').trim() : '';
+  };
+  const lines = kind === 'transfer' ? [
+    body.service && `Service: ${body.service}`,
+    body.trip && `Trip: ${String(body.trip).replace('-', ' ')}`,
+    body.pickup && `Pickup: ${body.pickup}`, body.dropoff && `Drop-off: ${body.dropoff}`,
+    body.pickup_date && `Date: ${body.pickup_date}${body.pickup_time ? ' at ' + body.pickup_time : ''}`,
+    body.return_date && `Return: ${body.return_date}${body.return_time ? ' at ' + body.return_time : ''}`,
+    body.hours && ['hourly'].includes(body.trip) && `Hours: ${body.hours}`,
+    body.passengers && `Passengers: ${body.passengers}`,
+    checkedLabel('vehicle_id') && `Vehicle: ${checkedLabel('vehicle_id')}`,
+    body.flight && `Flight: ${body.flight}`,
+  ] : kind === 'custom' ? [
+    body.date && `Start date: ${body.date}`, body.days && `Duration: ${body.days}`,
+    (body.adult || body.child) && `Guests: ${body.adult || 0} adults${+body.child ? `, ${body.child} children` : ''}`,
+    body.interests && `Interests: ${[].concat(body.interests).join(', ')}`,
+    body.destinations && `Places: ${body.destinations}`, body.budget && `Budget: ${body.budget}`,
+  ] : [body.subject && `Subject: ${body.subject}`];
+  const what = kind === 'transfer' ? 'transfer' : kind === 'custom' ? 'customised tour' : 'contact';
+  return [`Hi Desert Voyagers, I just sent a ${what} request (Ref: ${ref}).`, ...lines.filter(Boolean)].join('\n');
+}
+
 export function initRequestForms() {
   document.querySelectorAll<HTMLFormElement>('form[data-request-form]').forEach(form => {
     const kind = form.dataset.requestForm!;
@@ -46,7 +72,7 @@ export function initRequestForms() {
           const t = ok.querySelector<HTMLElement>('[data-success-total]');
           if (t) { t.classList.toggle('hidden', !(data.total > 0)); t.textContent = data.total > 0 ? `Estimated total AED ${Math.round(data.total).toLocaleString('en-AE')}` : ''; }
           const wa = ok.querySelector<HTMLAnchorElement>('[data-wa]');
-          if (wa) wa.href = `https://wa.me/${wa.dataset.number}?text=${encodeURIComponent(`Hi Desert Voyagers, I just sent a ${kind === 'transfer' ? 'transfer' : kind === 'custom' ? 'customised tour' : ''} request. Ref: ${data.ref}`)}`;
+          if (wa) wa.href = `https://wa.me/${wa.dataset.number}?text=${encodeURIComponent(waText(form, kind, body, data.ref))}`;
           box.scrollIntoView({ behavior: 'smooth', block: 'start' });
           ok.querySelector('[data-again]')?.addEventListener('click', () => { ok.classList.add('hidden'); form.classList.remove('hidden'); form.reset(); form.dispatchEvent(new Event('change')); }, { once: true });
         }

@@ -4,6 +4,9 @@ namespace App\Filament\Pages;
 
 use App\Models\SiteSetting;
 use BackedEnum;
+use Filament\Forms\Components\FileUpload;
+use Filament\Forms\Components\TagsInput;
+use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Notifications\Notification;
@@ -59,8 +62,16 @@ class SiteSettings extends Page
                 TextInput::make('award_name')->placeholder("Travellers' Choice"),
                 TextInput::make('award_year')->numeric()->placeholder('2026'),
                 TextInput::make('award_url')->label('Award link')->url(),
+                FileUpload::make('award_badge')->label('Award badge image (e.g. Travellers\' Choice)')->image()->disk('public')->directory('media')
+                    ->helperText('Upload the official badge from Tripadvisor. It replaces the default award card.')->columnSpanFull(),
                 TextInput::make('rating_average')->label('Average rating')->numeric()->step(0.1)->maxValue(5),
                 TextInput::make('rating_total')->label('Total reviews')->numeric(),
+            ]),
+            Section::make('Booking text')->description('Shown in every booking panel and in the request email.')->schema([
+                Textarea::make('booking_note')->label('Text under the main booking button')->rows(3)
+                    ->placeholder(SiteSetting::DEFAULT_BOOKING_NOTE),
+                TagsInput::make('booking_points')->label('Reassurance points')->placeholder('Add a point')
+                    ->helperText('Leave empty for: ' . implode(' · ', SiteSetting::DEFAULT_BOOKING_POINTS)),
             ]),
             Section::make('Google tracking')->columns(2)->schema([
                 TextInput::make('ga4_id')->label('Google Analytics 4 ID')->placeholder('G-XXXXXXXXXX')

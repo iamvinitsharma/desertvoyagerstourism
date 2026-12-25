@@ -1,13 +1,23 @@
 ---
 import Icon from './Icon.astro';
 import CategoryIcon from './CategoryIcon.astro';
-import { type Tour, formatAED, getCategory, productHref, priceUnit, STYLE_LABEL } from '../data/tours';
+import { type Tour, formatAED, getCategory, productHref, priceUnit, priceSub, STYLE_LABEL } from '../data/tours';
+import { getDetails } from '../data/details';
 interface Props { tour: Tour }
 const { tour } = Astro.props;
 const href = productHref(tour);
 const cat = getCategory(tour.category);
 const style = tour.style ? STYLE_LABEL[tour.style] : null;
 const transfers = tour.type === 'ticket';
+const d = getDetails(tour);
+// Private tours: the group is exclusive (capacity depends on the vehicle chosen)
+const groupLine = tour.type === 'ticket' ? null
+  : tour.style === 'private' ? 'Private – exclusively for your group'
+  : [style, d.maxGuests ? `max ${d.maxGuests} guests` : null].filter(Boolean).join(', ');
+// Image badge: "Small group · max 12" is highlighted on the card
+const imageBadge = tour.style === 'small-group' && d.maxGuests ? `Small group · max ${d.maxGuests}` : style;
+const sub = priceSub(tour);
+const freeCancel = d.freeCancellationHours != null;
 ---
 <article data-category={tour.category} data-categories={tour.categories.join(' ')}
   class="tour-card group flex flex-col overflow-hidden rounded-2xl border border-line bg-white transition hover:-translate-y-1 hover:shadow-xl hover:shadow-ink/10">
@@ -24,9 +34,9 @@ const transfers = tour.type === 'ticket';
         </div>
       </div>
     )}
-    {style && (
+    {imageBadge && (
       <span class:list={['absolute left-3 top-3 rounded-full px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide shadow',
-        tour.style === 'private' ? 'bg-ink text-white' : 'bg-white text-ink']}>{style}</span>
+        tour.style === 'private' ? 'bg-ink text-white' : tour.style === 'small-group' ? 'bg-brand-blue text-white' : 'bg-white text-ink']}>{imageBadge}</span>
     )}
     <span class="absolute bottom-3 left-3 flex items-center gap-1 rounded-full bg-ink/75 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur">
       <Icon name="pin" size={12} />{tour.location}
@@ -45,24 +55,26 @@ const transfers = tour.type === 'ticket';
       <a href={href} class="hover:text-brand-blue">{tour.title}</a>
     </h3>
 
-    <ul class="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-[13px] text-ink-soft">
-      {tour.duration && <li class="flex items-center gap-1.5"><Icon name="clock" size={14} />{tour.duration}</li>}
-      {tour.pickup && <li class="flex items-center gap-1.5"><Icon name="car" size={14} />Hotel pickup</li>}
-      {transfers && <li class="flex items-center gap-1.5"><Icon name="car" size={14} />Transfers available</li>}
-      <li class="flex items-center gap-1.5 text-brand-green"><Icon name="check" size={14} />Pay later</li>
+    <ul class="mt-3 grid gap-1.5 text-[13px] text-ink-soft">
+      {tour.duration && <li class="flex items-center gap-1.5"><Icon name="clock" size={14} class="shrink-0" />{tour.duration}</li>}
+      {groupLine && <li class="flex items-center gap-1.5"><Icon name="users" size={14} class="shrink-0" />{groupLine}</li>}
+      {tour.pickup && <li class="flex items-center gap-1.5"><Icon name="car" size={14} class="shrink-0" />Pickup included</li>}
+      {transfers && d.ticketOptions.length > 1 && <li class="flex items-center gap-1.5"><Icon name="car" size={14} class="shrink-0" />Transfers available</li>}
+      {freeCancel && <li class="flex items-center gap-1.5 text-brand-green"><Icon name="check" size={14} class="shrink-0" />Free cancellation ({d.freeCancellationHours}h before)</li>}
     </ul>
 
     <div class="mt-auto flex items-end justify-between gap-2 border-t border-dashed border-line pt-4">
       {tour.onRequest ? (
         <div class="min-w-0">
           <p class="text-[11px] font-medium uppercase tracking-wide text-ink-soft">Price</p>
-          <p class="whitespace-nowrap font-display text-lg font-bold text-ink">On request</p>
+          <p class="whitespace-nowrap font-display text-lg font-bold text-ink">Price on Request</p>
         </div>
       ) : (
         <div class="min-w-0">
           <p class="whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-ink-soft">From</p>
           <p class="whitespace-nowrap font-display text-xl font-bold text-ink">{formatAED(tour.price)}</p>
           <p class="text-[11px] text-ink-soft">{priceUnit(tour)}</p>
+          {sub && <p class="text-[10px] text-ink-soft">{sub}</p>}
         </div>
       )}
       <a href={href} class="btn-primary shrink-0 whitespace-nowrap !px-4">{tour.onRequest ? 'Enquire' : 'Book Now'}</a>

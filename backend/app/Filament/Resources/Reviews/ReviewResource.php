@@ -46,6 +46,7 @@ class ReviewResource extends Resource
                 Textarea::make('text')->label('Review')->rows(5)->required()->columnSpanFull(),
                 DatePicker::make('review_date')->native(false)->default(today()),
                 Select::make('source')->options(['Website' => 'Website', 'Google' => 'Google', 'Tripadvisor' => 'Tripadvisor', 'WhatsApp' => 'WhatsApp'])->default('Website'),
+                TextInput::make('profile_url')->label("Reviewer's profile link")->url()->placeholder('Google / Tripadvisor profile of the reviewer'),
                 Toggle::make('is_published')->label('Published')->default(true),
                 Toggle::make('is_featured')->label('Show on homepage'),
             ]),

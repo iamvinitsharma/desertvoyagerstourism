@@ -42,6 +42,9 @@ class CatalogSeeder extends Seeder
         $this->settings();
         $this->relink();
         $this->call(PhotoSeeder::class);
+        $this->call(ClientContentSeeder::class);
+        $this->call(ProductContentSeeder::class);
+        $this->call(TransferRateSeeder::class);
     }
 
     /** Blog posts and reels pointed at old product ids: link them to the new catalogue. */
@@ -74,7 +77,8 @@ class CatalogSeeder extends Seeder
             ['private-transfers', 'Private Transfers & Chauffeur Services', 'transport', 'Our own fleet, from sedans to luxury coaches', null, '/transportation', true],
             ['theme-parks-attraction-tickets', 'Theme Parks & Attraction Tickets', 'tickets', 'Yas Island, museums & Dubai icons, with transfers', 'louvre-museum-jpg.webp', '/tickets', true],
             ['airport-layover-tours', 'Airport Layover Tours', 'layover', 'See Abu Dhabi between flights at Zayed International', 'sheikh-zayed-grand-mosque-jpg.webp', '/airport-layover-tours', true],
-            ['cruises-water-activities', 'Cruises & Water Activities', 'water', 'Dhow dinners, yachts & mangrove kayaking', null, null, true],
+            // Hidden until the client activates them (switch on in Categories)
+            ['cruises-water-activities', 'Cruises & Water Activities', 'water', 'Dhow dinners, yachts & mangrove kayaking', null, null, false],
             ['cruise-shore-excursions', 'Cruise Shore Excursions', 'water', 'Shore excursions from Zayed Port (future activation)', null, null, false],
         ];
         $colors = ['sightseeing-tours' => '#2f64ae', 'desert-safari' => '#e8873a', 'private-transfers' => '#1f2a44', 'theme-parks-attraction-tickets' => '#3c9a4a', 'airport-layover-tours' => '#7a4fb3', 'cruises-water-activities' => '#0e9aa7', 'cruise-shore-excursions' => '#0e6f8a'];
@@ -99,7 +103,7 @@ class CatalogSeeder extends Seeder
     }
 
     // ------------------------------------------------------------------ shared content
-    private const MOSQUE_DRESS = 'Sheikh Zayed Grand Mosque: modest, loose clothing covering arms and legs. Women must cover their hair (abayas can be borrowed at the mosque). No shorts, sleeveless or see-through clothing.';
+    private const MOSQUE_DRESS = 'Sheikh Zayed Grand Mosque: modest, loose clothing covering arms and legs. Women must cover their hair. No shorts, sleeveless or see-through clothing.';
     private const BAPS_DRESS = 'BAPS Hindu Mandir: shoulders and knees covered; no tight or see-through clothing. Shoes are removed before entering.';
 
     private function tourDefaults(bool $private): array
@@ -111,9 +115,10 @@ class CatalogSeeder extends Seeder
             ])),
             'exclusions' => ['Meals unless stated', 'Entry tickets unless stated', 'Tips and personal expenses'],
             'good_to_know' => ['Carry your passport or Emirates ID.', 'Opening hours of attractions may change on public holidays and during Ramadan.', 'Pickup time is confirmed on WhatsApp the day before.'],
+            'free_cancellation_hours' => 24,
             'cancellation' => ['Free cancellation up to 24 hours before the tour.', 'Cancellations within 24 hours and no-shows are non-refundable.'],
             'faqs' => [
-                ['q' => 'Do I need to pay online?', 'a' => 'No. Send a booking request and we confirm availability on WhatsApp. You can pay later, and a secure payment link can be sent on request.'],
+                ['q' => 'Do I need to pay online?', 'a' => 'No. Send a booking request with no upfront payment and we confirm availability on WhatsApp. A secure payment link can be sent on request.'],
                 ['q' => 'Is hotel pickup included?', 'a' => 'Yes, from hotels and residences in Abu Dhabi city. Pickup from other locations can be arranged on request.'],
             ],
             'group_type' => $private ? 'Private' : 'Small group',
@@ -132,11 +137,12 @@ class CatalogSeeder extends Seeder
             ])),
             'exclusions' => ['Quad biking (optional extra)', 'Alcoholic drinks', 'Tips and personal expenses'],
             'good_to_know' => ['Avoid heavy meals 1–2 hours before the dune drive.', 'Dune driving is not recommended for pregnant guests, guests with back problems or infants.', 'Wear comfortable clothes and closed shoes; bring sunglasses.'],
+            'free_cancellation_hours' => 24,
             'cancellation' => ['Free cancellation up to 24 hours before the safari.', 'Cancellations within 24 hours and no-shows are non-refundable.', 'If the safari is cancelled due to weather, you can choose another date or a full refund.'],
             'faqs' => [
                 ['q' => 'Is the safari suitable for children?', 'a' => 'Children aged 3+ can join. Tell us their ages in your request and we will advise the most comfortable option.'],
                 ['q' => 'Can I add quad biking?', 'a' => 'Yes, quad biking can be added as an optional extra on selected safaris.'],
-                ['q' => 'Do I need to pay online?', 'a' => 'No. Send a booking request and we confirm on WhatsApp. Pay later, or ask for a secure payment link.'],
+                ['q' => 'Do I need to pay online?', 'a' => 'No. Send a booking request with no upfront payment. We confirm availability on WhatsApp and share a secure payment link.'],
             ],
             'group_type' => $private ? 'Private' : 'Shared group',
             'languages' => 'English, Arabic',
@@ -204,7 +210,7 @@ class CatalogSeeder extends Seeder
                 'hotel_pickup' => true, 'tour_style' => $private ? 'private' : 'small-group',
                 'pricing_method' => $private ? 'per_group' : 'per_person', 'price' => 0, 'min_notice_days' => 1, 'cutoff_hours' => 24,
                 'group_prices' => $private ? $privateTiers : null, 'min_pax' => 1, 'max_pax' => $private ? 12 : 30,
-                'confirmation_method' => 'request',
+                'confirmation_method' => 'request', 'booking_options' => ['request', 'whatsapp'],
             ], $o);
             if (! empty($o['stops'])) { $base = array_merge($base, $this->stops($o['stops'])); }
             unset($base['stops']);
@@ -322,7 +328,7 @@ class CatalogSeeder extends Seeder
             $p = array_merge($this->safariDefaults($private), [
                 'type' => 'tour', 'booking_form' => 'standard', 'slug' => $slug, 'title' => $title, 'location' => 'Abu Dhabi',
                 'tour_style' => $private ? 'private' : 'shared', 'pricing_method' => $private ? 'per_group' : 'per_person', 'price' => 0,
-                'min_notice_days' => 1, 'cutoff_hours' => 24, 'max_pax' => $private ? 6 : 30, 'confirmation_method' => 'request',
+                'min_notice_days' => 1, 'cutoff_hours' => 24, 'max_pax' => $private ? 6 : 30, 'confirmation_method' => 'request', 'booking_options' => ['request', 'whatsapp'],
                 'group_prices' => $private ? [['label' => 'Private 4x4 · up to 6 guests', 'vehicle' => '4x4 Land Cruiser', 'max_pax' => 6, 'price' => null]] : null,
                 'addons' => $private ? null : [['key' => 'quad', 'label' => 'Quad bike (30 min)', 'sub' => 'Optional extra, per rider', 'price' => 150, 'per' => 'person']],
             ], $o);
@@ -390,7 +396,7 @@ class CatalogSeeder extends Seeder
             return $add(array_merge($this->ticketDefaults(), [
                 'type' => 'ticket', 'booking_form' => 'ticket', 'slug' => $slug, 'title' => $title, 'location' => $location,
                 'tour_style' => 'self-guided', 'pricing_method' => 'on_request', 'price' => 0, 'duration' => 'Flexible',
-                'cover_image' => $this->m($img), 'min_notice_days' => 0, 'cutoff_hours' => 12, 'confirmation_method' => 'request',
+                'cover_image' => $this->m($img), 'min_notice_days' => 0, 'cutoff_hours' => 12, 'confirmation_method' => 'request', 'booking_options' => ['request', 'whatsapp'],
                 'overview' => "{$title}. Choose entry tickets only or add shared or private transfers from your hotel.",
                 'highlights' => ['Entry tickets for your chosen date', 'Optional shared or private transfers', 'Tickets on WhatsApp & email'],
             ], $o), $cats);
@@ -523,10 +529,10 @@ class CatalogSeeder extends Seeder
         }
 
         $faqs = [
-            ['home', 'Do I need to pay online to book?', 'No. Send a booking request and our team confirms availability on WhatsApp or email. You can reserve now and pay later, and a secure payment link can be sent on request.'],
+            ['home', 'Do I need to pay online to book?', 'No upfront payment is required to enquire. Send a booking request and our team confirms availability on WhatsApp or email, then shares a secure payment link. Your reservation is secured once the required payment is received.'],
             ['home', 'Is hotel pickup included?', 'Most sightseeing tours and desert safaris include pickup from hotels and residences in Abu Dhabi. Each tour page shows the pickup details.'],
             ['home', 'What is the difference between private and small-group tours?', 'Private tours are only for your group, with a fixed price per vehicle or group and flexible timing. Small-group tours are shared with other guests and priced per person.'],
-            ['home', 'What should I wear to the Sheikh Zayed Grand Mosque?', 'Modest, loose clothing covering arms and legs. Women must cover their hair; abayas can be borrowed at the mosque.'],
+            ['home', 'What should I wear to the Sheikh Zayed Grand Mosque?', 'Modest, loose clothing covering arms and legs. Women must cover their hair with a headscarf. No shorts, sleeveless, tight or see-through clothing. Please arrive appropriately dressed.'],
             ['home', 'Can you plan a customised itinerary?', 'Yes. Tell us your interests, dates and budget on the Customised Tours page and our local experts will plan it for you.'],
             ['home', 'Do you operate your own vehicles?', 'Yes. We operate our own fleet, from sedans and Mercedes-Benz V-Class vans to 50-seater luxury coaches.'],
             ['transportation', 'How do I book a transfer?', 'Choose your route and vehicle, add your flight details if it is an airport transfer, and send the request. We confirm the price and pickup on WhatsApp.'],

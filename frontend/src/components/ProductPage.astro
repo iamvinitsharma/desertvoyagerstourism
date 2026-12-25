@@ -4,7 +4,7 @@ import Icon from './Icon.astro';
 import Gallery from './Gallery.astro';
 import TourCard from './TourCard.astro';
 import Carousel from './Carousel.astro';
-import { type Tour, getCategory, formatAED, priceUnit, STYLE_LABEL } from '../data/tours';
+import { type Tour, getCategory, formatAED, priceUnit, priceSub, groupBadge, STYLE_LABEL } from '../data/tours';
 import { type Details, STOP_LABEL } from '../data/details';
 import { site } from '../data/site';
 
@@ -15,24 +15,47 @@ const parent = cat?.parent ? getCategory(cat.parent) : null;
 const isTicket = tour.type === 'ticket';
 const listHref = cat?.href ?? (isTicket ? '/tickets' : '/tours');
 const style = tour.style ? STYLE_LABEL[tour.style] : null;
+const badge = groupBadge(tour, d.maxGuests);
+const sub = priceSub(tour);
+const mainOption = d.confirmation ?? 'request';
+const mobileCta = ({ request: 'Request Booking', reserve_pay_later: 'Reserve Now', deposit: 'Request Booking', full_payment: 'Request Booking',
+  quote: 'Request a Quote', whatsapp: 'Book via WhatsApp' } as Record<string, string>)[mainOption] ?? ctaLabel;
+const freeCancel = d.freeCancellationHours != null;
+// Payment terms set per product in the admin (deposit / full payment / deadline)
+const paymentTerms = [
+  (d.bookingOptions ?? []).includes('deposit') && d.deposit
+    ? `Advance deposit of ${d.deposit.type === 'percent' ? `${d.deposit.value}% of the total` : formatAED(d.deposit.value)} secures your reservation.` : null,
+  (d.bookingOptions ?? []).includes('full_payment') ? 'Full payment in advance secures your reservation.' : null,
+  (d.bookingOptions ?? []).includes('reserve_pay_later') ? 'Reserve now and pay later, as confirmed by our team.' : null,
+  d.paymentDeadline || null,
+  'No upfront payment is required to enquire. We share a secure payment link after confirming availability.',
+].filter(Boolean) as string[];
 const departure = tour.timing || (d.timeSlots.length ? d.timeSlots.join(' · ') : null);
 
 const facts = [
-  { icon: 'tag', label: 'Starting price', value: tour.onRequest ? 'On request' : `${formatAED(tour.price)} ${priceUnit(tour)}` },
+  { icon: 'tag', label: 'Starting price', value: tour.onRequest ? 'Price on Request' : `${formatAED(tour.price)} ${priceUnit(tour)}${sub ? ` (${sub})` : ''}` },
   tour.duration ? { icon: 'clock', label: 'Duration', value: tour.duration } : null,
   departure ? { icon: 'sun', label: isTicket ? 'Times' : 'Departure', value: departure } : null,
-  style ? { icon: 'users', label: 'Private or shared', value: tour.style === 'private' ? 'Private (only your group)' : style } : null,
+  style ? { icon: 'users', label: 'Private or shared', value: d.groupType || (tour.style === 'private' ? 'Private (only your group)' : style) } : null,
   { icon: 'pin', label: 'Location', value: tour.location },
   isTicket ? { icon: 'car', label: 'Transfers', value: d.ticketOptions.length > 1 ? 'Entry only, shared or private' : 'Entry ticket' }
     : { icon: 'car', label: 'Pickup', value: tour.pickup ? 'Hotel pickup included' : (d.pickup?.areas || 'Meeting point') },
   { icon: 'headset', label: 'Language', value: d.language },
 ].filter(Boolean) as { icon: string; label: string; value: string }[];
 
-const kinds = [...new Set(d.itinerary.map(s => s.kind).filter(Boolean))] as (keyof typeof STOP_LABEL)[];
+const stopKinds = (s: Details['itinerary'][number]) => (s.kinds?.length ? s.kinds : s.kind ? [s.kind] : []) as (keyof typeof STOP_LABEL)[];
+const ends = new Set(['pickup', 'dropoff']);
+// Legend lists the sightseeing types only (pickup / drop-off are obvious)
+const kinds = [...new Set(d.itinerary.flatMap(stopKinds))].filter(k => !ends.has(k));
 const stopStyle: Record<string, string> = {
-  guided: 'bg-blue-50 text-brand-blue', photo: 'bg-orange-50 text-brand-sand-dark', drive: 'bg-stone-100 text-ink-soft', free: 'bg-green-50 text-brand-green',
+  guided: 'bg-blue-50 text-brand-blue', visit: 'bg-blue-50 text-brand-blue', photo: 'bg-orange-50 text-brand-sand-dark',
+  drive: 'bg-stone-100 text-ink-soft', scenic: 'bg-teal-50 text-teal-700', free: 'bg-green-50 text-brand-green',
+  pickup: 'bg-sand-100 text-brand-sand-dark', dropoff: 'bg-sand-100 text-brand-sand-dark',
 };
-const stopIcon: Record<string, string> = { guided: 'headset', photo: 'camera', drive: 'car', free: 'clock' };
+const stopIcon: Record<string, string> = { guided: 'headset', visit: 'pin', photo: 'camera', drive: 'car', scenic: 'car', free: 'clock', pickup: 'car', dropoff: 'car' };
+// Numbered sightseeing stops; hotel pickup / drop-off get a small marker instead of a number
+let stopNo = 0;
+const stops = d.itinerary.map(s => { const k = stopKinds(s); const end = k.length > 0 && k.every(x => ends.has(x)); return { ...s, k, end, no: end ? 0 : ++stopNo }; });
 const reviewLinks = [
   site.reviewLinks?.tripadvisor && { href: site.reviewLinks.tripadvisor, label: 'Tripadvisor', icon: 'tripadvisor' },
   site.reviewLinks?.google && { href: site.reviewLinks.google, label: 'Google', icon: 'google' },
@@ -62,13 +85,14 @@ const sections = [
     <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
       <div class="max-w-3xl">
         <div class="flex flex-wrap items-center gap-2">
-          {style && <span class:list={['rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide', tour.style === 'private' ? 'bg-ink text-white' : 'bg-blue-50 text-brand-blue']}>{style}</span>}
-          <span class="rounded-full bg-green-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-green">Reserve now, pay later</span>
+          {(badge || style) && <span class:list={['flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide', tour.style === 'private' ? 'bg-ink text-white' : 'bg-brand-blue text-white']}><Icon name="users" size={13} />{badge || style}</span>}
+          {freeCancel && <span class="rounded-full bg-green-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-green">Free cancellation</span>}
+          <span class="rounded-full bg-orange-50 px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-brand-sand-dark">No upfront payment to enquire</span>
         </div>
         <h1 class="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{tour.title}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {tour.reviews > 0 && <a href="#reviews" class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} verified reviews)</span></a>}
-          <span class="flex items-center gap-1.5 font-semibold text-ink"><Icon name="tag" size={15} class="text-brand-sand" />{tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)} ${priceUnit(tour)}`}</span>
+          <span class="flex items-center gap-1.5 font-semibold text-ink"><Icon name="tag" size={15} class="text-brand-sand" />{tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)} ${priceUnit(tour)}`}{sub && <span class="font-normal text-ink-soft">· {sub}</span>}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="pin" size={15} />{tour.location}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="clock" size={15} />{tour.duration}</span>
         </div>
@@ -132,13 +156,15 @@ const sections = [
             )}
           </div>
           <ol class="relative mt-5 space-y-6 before:absolute before:bottom-2 before:left-[15px] before:top-2 before:w-0.5 before:bg-sand-200">
-            {d.itinerary.map((s, i) => (
+            {stops.map(s => (
               <li class="relative flex gap-4">
-                <span class:list={['relative z-10 grid size-8 shrink-0 place-items-center rounded-full text-xs font-bold', i === 0 || i === d.itinerary.length - 1 ? 'bg-brand-sand text-white' : 'border-2 border-brand-sand bg-white text-brand-sand']}>{i + 1}</span>
+                {s.end
+                  ? <span class="relative z-10 grid size-8 shrink-0 place-items-center rounded-full bg-brand-sand text-white"><Icon name="car" size={15} /></span>
+                  : <span class="relative z-10 grid size-8 shrink-0 place-items-center rounded-full border-2 border-brand-sand bg-white text-xs font-bold text-brand-sand">{s.no}</span>}
                 <div class="min-w-0">
-                  <div class="flex flex-wrap items-center gap-2">
-                    {s.time && <span class="text-xs font-bold uppercase tracking-wide text-brand-sand">{s.time}</span>}
-                    {s.kind && <span class:list={['flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', stopStyle[s.kind]]}><Icon name={stopIcon[s.kind]} size={11} />{STOP_LABEL[s.kind]}</span>}
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    {s.time && <span class="mr-1 text-xs font-bold uppercase tracking-wide text-brand-sand">{s.time}</span>}
+                    {!s.end && s.k.map(k => <span class:list={['flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold', stopStyle[k]]}><Icon name={stopIcon[k]} size={11} />{STOP_LABEL[k]}</span>)}
                   </div>
                   <p class="mt-0.5 font-semibold text-ink">{s.title}</p>
                   {s.text && <p class="mt-0.5 text-sm text-ink-soft">{s.text}</p>}
@@ -146,6 +172,7 @@ const sections = [
               </li>
             ))}
           </ol>
+          {d.itineraryNote && <p class="mt-5 flex items-start gap-2 rounded-xl bg-sand-50 p-3 text-sm text-ink-soft"><Icon name="info" size={16} class="mt-0.5 shrink-0 text-brand-sand" />{d.itineraryNote}</p>}
         </section>
       )}
 
@@ -168,6 +195,7 @@ const sections = [
             <div class="flex gap-3 rounded-xl bg-sand-50 p-4"><Icon name="pin" size={20} class="shrink-0 text-brand-sand" /><div><p class="text-sm font-semibold">Pickup areas</p><p class="mt-0.5 text-sm text-ink-soft">{d.pickup.areas}</p></div></div>
             <div class="flex gap-3 rounded-xl bg-sand-50 p-4"><Icon name="clock" size={20} class="shrink-0 text-brand-sand" /><div><p class="text-sm font-semibold">Pickup time</p><p class="mt-0.5 text-sm text-ink-soft">{tour.timing ? `Around ${tour.timing.split('–')[0].trim()}. ` : ''}{d.pickup.time}</p></div></div>
           </div>
+          {d.pickup.note && <ul class="mt-4 space-y-2">{d.pickup.note.split('\n').filter(Boolean).map(x => <li class="flex items-start gap-2.5 text-sm text-ink-soft"><span class="mt-2 size-1.5 shrink-0 rounded-full bg-brand-sand"></span>{x}</li>)}</ul>}
         </section>
       )}
 
@@ -179,12 +207,16 @@ const sections = [
         {d.dressCode && (
           <div class="mt-6 rounded-xl border border-blue-100 bg-blue-50/60 p-4">
             <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="info" size={18} class="text-brand-blue" />Dress code</p>
-            <div class="mt-2 space-y-1.5 text-sm text-ink-soft">{d.dressCode.split('\n').map(x => <p>{x}</p>)}</div>
+            <div class="mt-2 space-y-1.5 text-sm text-ink-soft">{d.dressCode.split('\n').filter(Boolean).map(x => x.startsWith('•') ? <p class="pl-3">{x}</p> : /^(Women|Men|Ladies|Gentlemen|Children)$/i.test(x.trim()) ? <p class="pt-1 font-semibold text-ink">{x}</p> : <p>{x}</p>)}</div>
           </div>
         )}
         <div class="mt-6 rounded-xl border border-orange-100 bg-orange-50/60 p-4">
           <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="calendar" size={18} class="text-brand-sand" />Cancellation policy</p>
           <ul class="mt-2 space-y-1.5 text-sm text-ink-soft">{d.cancellation.map(x => <li>• {x}</li>)}</ul>
+        </div>
+        <div class="mt-4 rounded-xl border border-green-100 bg-green-50/50 p-4">
+          <p class="flex items-center gap-2 font-semibold text-ink"><Icon name="shield" size={18} class="text-brand-green" />Booking & payment</p>
+          <ul class="mt-2 space-y-1.5 text-sm text-ink-soft">{paymentTerms.map(x => <li>• {x}</li>)}</ul>
         </div>
       </section>
 
@@ -252,13 +284,13 @@ const sections = [
 <div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(27,35,51,.08)] lg:hidden">
   <div>
     {tour.onRequest ? (
-      <><p class="text-[11px] uppercase text-ink-soft">Price</p><p class="font-display text-lg font-bold leading-tight">On request</p></>
+      <><p class="text-[11px] uppercase text-ink-soft">Price</p><p class="font-display text-lg font-bold leading-tight">Price on Request</p></>
     ) : (
       <><p class="text-[11px] uppercase text-ink-soft">From</p>
       <p class="font-display text-lg font-bold leading-tight">{formatAED(tour.price)} <span class="text-xs font-normal text-ink-soft">{priceUnit(tour)}</span></p></>
     )}
   </div>
-  <a href="#book" class="btn-primary !px-6 !py-3">{ctaLabel}</a>
+  <a href="#book" class="btn-primary !px-6 !py-3">{mobileCta}</a>
 </div>
 
 <script>

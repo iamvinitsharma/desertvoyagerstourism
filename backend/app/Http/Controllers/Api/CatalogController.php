@@ -74,9 +74,12 @@ class CatalogController extends Controller
     private function product(Product $p): array
     {
         $isTicket = $p->type === 'ticket';
+        // Admin prices are before VAT; the website always shows VAT-inclusive prices.
+        $vf = $p->vatFactor();
+        $v = fn ($n) => round((float) $n * $vf, 2);
         $onRequest = $p->pricing_method === 'on_request' || (float) $p->price <= 0;
-        $base = (float) $p->price;
-        $child = $p->child_price !== null ? (float) $p->child_price : ($onRequest ? 0 : round($base * ($isTicket ? 0.8 : 0.75)));
+        $base = $v($p->price);
+        $child = $p->child_price !== null ? $v($p->child_price) : ($onRequest ? 0 : round($base * ($isTicket ? 0.8 : 0.75)));
         $galleryRaw = collect($p->gallery ?? []);
         $alts = collect($p->gallery_alt ?? [])->values();
         $gallery = $galleryRaw->map(fn ($g, $i) => ['src' => self::media($g), 'alt' => $alts[$i] ?? $p->title])->filter(fn ($g) => $g['src'])->values();
@@ -85,11 +88,11 @@ class CatalogController extends Controller
 
         // Lowest real price for "From AED …"
         $from = match ($p->pricing_method) {
-            'per_group' => collect($p->group_prices ?? [])->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: $base,
-            'duration' => collect($p->package_options ?? [])->where('enabled', true)->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: $base,
-            default => $base,
+            'per_group' => collect($p->group_prices ?? [])->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: (float) $p->price,
+            'duration' => collect($p->package_options ?? [])->where('enabled', true)->pluck('price')->filter(fn ($v) => (float) $v > 0)->min() ?: (float) $p->price,
+            default => (float) $p->price,
         };
-        $from = (float) $from;
+        $from = $v($from);
         $onRequest = $p->pricing_method === 'on_request' || $from <= 0;
 
         return [
@@ -105,6 +108,11 @@ class CatalogController extends Controller
             'timing' => $p->timing,
             'price' => $onRequest ? 0 : $from,
             'onRequest' => $onRequest,
+            'vatIncluded' => (float) $p->vat_percent > 0,
+            // e.g. "Up to 4 guests" under a private group price
+            'priceNote' => $p->pricing_method === 'per_group'
+                ? (($t = collect($p->group_prices ?? [])->filter(fn ($g) => (float) ($g['price'] ?? 0) > 0)->sortBy('price')->first()) && ! empty($t['max_pax']) ? "Up to {$t['max_pax']} guests" : null)
+                : null,
             'oldPrice' => null,
             'rating' => (float) $p->rating,
             'reviews' => (int) $p->reviews_count,
@@ -124,8 +132,12 @@ class CatalogController extends Controller
                 'features' => $p->features ?? [],
                 'inclusions' => array_values($p->inclusions ?? []),
                 'exclusions' => array_values($p->exclusions ?? []),
-                'itinerary' => collect($p->itinerary ?? [])->map(fn ($s) => ['kind' => $s['kind'] ?? 'guided', 'time' => $s['time'] ?? '', 'title' => $s['title'] ?? '', 'text' => $s['text'] ?? ''])->values()->all(),
-                'pickup' => ($p->pickup_areas || $p->hotel_pickup) ? ['areas' => $p->pickup_areas ?? '', 'time' => $p->pickup_time ?? ''] : null,
+                'itinerary' => collect($p->itinerary ?? [])->map(fn ($s) => [
+                    'kind' => $s['kinds'][0] ?? $s['kind'] ?? 'guided', 'kinds' => array_values($s['kinds'] ?? [$s['kind'] ?? 'guided']),
+                    'time' => $s['time'] ?? '', 'title' => $s['title'] ?? '', 'text' => $s['text'] ?? '',
+                ])->values()->all(),
+                'itineraryNote' => $p->itinerary_note,
+                'pickup' => ($p->pickup_areas || $p->hotel_pickup) ? ['areas' => $p->pickup_areas ?? '', 'time' => $p->pickup_time ?? '', 'note' => $p->pickup_note] : null,
                 'info' => array_values($p->good_to_know ?? []),
                 'dressCode' => $p->dress_code,
                 'cancellation' => array_values($p->cancellation ?? []),
@@ -135,32 +147,39 @@ class CatalogController extends Controller
                 'prices' => [
                     ['key' => 'adult', 'label' => 'Adult', 'sub' => 'Age 12+', 'price' => $base],
                     ['key' => 'child', 'label' => 'Child', 'sub' => 'Age 3–11', 'price' => $child],
-                    ['key' => 'infant', 'label' => 'Infant', 'sub' => 'Under 3', 'price' => (float) $p->infant_price],
+                    ['key' => 'infant', 'label' => 'Infant', 'sub' => 'Under 3', 'price' => $v($p->infant_price)],
                 ],
                 'groupPrices' => $p->pricing_method === 'per_group' ? collect($p->group_prices ?? [])->map(fn ($g, $i) => [
                     'key' => (string) $i, 'label' => $g['label'] ?? '', 'vehicle' => $g['vehicle'] ?? null,
-                    'maxPax' => (int) ($g['max_pax'] ?? 0), 'price' => (float) ($g['price'] ?? 0),
+                    'maxPax' => (int) ($g['max_pax'] ?? 0), 'price' => $v($g['price'] ?? 0),
                 ])->values()->all() : [],
                 'packages' => $p->pricing_method === 'duration' ? collect($p->package_options ?? [])->where('enabled', true)->map(fn ($o) => [
-                    'key' => $o['key'], 'label' => $o['label'], 'hours' => $o['hours'] ?? null, 'price' => (float) ($o['price'] ?? 0),
+                    'key' => $o['key'], 'label' => $o['label'], 'hours' => $o['hours'] ?? null, 'price' => $v($o['price'] ?? 0),
                 ])->values()->all() : [],
                 'ticketOptions' => $isTicket ? collect($p->ticket_options ?? [])->where('enabled', true)->map(fn ($o) => [
                     'key' => $o['key'], 'label' => $o['label'],
-                    'adult' => (float) ($o['adult'] ?? 0), 'child' => (float) ($o['child'] ?? 0), 'infant' => (float) ($o['infant'] ?? 0),
+                    'adult' => $v($o['adult'] ?? 0), 'child' => $v($o['child'] ?? 0), 'infant' => $v($o['infant'] ?? 0),
                 ])->values()->all() : [],
                 'seasonal' => $p->priceRules->where('is_active', true)->map(fn ($r) => [
-                    'from' => $r->starts_on->toDateString(), 'to' => $r->ends_on->toDateString(), 'type' => $r->adjustment, 'value' => (float) $r->value,
+                    'from' => $r->starts_on->toDateString(), 'to' => $r->ends_on->toDateString(), 'type' => $r->adjustment, 'value' => $r->adjustment === 'fixed' ? $v($r->value) : (float) $r->value,
                 ])->values()->all(),
                 'addons' => collect($p->addons ?? [])->map(fn ($a) => [
                     'key' => $a['key'], 'label' => $a['label'], 'sub' => $a['sub'] ?? null,
-                    'price' => (float) $a['price'], 'per' => $a['per'] ?? 'person',
+                    'price' => $v($a['price'] ?? 0), 'per' => $a['per'] ?? 'person',
                 ])->values()->all(),
                 'timeSlots' => array_values($p->time_slots ?? []),
                 'minGuests' => max(1, (int) $p->min_pax),
                 'maxGuests' => $p->max_pax ? (int) $p->max_pax : null,
+                'minDeparture' => $p->min_departure_pax ? (int) $p->min_departure_pax : null,
+                'vat' => (float) $p->vat_percent ?: null,
+                'related' => array_values($p->related_products ?? []),
                 'minNoticeDays' => (int) $p->min_notice_days,
                 'cutoffHours' => (int) $p->cutoff_hours,
                 'confirmation' => $p->confirmation_method,
+                'bookingOptions' => array_values(array_intersect(array_keys(Product::CONFIRMATION), $p->booking_options ?: [$p->confirmation_method])),
+                'deposit' => $p->deposit_type && (float) $p->deposit_value > 0 ? ['type' => $p->deposit_type, 'value' => (float) $p->deposit_value] : null,
+                'paymentDeadline' => $p->payment_deadline,
+                'freeCancellationHours' => $p->free_cancellation_hours !== null ? (int) $p->free_cancellation_hours : null,
                 'paymentLink' => (bool) $p->payment_link_on_request,
             ],
             'seo' => ['title' => $p->seo_title, 'description' => $p->seo_description],
@@ -180,7 +199,8 @@ class CatalogController extends Controller
                 'description' => $v->description, 'features' => $v->features ?? [], 'services' => $v->services ?? [],
                 'exterior' => collect($v->exterior_images ?? [])->map(fn ($i) => self::media($i))->values(),
                 'interior' => collect($v->interior_images ?? [])->map(fn ($i) => self::media($i))->values(),
-                'rates' => ['hourly' => (float) $v->hourly_rate, 'halfDay' => (float) $v->half_day_rate, 'fullDay' => (float) $v->full_day_rate],
+                'rates' => ['hourly' => (float) $v->hourly_rate, 'halfDay' => (float) $v->half_day_rate, 'fullDay' => (float) $v->full_day_rate,
+                    'fullDayDubai' => (float) $v->full_day_dubai_rate, 'extraHour' => (float) $v->extra_hour_rate],
             ])->values(),
             'routes' => TransferRoute::where('is_active', true)->orderBy('sort_order')->get()->map(fn ($r) => [
                 'id' => $r->id, 'from' => $r->from_location, 'to' => $r->to_location, 'duration' => $r->duration,
@@ -214,7 +234,9 @@ class CatalogController extends Controller
             'paymentMethods' => $s->payment_methods,
             'social' => ['facebook' => $s->facebook, 'instagram' => $s->instagram, 'youtube' => $s->youtube],
             'reviewLinks' => ['tripadvisor' => $s->tripadvisor_url, 'google' => $s->google_reviews_url],
-            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'href' => $s->award_url ?: $s->tripadvisor_url],
+            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'href' => $s->award_url ?: $s->tripadvisor_url, 'badge' => self::media($s->award_badge)],
+            'bookingNote' => $s->booking_note ?: SiteSetting::DEFAULT_BOOKING_NOTE,
+            'bookingPoints' => array_values(array_filter($s->booking_points ?: SiteSetting::DEFAULT_BOOKING_POINTS)),
             'rating' => ['average' => (float) $s->rating_average, 'total' => (int) $s->rating_total],
             'sections' => collect(SiteSetting::SECTIONS)->mapWithKeys(fn ($l, $k) => [$k => $s->sectionOn($k)]),
             'ga4' => $s->ga4_id,
@@ -231,6 +253,7 @@ class CatalogController extends Controller
                 'title' => $r->title ?? '', 'text' => $r->text,
                 'tour' => $r->product?->title ?? '', 'tourHref' => $r->product ? self::productUrl($r->product) : '#',
                 'source' => $r->source, 'sourceUrl' => $r->source_url, 'photo' => self::media($r->photo),
+                'profileUrl' => $r->profile_url, 'avatar' => self::media($r->avatar),
             ])->values();
 
         $reels = Reel::with('product')->where('is_published', true)->orderBy('sort_order')->get()->map(fn (Reel $r) => [

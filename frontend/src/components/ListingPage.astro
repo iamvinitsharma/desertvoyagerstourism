@@ -49,7 +49,7 @@ const catName = getCategory(category)?.name;
 const rootName = mode === 'category' ? cat!.name : mode === 'tickets' ? (ticketRoot?.name ?? 'Attraction tickets') : 'Tours & Experiences';
 const title = q ? `Results for “${q}”` : catName ?? rootName;
 const sub = mode === 'category' ? (cat!.description || cat!.blurb || '')
-  : mode === 'tickets' ? 'Official entry tickets for Abu Dhabi and Dubai attractions: entry only, or with shared or private transfers. Reserve now, pay later.'
+  : mode === 'tickets' ? 'Official entry tickets for Abu Dhabi and Dubai attractions: entry only, or with shared or private transfers. No upfront payment to enquire.'
   : 'Sightseeing tours, cultural visits, desert safaris and airport layover tours with Abu Dhabi-based local experts.';
 const heroImg = (mode === 'category' && cat!.image) || (mode === 'tickets' ? (ticketRoot?.image ?? '/images/tours/louvre-museum-jpg.webp') : '/images/tours/pexels-tommy-milanese-7891838-scaled.webp');
 const parent = mode === 'category' && cat!.parent ? getCategory(cat!.parent) : null;

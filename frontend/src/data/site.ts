@@ -10,7 +10,8 @@ export const site = {
     legalName: string; phone: string; phoneHref: string; phone2?: string | null; phone2Href?: string | null;
     whatsappNumber: string; whatsapp: string; email: string; hours: string; address: string; poBox?: string | null;
     tradeLicence?: string | null; paymentMethods?: string | null; social: Links; reviewLinks: Links;
-    award: { name?: string | null; year?: number | null; href?: string | null };
+    award: { name?: string | null; year?: number | null; href?: string | null; badge?: string | null };
+    bookingNote: string; bookingPoints: string[];
     rating: { average: number; total: number }; sections: Record<string, boolean>; ga4?: string | null; gscVerification?: string | null;
   },
 };

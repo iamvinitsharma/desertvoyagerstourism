@@ -21,19 +21,40 @@ const minGuests = Math.max(1, d.minGuests || 1);
 const maxGuests = d.maxGuests || 60;
 const defaultAdults = isTicket ? 1 : Math.max(minGuests, 2);
 const showPrices = method === 'per_person' || method === 'per_ticket';
-const confirmation = d.confirmation ?? 'request';
-const cta = isLayover ? 'Check availability for my transit'
-  : confirmation === 'reserve_pay_later' ? 'Reserve now, pay later'
-  : onRequest ? 'Request a quote' : 'Request availability';
-const confirmLine = {
-  request: 'Request availability: we confirm on WhatsApp before you pay.',
-  reserve_pay_later: 'Reserve now & pay later. No prepayment needed.',
-  whatsapp: 'Send your request and we continue on WhatsApp.',
-}[confirmation];
-const priceNote = method === 'per_group' ? 'per vehicle / group' : method === 'duration' ? 'per group' : isTicket ? 'per adult' : 'per person';
+// Booking options switched on for this product in the admin; the main option sets the main button.
+const OPTION_LABEL: Record<string, string> = {
+  request: 'Request Booking', reserve_pay_later: 'Reserve Now, Pay Later', deposit: 'Advance Deposit Required',
+  full_payment: 'Full Advance Payment Required', quote: 'Request a Quote', whatsapp: 'Book via WhatsApp',
+};
+const BUTTON: Record<string, string> = {
+  request: 'Request Booking', reserve_pay_later: 'Reserve Now, Pay Later', deposit: 'Request Booking',
+  full_payment: 'Request Booking', quote: 'Request a Quote', whatsapp: 'Book via WhatsApp',
+};
+const main = (d.confirmation && d.confirmation in BUTTON ? d.confirmation : 'request') as string;
+const enabled = [...new Set([main, ...(d.bookingOptions ?? [main, 'whatsapp'])])].filter(o => o in BUTTON);
+const formModes = enabled.filter(o => o !== 'whatsapp');          // options that send the form
+const waEnabled = enabled.includes('whatsapp');
+const firstMode = main === 'whatsapp' ? (formModes[0] ?? null) : main;
+const depositText = d.deposit ? (d.deposit.type === 'percent' ? `${d.deposit.value}% of the total` : formatAED(d.deposit.value)) : 'a deposit';
+const deadline = d.paymentDeadline ? ` ${d.paymentDeadline.replace(/\.?$/, '.')}` : '';
+const NOTE: Record<string, string> = {
+  request: site.bookingNote,
+  reserve_pay_later: `Reserve your place now without upfront payment. Our team confirms availability and you pay later as agreed.${deadline}`,
+  deposit: `Submit your booking request without upfront payment. Once we confirm availability, an advance deposit of ${depositText} secures your reservation; we share a secure payment link.${deadline}`,
+  full_payment: `Submit your booking request without upfront payment. Once we confirm availability, full payment in advance secures your reservation; we share a secure payment link.${deadline}`,
+  quote: 'Tell us your plans and we reply with availability and a personalised quote. No payment is needed to enquire.',
+  whatsapp: 'Opens WhatsApp with your booking details filled in, so our team can confirm availability.',
+};
+const cta = isLayover && main === 'request' ? 'Request Booking for my transit' : BUTTON[main];
+// Reassurance points; "Free cancellation" only where this product allows it.
+const freeCancel = d.freeCancellationHours != null;
+const points = site.bookingPoints.filter(p => freeCancel || !/free cancellation/i.test(p))
+  .map(p => (freeCancel && /^free cancellation$/i.test(p.trim()) ? `Free cancellation up to ${d.freeCancellationHours} hours before` : p));
+const priceNote = method === 'per_group' ? (tour.style === 'private' ? 'per private group' : 'per vehicle / group') : method === 'duration' ? 'per group' : isTicket ? 'per adult' : 'per person';
+const priceSubLine = [tour.priceNote, d.vat ? 'VAT included' : null].filter(Boolean).join(' · ');
 const pricing = {
   method, onRequest, prices: d.prices, addons: d.addons, groups: d.groupPrices, packages: d.packages,
-  ticketOptions: d.ticketOptions, seasonal: d.seasonal, minGuests, maxGuests,
+  ticketOptions: d.ticketOptions, seasonal: d.seasonal, minGuests, maxGuests, vat: d.vat ?? 0, minDeparture: d.minDeparture ?? 0,
 };
 const field = 'w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] outline-none transition focus:border-brand-sand focus:ring-4 focus:ring-orange-100';
 const guestRows = [
@@ -50,16 +71,19 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     {onRequest ? (
       <>
         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">Price</p>
-        <p class="mt-0.5 font-display text-2xl font-bold text-ink">On request</p>
+        <p class="mt-0.5 font-display text-2xl font-bold text-ink">Price on Request</p>
         <p class="mt-1 text-sm text-ink-soft">Send your details and we reply with availability and the best price.</p>
       </>
     ) : (
       <>
         <p class="text-xs font-semibold uppercase tracking-wide text-ink-soft">Starting from</p>
         <p class="mt-0.5 flex items-baseline gap-2"><span class="font-display text-3xl font-bold text-ink">{formatAED(tour.price)}</span><span class="text-sm text-ink-soft">{priceNote}</span></p>
+        {priceSubLine && <p class="text-xs text-ink-soft">{priceSubLine}</p>}
       </>
     )}
-    <p class="mt-2 flex items-start gap-1.5 text-sm font-medium text-brand-green"><Icon name="check" size={16} class="mt-0.5 shrink-0" />{confirmLine}</p>
+    <ul class="mt-3 grid gap-1.5">
+      {points.map(p => <li class="flex items-start gap-1.5 text-[13px] font-medium text-brand-green"><Icon name="check" size={15} class="mt-0.5 shrink-0" />{p}</li>)}
+    </ul>
   </div>
 
   <form id="enquiry-form" class="space-y-4 p-5" novalidate>
@@ -109,7 +133,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     )}
 
     <div>
-      <span class="mb-1.5 block text-sm font-semibold">{isTicket ? 'Tickets' : 'Guests'} {(minGuests > 1 || d.maxGuests) && <span class="font-normal text-ink-soft">({minGuests > 1 ? `min ${minGuests}` : ''}{minGuests > 1 && d.maxGuests ? ', ' : ''}{d.maxGuests ? `max ${d.maxGuests}` : ''})</span>}</span>
+      <span class="mb-1.5 block text-sm font-semibold">{isTicket ? 'Tickets' : 'Guests'} {(minGuests > 1 || (d.maxGuests && method !== 'per_group')) && <span class="font-normal text-ink-soft">({minGuests > 1 ? `min ${minGuests}` : ''}{minGuests > 1 && d.maxGuests && method !== 'per_group' ? ', ' : ''}{d.maxGuests && method !== 'per_group' ? `max ${d.maxGuests}` : ''})</span>}</span>
       <div class="divide-y divide-line rounded-xl border border-line">
         {guestRows.map(r => (
           <div class="flex items-center justify-between gap-3 px-3.5 py-2.5">
@@ -125,6 +149,8 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
           </div>
         ))}
       </div>
+      {d.minDeparture && <p data-departure class="mt-2 hidden rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">This tour departs with a minimum of {d.minDeparture} guests. You can still send your request: we will confirm availability before any payment.</p>}
+      {method === 'per_group' && tour.style === 'private' && <p class="mt-2 text-xs text-ink-soft">Children and infants are included in the vehicle capacity, with no extra passenger charge.</p>}
     </div>
 
     {method === 'per_group' && d.groupPrices.length > 0 && (
@@ -173,12 +199,29 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
             <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 transition has-[:checked]:border-brand-sand has-[:checked]:bg-orange-50/50">
               <input type="checkbox" name="addons" value={a.key} class="size-4 accent-[#e8873a]" />
               <span class="min-w-0 flex-1"><span class="block text-sm font-semibold">{a.label}</span>{a.sub && <span class="block text-xs text-ink-soft">{a.sub}</span>}</span>
-              <span class="whitespace-nowrap text-sm font-semibold">+{formatAED(a.price)}<span class="text-xs font-normal text-ink-soft">{a.per === 'person' ? '/pp' : ''}</span></span>
+              {a.price > 0
+                ? <span class="whitespace-nowrap text-sm font-semibold">+{formatAED(a.price)}<span class="text-xs font-normal text-ink-soft">{a.per === 'person' ? '/pp' : ''}</span></span>
+                : <span class="whitespace-nowrap text-xs font-medium text-ink-soft">On request</span>}
             </label>
           ))}
         </div>
       </div>
     )}
+
+    {formModes.length > 1 && (
+      <fieldset>
+        <legend class="mb-1.5 block text-sm font-semibold">How would you like to book?</legend>
+        <div class="grid gap-2">
+          {formModes.map(m => (
+            <label class="opt flex cursor-pointer items-center gap-3 rounded-xl border border-line px-3.5 py-2.5 transition has-[:checked]:border-brand-sand has-[:checked]:bg-orange-50/50">
+              <input type="radio" name="mode" value={m} checked={m === firstMode} class="size-4 accent-[#e8873a]" />
+              <span class="text-sm font-semibold">{OPTION_LABEL[m]}{m === 'deposit' && d.deposit && <span class="font-normal text-ink-soft"> ({depositText})</span>}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
+    )}
+    {formModes.length === 1 && <input type="hidden" name="mode" value={formModes[0]} />}
 
     <div class="grid gap-3">
       <span class="-mb-1 block text-sm font-semibold">Your details</span>
@@ -206,16 +249,22 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     </div>
 
     {d.paymentLink !== false && (
-      <label class="flex items-start gap-2 text-xs leading-relaxed text-ink-soft"><input type="checkbox" name="payment_link" value="1" class="mt-0.5 size-4 shrink-0 accent-[#e8873a]" />Send me a secure payment link after confirmation (optional; you can also pay later).</label>
+      <label class="flex items-start gap-2 text-xs leading-relaxed text-ink-soft"><input type="checkbox" name="payment_link" value="1" class="mt-0.5 size-4 shrink-0 accent-[#e8873a]" />Send me a secure payment link once availability is confirmed.</label>
     )}
 
     <p data-error class="hidden rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600" role="alert"></p>
 
-    <button type="submit" class="btn-primary w-full !py-3.5 !text-base">
-      <span data-btn-label>{cta}</span>
-      <Icon name="arrow-right" size={18} />
-    </button>
-    <a href={site.whatsapp} target="_blank" rel="noopener" class="btn w-full border border-[#25D366] !py-3 text-[#128C4B] hover:bg-green-50"><Icon name="whatsapp" size={18} />Ask on WhatsApp</a>
+    {main === 'whatsapp' && <a data-wa-book href={site.whatsapp} target="_blank" rel="noopener" class="btn w-full bg-[#25D366] !py-3.5 !text-base text-white"><Icon name="whatsapp" size={18} />Book via WhatsApp</a>}
+    {formModes.length > 0 && (
+      <button type="submit" class:list={['w-full', main === 'whatsapp' ? 'btn border border-line bg-white !py-3 text-ink hover:border-ink' : 'btn-primary !py-3.5 !text-base']}>
+        <span data-btn-label>{main === 'whatsapp' ? BUTTON[firstMode!] : cta}</span>
+        <Icon name="arrow-right" size={18} />
+      </button>
+    )}
+    {main !== 'whatsapp' && (
+      <a data-wa-book href={site.whatsapp} target="_blank" rel="noopener" class="btn w-full border border-[#25D366] !py-3 text-[#128C4B] hover:bg-green-50"><Icon name="whatsapp" size={18} />{waEnabled ? 'Book via WhatsApp' : 'Ask on WhatsApp'}</a>
+    )}
+    <p data-mode-note class="text-center text-xs leading-relaxed text-ink-soft">{NOTE[main === 'whatsapp' && formModes.length === 0 ? 'whatsapp' : (firstMode ?? 'whatsapp')]}</p>
   </form>
 
   <!-- success state -->
@@ -230,7 +279,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
   </div>
 </div>
 
-<script type="application/json" id="enquiry-pricing" set:html={JSON.stringify(pricing)} />
+<script type="application/json" id="enquiry-pricing" set:html={JSON.stringify({ ...pricing, notes: NOTE, buttons: BUTTON })} />
 
 <script>
   import { STATIC_PREVIEW, demoRef, url } from '../lib/preview';
@@ -240,7 +289,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     const card = document.getElementById('enquiry-card')!;
     const isLayover = card.dataset.layover === '1';
     const P = JSON.parse(document.getElementById('enquiry-pricing')!.textContent!);
-    const aed = (n: number) => 'AED ' + Math.round(n).toLocaleString('en-AE');
+    const aed = (n: number) => 'AED ' + (Number.isInteger(Math.round(n * 100) / 100) ? Math.round(n).toLocaleString('en-AE') : n.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     const num = (n: string) => +((form.elements.namedItem(n) as HTMLInputElement)?.value || 0);
     const $ = <T extends Element = HTMLElement>(s: string) => form.querySelector<T>(s);
     const date = form.elements.namedItem('date') as HTMLInputElement;
@@ -280,15 +329,16 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
 
     const calc = () => {
       const a = num('adult'), c = num('child'), i = num('infant'), pax = a + c;
+      const seats = pax + i; // infants still take a seat in the vehicle
       const parts: string[] = [];
       let total = 0; let known = !P.onRequest;
       const opt = option();
 
       // vehicles that are too small for the group are disabled
       form.querySelectorAll<HTMLElement>('label[data-max]').forEach(l => {
-        const inp = l.querySelector('input')!; const fits = pax <= +l.dataset.max!;
+        const inp = l.querySelector('input')!; const fits = seats <= +l.dataset.max!;
         inp.disabled = !fits; if (!fits && inp.checked) inp.checked = false;
-        l.querySelector('[data-fit]')!.textContent = fits ? '' : `Too small for ${pax} guests`;
+        l.querySelector('[data-fit]')!.textContent = fits ? '' : `Too small for ${seats} guests`;
       });
       if (P.method === 'per_group' && !option()) {
         const first = form.querySelector<HTMLInputElement>('label[data-max] input:not(:disabled)'); if (first) first.checked = true;
@@ -322,12 +372,16 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       parts.unshift(guests);
       form.querySelectorAll<HTMLInputElement>('input[name=addons]:checked').forEach(cb => {
         const x = P.addons.find((y: any) => y.key === cb.value); if (!x) return;
-        if (known) total += x.per === 'person' ? x.price * pax : x.price; parts.push(x.label);
+        if (known) total += x.per === 'person' ? x.price * pax : x.price; parts.push(x.price > 0 ? x.label : `${x.label} (price on request)`);
       });
       const disc = known && discount ? Math.min(discount, total) : 0;
       $('[data-total]')!.textContent = known && total > 0 ? aed(total - disc) : 'On request';
       $('[data-total-label]')!.textContent = known && total > 0 ? 'Estimated total' : 'Price';
-      $('[data-breakdown]')!.textContent = parts.filter(Boolean).join(' · ') + (disc ? ` · coupon ${couponCode} −${aed(disc)}` : '') + (!known || total <= 0 ? ' · we will send you a quote' : '');
+      // Prices are VAT-inclusive; show the VAT part of the total
+      const vatPart = known && total > 0 && P.vat ? (total - disc) - (total - disc) / (1 + P.vat / 100) : 0;
+      $('[data-breakdown]')!.textContent = parts.filter(Boolean).join(' · ') + (disc ? ` · coupon ${couponCode} −${aed(disc)}` : '')
+        + (vatPart ? ` · includes ${aed(Math.round(vatPart * 100) / 100)} VAT (${P.vat}%)` : '') + (!known || total <= 0 ? ' · we will send you a quote' : '');
+      const dep = $('[data-departure]'); if (dep) dep.classList.toggle('hidden', !(P.minDeparture && pax < P.minDeparture));
       (form as any)._total = known ? total : 0;
       checkTransit();
     };
@@ -376,9 +430,45 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       calc();
     });
 
+    // ---- WhatsApp: message with product, date, guests, vehicle / package / ticket option and extras
+    const optionLabel = () => {
+      const l = $<HTMLInputElement>('input[name=option]:checked')?.closest('label');
+      return (l?.querySelector('span')?.querySelector('span')?.textContent || l?.querySelector('span')?.textContent || '').trim();
+    };
+    const waMessage = (ref?: string) => {
+      const a = num('adult'), c = num('child'), i = num('infant');
+      const guests = [a && `${a} adult${a > 1 ? 's' : ''}`, c && `${c} child${c > 1 ? 'ren' : ''}`, i && `${i} infant${i > 1 ? 's' : ''}`].filter(Boolean).join(', ');
+      const time = $<HTMLInputElement>('input[name=time]:checked')?.value;
+      const extras = [...form.querySelectorAll<HTMLInputElement>('input[name=addons]:checked')].map(cb => P.addons.find((y: any) => y.key === cb.value)?.label).filter(Boolean);
+      const hotel = ($<HTMLInputElement>('[name=hotel]')?.value || '').trim();
+      const flights = isLayover ? ['arrival_flight', 'arrival_time', 'departure_flight', 'departure_time'].map(k => ($<HTMLInputElement>(`[name=d_${k}]`)?.value || '').trim()) : [];
+      const lines = [
+        ref ? `Hi Desert Voyagers, I just sent a booking request (Ref: ${ref}).` : 'Hi Desert Voyagers, I would like to book:',
+        `Experience: ${card.dataset.title}`,
+        date.value && `Date: ${date.value}${time ? ' at ' + time : ''}`,
+        guests && `Guests: ${guests}`,
+        optionLabel() && `${P.method === 'per_group' ? 'Vehicle' : P.method === 'duration' ? 'Package' : 'Option'}: ${optionLabel()}`,
+        extras.length && `Extras: ${extras.join(', ')}`,
+        hotel && `Pickup: ${hotel}`,
+        flights[0] && `Arrival: ${flights[0]} ${flights[1]}`, flights[2] && `Departure: ${flights[2]} ${flights[3]}`,
+        (form as any)._total > 0 && `Estimated total: ${aed((form as any)._total)}`,
+      ].filter(Boolean);
+      return `https://wa.me/${card.dataset.wa}?text=${encodeURIComponent(lines.join('\n'))}`;
+    };
+    const waBtn = $<HTMLAnchorElement>('[data-wa-book]');
+    const syncWa = () => { if (waBtn) waBtn.href = waMessage(); };
+    form.addEventListener('change', syncWa); form.addEventListener('input', syncWa);
+    waBtn?.addEventListener('click', () => { syncWa(); (window as any).dvTrack?.('whatsapp_booking', { item: card.dataset.title }); });
+
     const err = $('[data-error]')!;
-    const btn = $<HTMLButtonElement>('button[type=submit]')!;
-    const label = $('[data-btn-label]')!; const ctaText = label.textContent;
+    const btn = $<HTMLButtonElement>('button[type=submit]');
+    const label = $('[data-btn-label]'); let ctaText = label?.textContent;
+    const note = card.querySelector('[data-mode-note]');
+    form.querySelectorAll<HTMLInputElement>('input[name=mode]').forEach(r => r.addEventListener('change', () => {
+      if (!r.checked) return;
+      if (label) label.textContent = ctaText = P.buttons[r.value] || ctaText;
+      if (note) note.textContent = P.notes[r.value] || '';
+    }));
 
     form.addEventListener('submit', async e => {
       e.preventDefault(); err.classList.add('hidden');
@@ -400,7 +490,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       body.addons = fd.getAll('addons');
       body.payment_link = fd.has('payment_link');
       if (!couponCode) delete body.coupon; else body.coupon = couponCode;
-      btn.disabled = true; label.textContent = 'Sending…';
+      if (btn) btn.disabled = true; if (label) label.textContent = 'Sending…';
       try {
         let data: any;
         if (STATIC_PREVIEW) {
@@ -417,13 +507,11 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
         ok.querySelector('[data-ref]')!.textContent = data.ref;
         const st = ok.querySelector<HTMLElement>('[data-success-total]')!;
         st.classList.toggle('hidden', !(data.total > 0)); st.textContent = data.total > 0 ? `Estimated total ${aed(data.total)}` : '';
-        const opt = ($<HTMLInputElement>('input[name=option]:checked')?.closest('label')?.querySelector('span')?.textContent || '').trim();
-        const msg = `Hi Desert Voyagers, I just sent a booking request.\nRef: ${data.ref}\n${card.dataset.title}${opt ? `\nOption: ${opt}` : ''}\nDate: ${body.date}${body.time ? ' at ' + body.time : ''}\nGuests: ${body.adult} adults, ${body.child} children`;
-        ok.querySelector<HTMLAnchorElement>('[data-wa]')!.href = `https://wa.me/${card.dataset.wa}?text=${encodeURIComponent(msg)}`;
+        ok.querySelector<HTMLAnchorElement>('[data-wa]')!.href = waMessage(data.ref);
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } catch (x: any) {
         fail(x.message + '. Please try again or message us on WhatsApp.');
-      } finally { btn.disabled = false; label.textContent = ctaText; }
+      } finally { if (btn) btn.disabled = false; if (label) label.textContent = ctaText!; }
     });
 
     card.querySelector('[data-again]')!.addEventListener('click', () => {
@@ -431,6 +519,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
     });
     calc();
     renderSlots();
+    syncWa();
   }
 </script>
 

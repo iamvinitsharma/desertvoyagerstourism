@@ -7,7 +7,7 @@ export interface CmsPage { title: string; heading: string; html: string; seo?: {
 export interface Vehicle {
   id: number; slug: string; name: string; class?: string | null; seats?: number | null; luggage?: number | null;
   description?: string | null; features: string[]; services: string[]; exterior: string[]; interior: string[];
-  rates: { hourly: number; halfDay: number; fullDay: number };
+  rates: { hourly: number; halfDay: number; fullDay: number; fullDayDubai?: number; extraHour?: number };
 }
 export interface TransportService { slug: string; title: string; summary?: string | null; description?: string | null; icon: string; image?: string | null; pricing: 'route' | 'hourly' | 'quote' }
 export interface TransferRoute { id: number; from: string; to: string; duration?: string | null; prices: { vehicleId: number; oneWay: number; roundTrip: number }[] }

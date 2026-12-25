@@ -39,6 +39,8 @@ export interface Tour {
   timing?: string | null;
   price: number;              // "from" price in AED (0 when on request)
   onRequest: boolean;
+  vatIncluded?: boolean;
+  priceNote?: string | null;
   oldPrice?: number | null;
   rating: number;
   reviews: number;
@@ -56,7 +58,10 @@ export interface Tour {
 
 const strip = (p: any): Tour => { const { details: _d, ...t } = p; return t; };
 
-export const categories: Category[] = structuredClone(sample.catalog.categories) as Category[];
+/** Categories with no published experiences are hidden everywhere (no empty pages or "0 experiences").
+ *  Categories with their own landing page (transportation, tickets, layovers) always stay. */
+export const hasContent = (c: Category) => c.count > 0 || !c.href.startsWith('/category/');
+export const categories: Category[] = (structuredClone(sample.catalog.categories) as Category[]).filter(hasContent);
 export const tours: Tour[] = (sample.catalog.products as any[]).map(strip);
 
 /* ---- Helpers ---- */
@@ -70,10 +75,18 @@ export const featuredTours = () => tours.filter(t => t.featured).sort((a, b) => 
 
 export const STYLE_LABEL: Record<string, string> = { private: 'Private', 'small-group': 'Small group', shared: 'Shared', 'self-guided': 'Entry ticket' };
 export const priceUnit = (t: Tour) => ({
-  per_person: 'per person', per_group: 'per group / vehicle', per_ticket: 'per adult', duration: 'per group', on_request: '',
+  per_person: 'per person', per_group: t.style === 'private' ? 'per private group' : 'per vehicle', per_ticket: 'per adult', duration: 'per group', on_request: '',
 } as Record<string, string>)[t.pricing] ?? 'per person';
+/** Prominent group label, e.g. "Small Group – Max 12 Guests" / "Private Tour – Exclusively for Your Group". */
+export const groupBadge = (t: Tour, maxGuests?: number | null) =>
+  t.style === 'private' ? 'Private Tour – Exclusively for Your Group'
+  : t.style === 'small-group' ? `Small Group${maxGuests ? ` – Max ${maxGuests} Guests` : ''}`
+  : null;
+/** Small line under a price, e.g. "Up to 4 guests · VAT included". */
+export const priceSub = (t: Tour) => [t.priceNote, t.vatIncluded ? 'VAT included' : null].filter(Boolean).join(' · ');
 
-export const formatAED = (n: number) => `AED ${Math.round(n).toLocaleString('en-AE')}`;
+/** AED amount; keeps fils when the price has them (e.g. AED 178.50 incl. VAT). */
+export const formatAED = (n: number) => `AED ${Number.isInteger(Math.round(n * 100) / 100) ? Math.round(n).toLocaleString('en-AE') : n.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 export const discountPct = (_t: Tour) => 0; // no discounts shown (genuine prices only)
 
 export async function getTours(filter?: { type?: ProductType; category?: string; featured?: boolean }) {

@@ -12,11 +12,11 @@ class BookingStats extends StatsOverviewWidget
 
     protected function getStats(): array
     {
-        $new = Enquiry::where('status', 'new')->count();
-        $upcoming = Enquiry::whereIn('status', ['confirmed', 'contacted'])->whereBetween('date', [today(), today()->addDays(7)])->count();
+        $new = Enquiry::where('status', 'request_received')->count();
+        $upcoming = Enquiry::whereIn('status', ['confirmed', 'awaiting_payment', 'partially_paid'])->whereBetween('date', [today(), today()->addDays(7)])->count();
         $month = Enquiry::where('created_at', '>=', now()->startOfMonth())->count();
         $confirmedValue = (float) Enquiry::where('status', 'confirmed')->where('created_at', '>=', now()->startOfMonth())->sum('estimated_total');
-        $today = Enquiry::whereDate('date', today())->whereIn('status', ['confirmed', 'contacted'])->count();
+        $today = Enquiry::whereDate('date', today())->whereIn('status', ['confirmed', 'awaiting_payment', 'partially_paid'])->count();
 
         // 7-day sparkline of incoming requests
         $spark = collect(range(6, 0))->map(fn ($d) => Enquiry::whereDate('created_at', today()->subDays($d))->count())->all();
@@ -27,7 +27,7 @@ class BookingStats extends StatsOverviewWidget
                 ->descriptionIcon($new ? 'heroicon-m-bell-alert' : 'heroicon-m-check-circle')
                 ->color($new ? 'warning' : 'success')->chart($spark),
             Stat::make('Bookings in the next 7 days', $upcoming)
-                ->description('Confirmed & contacted')->descriptionIcon('heroicon-m-calendar-days')->color('info'),
+                ->description('Confirmed or awaiting payment')->descriptionIcon('heroicon-m-calendar-days')->color('info'),
             Stat::make('Requests this month', $month)
                 ->description('Confirmed value AED ' . number_format($confirmedValue))->descriptionIcon('heroicon-m-inbox-arrow-down')->color('success'),
             Stat::make('Bookings today', $today)

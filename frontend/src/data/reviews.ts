@@ -5,6 +5,7 @@ export interface Reel { title: string; guest: string; tour: string; tourHref: st
 export interface Review {
   name: string; country: string; flag: string; date: string; tour: string; tourHref: string;
   rating: number; title: string; text: string; source?: string | null; sourceUrl?: string | null; photo?: string | null;
+  profileUrl?: string | null; avatar?: string | null;
 }
 
 export const reviews: Review[] = structuredClone(sample.content.reviews) as Review[];

@@ -1,16 +1,17 @@
 ---
-// Homepage section 4: Why Choose Desert Voyagers (the brief's 7 points).
+// Homepage section 4: Why Choose Desert Voyagers (the client's 8 points).
 import Icon from './Icon.astro';
 import { site } from '../data/site';
 
 const points = [
   { icon: 'pin', title: 'Abu Dhabi-Based Local Experts', text: 'A local team who live here and know the city, the desert and the best times to visit.' },
   { icon: 'shield', title: 'Licensed & Experienced Tourist Guides', text: 'Licensed guides who share the history, culture and stories behind every stop.' },
-  { icon: 'users', title: 'Private & Small-Group Experiences', text: 'Tour privately with your own group or join a small group, never a crowded coach.' },
   { icon: 'car', title: 'Our Own Fleet of Vehicles', text: 'Comfortable, well-maintained vehicles with professional drivers for every tour and transfer.' },
+  { icon: 'tag', title: 'Competitive Direct Booking Rates', text: 'Book directly with the local operator, with no middleman commission added to your price.' },
+  { icon: 'users', title: 'Private & Small-Group Experiences', text: 'Tour privately with your own group or join a small group, never a crowded coach.' },
   { icon: 'route', title: 'Personalised Itineraries', text: 'We adjust stops, timings and pace to your interests, schedule and budget.' },
-  { icon: 'tag', title: 'Transparent Pricing', text: 'Clear inclusions and exclusions on every page, with no hidden costs.' },
-  { icon: 'headset', title: 'Dedicated Customer Support', text: `Real people on WhatsApp and phone, ${site.hours.toLowerCase()}, before, during and after your trip.` },
+  { icon: 'check', title: 'Transparent Pricing & Secure Payments', text: 'Clear inclusions and exclusions, no hidden costs, and secure payment links once we confirm availability.' },
+  { icon: 'headset', title: 'Assistance Before, During & After Your Trip', text: `Real people on WhatsApp and phone, ${site.hours.toLowerCase()}, from your first question to your drop-off.` },
 ];
 ---
 <section class="py-16 sm:py-24">
@@ -30,7 +31,7 @@ const points = [
       </div>
       <ol class="grid gap-4 sm:grid-cols-2">
         {points.map((p, i) => (
-          <li class:list={['group flex gap-4 rounded-3xl border border-line bg-white p-6 transition duration-300 hover:border-transparent hover:shadow-xl hover:shadow-ink/10', i === points.length - 1 && 'sm:col-span-2']}>
+          <li class:list={['group flex gap-4 rounded-3xl border border-line bg-white p-6 transition duration-300 hover:border-transparent hover:shadow-xl hover:shadow-ink/10', points.length % 2 === 1 && i === points.length - 1 && 'sm:col-span-2']}>
             <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-orange-50 text-brand-sand"><Icon name={p.icon} size={22} /></span>
             <div>
               <h3 class="font-display text-[17px] font-semibold leading-snug text-ink">{p.title}</h3>

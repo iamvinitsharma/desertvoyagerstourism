@@ -23,7 +23,8 @@ class PricingService
     }
 
     /**
-     * @return array{total: float, label: ?string, error: ?string}
+     * Prices in the admin are before VAT; the returned total includes VAT (vat = the VAT part).
+     * @return array{total: float, vat: float, label: ?string, error: ?string}
      * $o: adult, child, infant, option (group tier / package / ticket option key), addons[], date
      */
     public function quote(Product $p, array $o): array
@@ -44,7 +45,8 @@ class PricingService
                 if ($tiers->isEmpty()) break;
                 $tier = $option !== null ? $tiers->get((int) $option) : null;
                 if (! $tier) return ['total' => 0, 'label' => null, 'error' => 'Please choose a vehicle / group size'];
-                if (! empty($tier['max_pax']) && $pax > (int) $tier['max_pax']) return ['total' => 0, 'label' => null, 'error' => "{$tier['label']} fits up to {$tier['max_pax']} guests. Please choose a larger vehicle"];
+                // Children and infants count towards the vehicle capacity (no extra passenger charge)
+                if (! empty($tier['max_pax']) && $pax + $infant > (int) $tier['max_pax']) return ['total' => 0, 'label' => null, 'error' => "{$tier['label']} fits up to {$tier['max_pax']} guests. Please choose a larger vehicle"];
                 $label = $tier['label'];
                 $total = $this->seasonal($p, $date, (float) ($tier['price'] ?? 0), false);
                 break;
@@ -84,7 +86,8 @@ class PricingService
             $total += $addons->sum(fn ($a) => ($a['per'] ?? 'person') === 'person' ? $a['price'] * $pax : $a['price']);
         }
 
-        return ['total' => round($total, 2), 'label' => $label, 'error' => null];
+        $vat = $total > 0 ? round($total * ($p->vatFactor() - 1), 2) : 0.0;
+        return ['total' => round($total + $vat, 2), 'vat' => $vat, 'label' => $label, 'error' => null];
     }
 
     /** @return array{discount: float, error: ?string, coupon: ?Coupon} */

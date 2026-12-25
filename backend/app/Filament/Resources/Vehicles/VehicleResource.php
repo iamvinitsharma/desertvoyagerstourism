@@ -61,10 +61,12 @@ class VehicleResource extends Resource
                 FileUpload::make('exterior_images')->label('Exterior')->image()->multiple()->reorderable()->appendFiles()->disk('public')->directory('fleet')->panelLayout('grid')->maxSize(5120),
                 FileUpload::make('interior_images')->label('Interior')->image()->multiple()->reorderable()->appendFiles()->disk('public')->directory('fleet')->panelLayout('grid')->maxSize(5120),
             ]),
-            Section::make('Chauffeur rates (AED)')->description('Leave empty to show “Request a quote”.')->columns(3)->columnSpanFull()->schema([
+            Section::make('Chauffeur rates (AED)')->description('Leave empty to show “Request a quote”. One-way route prices are under Routes & prices.')->columns(3)->columnSpanFull()->schema([
                 TextInput::make('hourly_rate')->label('Per hour')->numeric()->prefix('AED'),
                 TextInput::make('half_day_rate')->label('Half day (5 h)')->numeric()->prefix('AED'),
-                TextInput::make('full_day_rate')->label('Full day (10 h)')->numeric()->prefix('AED'),
+                TextInput::make('full_day_rate')->label('Full day (10 h) Abu Dhabi')->numeric()->prefix('AED'),
+                TextInput::make('full_day_dubai_rate')->label('Full day (10 h) Dubai')->numeric()->prefix('AED'),
+                TextInput::make('extra_hour_rate')->label('Extra hour')->numeric()->prefix('AED'),
             ]),
             Section::make()->columns(2)->columnSpanFull()->schema([
                 Toggle::make('is_active')->label('Show on website')->default(true),

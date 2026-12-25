@@ -39,7 +39,9 @@ const photos = [...v.exterior, ...v.interior];
       <div class="mt-4 grid grid-cols-3 gap-2">{v.interior.slice(0, 3).map(src => <img src={src} alt={`${v.name} interior`} loading="lazy" class="aspect-square rounded-xl object-cover" />)}</div>
     )}
     <div class="mt-auto flex flex-wrap items-center justify-between gap-2 border-t border-dashed border-line pt-4 mt-5">
-      <p class="text-sm">{v.rates.hourly > 0 ? <><span class="text-ink-soft">Chauffeur from </span><b>{formatAED(v.rates.hourly)}</b><span class="text-ink-soft">/hour</span></> : <span class="text-ink-soft">Price by route or quote</span>}</p>
+      <p class="text-sm">{v.rates.hourly > 0 ? <><span class="text-ink-soft">Chauffeur from </span><b>{formatAED(v.rates.hourly)}</b><span class="text-ink-soft">/hour</span></>
+        : v.rates.halfDay > 0 ? <><span class="text-ink-soft">Half day (5 h) </span><b>{formatAED(v.rates.halfDay)}</b>{v.rates.extraHour ? <span class="block text-xs text-ink-soft">Full day {formatAED(v.rates.fullDay)} · extra hour {formatAED(v.rates.extraHour)}</span> : null}</>
+        : <span class="text-ink-soft">Price by route or quote</span>}</p>
       <div class="flex gap-2">
         <a href={`/transportation?vehicle=${v.id}#book`} class="btn-primary !px-4 !py-2">Book Now</a>
         {detailed && <a href={`/transportation?vehicle=${v.id}&quote=1#book`} class="btn-ghost !px-4 !py-2">Quote</a>}

@@ -7,7 +7,18 @@ use Illuminate\Database\Eloquent\Model;
 class SiteSetting extends Model
 {
     protected $guarded = [];
-    protected $casts = ['rating_average' => 'decimal:1', 'homepage_sections' => 'array'];
+    protected $casts = ['rating_average' => 'decimal:1', 'homepage_sections' => 'array', 'booking_points' => 'array'];
+
+    /** Shown under the main booking button (editable in Site settings). */
+    public const DEFAULT_BOOKING_NOTE = 'Submit your booking request without upfront payment. Our team will confirm availability and share a secure payment link. Your reservation is secured once the required payment is received.';
+
+    /** Booking reassurance points (editable in Site settings). */
+    public const DEFAULT_BOOKING_POINTS = [
+        'No upfront payment required to enquire',
+        'Secure payment options',
+        'Free cancellation',
+        'Direct support from our Abu Dhabi team',
+    ];
 
     public const SECTIONS = [
         'hero' => 'Hero banner', 'categories' => 'Explore by category', 'featured' => 'Featured tours & experiences',
