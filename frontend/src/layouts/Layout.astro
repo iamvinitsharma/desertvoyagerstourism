@@ -45,6 +45,7 @@ const org = {
 };
 const ld = [org, ...(jsonLd ? (Array.isArray(jsonLd) ? jsonLd : [jsonLd]) : [])];
 const ga4 = site.ga4?.trim();
+const gtm = /^GTM-[A-Z0-9]+$/.test(site.gtm?.trim() ?? '') ? site.gtm!.trim() : null;
 ---
 <!doctype html>
 <html lang="en">
@@ -69,6 +70,40 @@ const ga4 = site.ga4?.trim();
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Lexend:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
     {ld.map(x => <script type="application/ld+json" set:html={JSON.stringify(x)} />)}
+    <script is:inline>
+      // Visit source for booking requests: keeps the latest non-direct visit (ad click, UTM campaign, search, social…) for 30 days.
+      // Stored only in this browser; sent with booking / enquiry forms so the team can see which ads and pages bring requests.
+      (function () {
+        var K = 'dv_attr', DAY = 864e5;
+        function read() { try { var a = JSON.parse(localStorage.getItem(K) || 'null'); return a && Date.now() - a.at < 30 * DAY ? a : null; } catch (e) { return null; } }
+        try {
+          var q = new URLSearchParams(location.search), ref = document.referrer || '', own = false;
+          try { own = !!ref && new URL(ref).host === location.host; } catch (e) {}
+          var keys = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'msclkid', 'ttclid'], t = {}, tagged = false;
+          keys.forEach(function (k) { var v = q.get(k); if (v) { t[k] = v.slice(0, 200); tagged = true; } });
+          var cur = read();
+          if (tagged || (ref && !own) || !cur) {
+            t.referrer = own ? '' : ref.split('?')[0].slice(0, 250);
+            t.landing = location.pathname.slice(0, 250);
+            t.at = Date.now();
+            localStorage.setItem(K, JSON.stringify(t));
+          }
+        } catch (e) {}
+        window.dvAttribution = function () {
+          var a = read() || {}, out = {};
+          Object.keys(a).forEach(function (k) { if (k !== 'at' && a[k]) out[k] = String(a[k]); });
+          out.page = location.pathname.slice(0, 250);
+          return out;
+        };
+      })();
+    </script>
+    {gtm && (
+      <script is:inline define:vars={{ gtm }}>
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src='https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer',gtm);
+      </script>
+    )}
     {ga4 && (
       <>
         <script async src={`https://www.googletagmanager.com/gtag/js?id=${ga4}`}></script>
@@ -81,12 +116,17 @@ const ga4 = site.ga4?.trim();
     )}
   </head>
   <body class={bodyClass}>
+    {gtm && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtm}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>}
     <Header />
     <main><slot /></main>
     <Footer />
     <script is:inline>
-      // Conversion tracking (GA4): WhatsApp clicks and booking/enquiry submissions.
-      window.dvTrack = function (event, params) { if (typeof gtag === 'function') gtag('event', event, params || {}); };
+      // Conversion tracking: GA4 (gtag) and Google Tag Manager (dataLayer events) - WhatsApp/phone clicks and booking/enquiry submissions.
+      window.dvTrack = function (event, params) {
+        if (typeof gtag === 'function') gtag('event', event, params || {});
+        window.dataLayer = window.dataLayer || [];
+        window.dataLayer.push(Object.assign({ event: event }, params || {}));
+      };
       document.addEventListener('click', function (e) {
         var a = e.target.closest && e.target.closest('a[href*="wa.me/"], a[href^="tel:"]');
         if (!a) return;

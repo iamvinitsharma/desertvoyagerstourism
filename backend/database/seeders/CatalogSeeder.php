@@ -45,6 +45,7 @@ class CatalogSeeder extends Seeder
         $this->call(ClientContentSeeder::class);
         $this->call(ProductContentSeeder::class);
         $this->call(TransferRateSeeder::class);
+        $this->call(ReviewSeeder::class);
     }
 
     /** Blog posts and reels pointed at old product ids: link them to the new catalogue. */
@@ -555,7 +556,7 @@ class CatalogSeeder extends Seeder
             ['contact-us', 'Contact Us', 'We are here to help', '<p>Send us a message, call or WhatsApp us. We reply quickly, 7 days a week.</p>'],
             ['customised-tours', 'Customised Tours', 'Your Journey, Your Way', '<p>Let our local experts create a personalised UAE experience based on your interests, schedule and budget.</p>'],
             ['terms', 'Terms & Conditions', null, $draft],
-            ['privacy', 'Privacy Policy', null, $draft],
+            ['privacy', 'Privacy Policy', null, file_get_contents(__DIR__ . '/data/pages/privacy.html')],
             ['cancellation-policy', 'Cancellation & Refund Policy', null, $draft],
         ] as [$slug, $title, $heading, $body]) Page::create(compact('slug', 'title', 'heading', 'body') + ['is_active' => true]);
 
@@ -579,8 +580,10 @@ class CatalogSeeder extends Seeder
             'payment_methods' => 'Cash · Credit/debit card (secure payment link on request) · Bank transfer',
             'homepage_sections' => array_fill_keys(array_keys(SiteSetting::SECTIONS), true),
             'rating_average' => null, 'rating_total' => null,
-            'notification_email' => 'info@desertvoyagerstourism.com',
+            'notification_email' => 'Info@desertvoyagerstourism.com',
             'tripadvisor_url' => 'https://www.tripadvisor.com/Attraction_Review-g294013-d26176225-Reviews-Desert_Voyagers_Tourism_LLC-Abu_Dhabi_Emirate_of_Abu_Dhabi.html',
+            'award_name' => "Travellers' Choice", 'award_year' => 2026, 'award_note' => 'Top 10% worldwide',
+            'award_badge' => 'media/travellers-choice-2026-badge.webp',
             'award_url' => 'https://www.tripadvisor.com/Attraction_Review-g294013-d26176225-Reviews-Desert_Voyagers_Tourism_LLC-Abu_Dhabi_Emirate_of_Abu_Dhabi.html',
             'google_reviews_url' => 'https://maps.app.goo.gl/daafP8WZv3fRaCrt6',
             'facebook' => 'https://www.facebook.com/desertvoyagerstourism/',

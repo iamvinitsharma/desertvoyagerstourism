@@ -25,7 +25,7 @@ const social = [
   <!-- top links -->
   <div class="container-x">
     <nav class="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 border-b border-ink/10 py-7 text-[15px] font-medium" aria-label="Footer">
-      {topLinks.map(l => <a href={l.href} class="text-ink transition hover:text-brand-sand-dark">{l.label}</a>)}
+      {topLinks.map(l => <a href={l.href} class="inline-block py-1.5 text-ink transition hover:text-brand-sand-dark">{l.label}</a>)}
     </nav>
   </div>
 
@@ -48,19 +48,19 @@ const social = [
 
     <div>
       <h3 class="font-display text-lg font-semibold text-ink">Experiences</h3>
-      <ul class="mt-4 space-y-2.5 text-[15px] text-ink-soft">
-        {topCategories().map(c => <li><a class="transition hover:text-brand-sand-dark" href={c.href}>{c.name}</a></li>)}
-        <li><a class="transition hover:text-brand-sand-dark" href="/customised-tours">Customised Tours</a></li>
+      <ul class="mt-4 space-y-1 text-[15px] text-ink-soft">
+        {topCategories().map(c => <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href={c.href}>{c.name}</a></li>)}
+        <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href="/customised-tours">Customised Tours</a></li>
       </ul>
     </div>
 
     <div>
       <h3 class="font-display text-lg font-semibold text-ink">Important links</h3>
-      <ul class="mt-4 space-y-2.5 text-[15px] text-ink-soft">
-        <li><a class="transition hover:text-brand-sand-dark" href="/transportation#fleet">Our fleet</a></li>
-        <li><a class="transition hover:text-brand-sand-dark" href="/transportation#book">Book a transfer</a></li>
-        <li><a class="transition hover:text-brand-sand-dark" href="/airport-layover-tours">Airport layover tours</a></li>
-        {policies.map(p => <li><a class="transition hover:text-brand-sand-dark" href={p.href}>{p.label}</a></li>)}
+      <ul class="mt-4 space-y-1 text-[15px] text-ink-soft">
+        <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href="/transportation#fleet">Our fleet</a></li>
+        <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href="/transportation#book">Book a transfer</a></li>
+        <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href="/airport-layover-tours">Airport layover tours</a></li>
+        {policies.map(p => <li><a class="inline-block py-1 transition hover:text-brand-sand-dark" href={p.href}>{p.label}</a></li>)}
       </ul>
       {site.paymentMethods && (
         <>

@@ -1,15 +1,27 @@
 ---
-// Tripadvisor award badge (official image in public/images/awards/).
+// Tripadvisor award (badge uploaded in Site settings, e.g. Travellers' Choice 2026).
+// Shown only when the official badge is set: no generic or outdated award image.
 import { site } from '../data/site';
 interface Props { variant?: 'header' | 'menu' | 'footer'; class?: string }
 const { variant = 'header', class: cls = '' } = Astro.props;
 const a = site.award;
-const size = { header: 'h-[19px]', menu: 'h-7', footer: 'h-10' }[variant];
-// Shown only once the official badge is uploaded in Site settings (no generic or outdated award image)
 const show = !!(a?.name && a?.badge);
+const title = `Tripadvisor ${a?.name ?? ''}${a?.year ? ` ${a.year}` : ''}`;
 ---
-{show && <a href={a.href} target="_blank" rel="noopener" title={`Tripadvisor ${a.name} ${a.year}`}
-   class:list={['inline-flex shrink-0 items-center transition hover:opacity-80', cls]}>
-  <img src={a.badge!} alt={`Tripadvisor ${a.name} ${a.year}`}
-       class:list={[size, 'w-auto max-w-full']} loading={variant === 'header' ? 'eager' : 'lazy'} />
-</a>}
+{show && (
+  variant === 'header' ? (
+    <a href={a.href || undefined} target="_blank" rel="noopener" title={title} class:list={['shrink-0 transition hover:opacity-80', cls]}>
+      <img src={a.badge!} alt={title} class="h-[42px] w-auto" loading="eager" />
+    </a>
+  ) : (
+    <a href={a.href || undefined} target="_blank" rel="noopener" title={title}
+       class:list={['inline-flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-2 transition hover:border-ink/30', cls]}>
+      <img src={a.badge!} alt={title} class:list={[variant === 'footer' ? 'h-14' : 'h-11', 'w-auto shrink-0']} loading="lazy" />
+      <span class="leading-tight">
+        <span class="block text-[11px] font-semibold uppercase tracking-wide text-ink-soft">Tripadvisor</span>
+        <span class="block font-display text-sm font-bold text-ink">{a.name}{a.year ? ` ${a.year}` : ''}</span>
+        {a.note && <span class="block text-xs text-ink-soft">{a.note}</span>}
+      </span>
+    </a>
+  )
+)}

@@ -53,6 +53,7 @@ export function initRequestForms() {
         else if (v !== '') body[k] = v;
       }
       if (submitter?.value === 'quote') body.quote = true;
+      body.attribution = (window as any).dvAttribution?.();
       form.querySelectorAll<HTMLButtonElement>('button[type=submit]').forEach(b => b.disabled = true);
       const label = submitter?.querySelector('[data-label]') ?? submitter; const old = label?.textContent;
       if (label) label.textContent = 'Sending…';

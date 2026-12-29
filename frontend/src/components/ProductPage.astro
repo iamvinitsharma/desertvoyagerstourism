@@ -92,7 +92,7 @@ const sections = [
         <h1 class="mt-3 text-3xl font-semibold leading-tight text-ink sm:text-4xl">{tour.title}</h1>
         <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
           {tour.reviews > 0 && <a href="#reviews" class="flex items-center gap-1.5"><span class="flex text-amber-400">{[1,2,3,4,5].map(() => <Icon name="star" size={15} />)}</span><b>{tour.rating.toFixed(1)}</b><span class="text-ink-soft">({tour.reviews} verified reviews)</span></a>}
-          <span class="flex items-center gap-1.5 font-semibold text-ink"><Icon name="tag" size={15} class="text-brand-sand" />{tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)} ${priceUnit(tour)}`}{sub && <span class="font-normal text-ink-soft">· {sub}</span>}</span>
+          <span class="flex items-start gap-1.5 font-semibold text-ink"><Icon name="tag" size={15} class="mt-0.5 shrink-0 text-brand-sand" /><span>{tour.onRequest ? 'Price on request' : `From ${formatAED(tour.price)} ${priceUnit(tour)}`}{sub && <span class="block font-normal text-ink-soft sm:inline"><span class="hidden sm:inline"> · </span>{sub}</span>}</span></span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="pin" size={15} />{tour.location}</span>
           <span class="flex items-center gap-1.5 text-ink-soft"><Icon name="clock" size={15} />{tour.duration}</span>
         </div>
@@ -282,15 +282,15 @@ const sections = [
 
 <!-- mobile sticky CTA -->
 <div class="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-3 border-t border-line bg-white px-4 py-3 shadow-[0_-8px_24px_rgba(27,35,51,.08)] lg:hidden">
-  <div>
+  <div class="min-w-0">
     {tour.onRequest ? (
       <><p class="text-[11px] uppercase text-ink-soft">Price</p><p class="font-display text-lg font-bold leading-tight">On Request</p></>
     ) : (
       <><p class="text-[11px] uppercase text-ink-soft">From</p>
-      <p class="font-display text-lg font-bold leading-tight">{formatAED(tour.price)} <span class="text-xs font-normal text-ink-soft">{priceUnit(tour)}</span></p></>
+      <p class="font-display text-lg font-bold leading-tight">{formatAED(tour.price)}</p><p class="truncate text-xs text-ink-soft">{priceUnit(tour)}</p></>
     )}
   </div>
-  <a href="#book" class="btn-primary !px-6 !py-3">{mobileCta}</a>
+  <a href="#book" class="btn-primary shrink-0 whitespace-nowrap !px-5 !py-3">{mobileCta}</a>
 </div>
 
 <script>

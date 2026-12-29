@@ -48,6 +48,7 @@ class Product extends Model
     public function availabilities(): HasMany { return $this->hasMany(Availability::class); }
     public function priceRules(): HasMany { return $this->hasMany(PriceRule::class); }
     public function reviews(): HasMany { return $this->hasMany(Review::class); }
+    public function enquiries(): HasMany { return $this->hasMany(Enquiry::class); }
 
     public function scopeTours(Builder $q): Builder { return $q->where('type', 'tour'); }
     public function scopeTickets(Builder $q): Builder { return $q->where('type', 'ticket'); }

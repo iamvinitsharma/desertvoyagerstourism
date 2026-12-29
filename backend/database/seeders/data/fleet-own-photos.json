@@ -1,0 +1,11 @@
+{
+  "_note": "Desert Voyagers' own vehicle photos (supplied by the client, Dec 2026). Files: media/vehicle-<slug>-<n>.jpg. They replace the sample photos of the same model.",
+  "luxury-bus-30-35-seater": { "source": "35 seater", "exterior": ["1"], "interior": ["2"] },
+  "seven-seater": { "source": "7 seater minivan", "exterior": ["3", "2", "4", "5"], "interior": ["1"] },
+  "toyota-coaster": { "source": "Coaster", "exterior": ["3", "2", "1"], "interior": [] },
+  "mercedes-v-class-falcon-edition": { "source": "V class falcon", "exterior": ["1", "3", "4", "2", "Falcon/1"], "interior": ["Falcon/2"] },
+  "toyota-hiace": { "source": "Hiace", "exterior": ["2", "1"], "interior": ["3"] },
+  "kia-carnival": { "source": "Kia carnival", "exterior": ["1", "2", "3", "4"], "interior": ["5"] },
+  "executive-sedan-lexus": { "source": "Lexus", "exterior": ["3", "1", "2", "4", "5", "6"], "interior": [] },
+  "mercedes-v-class": { "source": "V class", "exterior": ["4", "2", "3", "1"], "interior": [] }
+}

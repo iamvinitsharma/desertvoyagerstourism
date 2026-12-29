@@ -9,6 +9,7 @@ use App\Models\Subscriber;
 use App\Models\TransferRoute;
 use App\Models\Vehicle;
 use App\Services\AvailabilityService;
+use App\Services\Attribution;
 use App\Services\PricingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -21,6 +22,9 @@ use Illuminate\Support\Facades\Validator;
  */
 class BookingController extends Controller
 {
+    /** Visit source the website sends with every form (see Layout.astro: dvAttribution). */
+    private const ATTRIBUTION_RULES = ['attribution' => 'nullable|array', 'attribution.*' => 'nullable|string|max:400'];
+
     public function __construct(private AvailabilityService $availability, private PricingService $pricing) {}
 
     private const CONTACT_RULES = [
@@ -48,7 +52,7 @@ class BookingController extends Controller
     {
         if ($request->filled('website')) return response()->json(['ok' => true, 'ref' => 'DV-OK']); // honeypot
 
-        $v = Validator::make($request->all(), self::CONTACT_RULES + [
+        $v = Validator::make($request->all(), self::CONTACT_RULES + self::ATTRIBUTION_RULES + [
             'slug' => 'required|string', 'date' => 'required|date_format:Y-m-d', 'time' => 'nullable|string|max:10',
             'adult' => 'required|integer|min:1|max:60', 'child' => 'nullable|integer|min:0|max:60', 'infant' => 'nullable|integer|min:0|max:30',
             'option' => 'nullable|string|max:40', 'addons' => 'nullable|array', 'addons.*' => 'string',
@@ -121,6 +125,7 @@ class BookingController extends Controller
             'estimated_total' => $mode === 'quote' ? 0 : $total, 'amount_due' => $amountDue && $amountDue > 0 ? $amountDue : null,
             'coupon_code' => $c['coupon']?->code, 'discount' => $c['discount'],
             'customer_name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'],
+            ...Attribution::fromRequest($d['attribution'] ?? null),
             'hotel' => $d['hotel'] ?? null, 'notes' => $d['notes'] ?? null, 'details' => $details, 'status' => 'request_received',
         ]);
         if ($c['coupon'] && $c['discount'] > 0) $c['coupon']->increment('used_count');
@@ -138,7 +143,7 @@ class BookingController extends Controller
         $kind = $request->input('kind');
         if (! in_array($kind, ['transfer', 'custom', 'contact'], true)) return $this->fail('Unknown request type');
 
-        $rules = self::CONTACT_RULES + match ($kind) {
+        $rules = self::CONTACT_RULES + self::ATTRIBUTION_RULES + match ($kind) {
             'transfer' => [
                 'service' => 'nullable|string|max:120', 'trip' => 'required|in:one-way,round-trip,hourly,half-day,full-day,full-day-dubai',
                 'route_id' => 'nullable|integer', 'vehicle_id' => 'nullable|integer',
@@ -165,7 +170,7 @@ class BookingController extends Controller
         $d = $v->validated();
 
         $base = ['ref' => $this->ref(), 'kind' => $kind, 'customer_name' => $d['name'], 'email' => $d['email'], 'phone' => $d['phone'],
-            'notes' => $d['notes'] ?? null, 'status' => 'request_received'];
+            'notes' => $d['notes'] ?? null, 'status' => 'request_received'] + Attribution::fromRequest($d['attribution'] ?? null);
 
         if ($kind === 'transfer') {
             $route = ! empty($d['route_id']) ? TransferRoute::where('is_active', true)->find($d['route_id']) : null;

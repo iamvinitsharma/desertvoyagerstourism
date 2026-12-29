@@ -235,12 +235,13 @@ class CatalogController extends Controller
             'paymentMethods' => $s->payment_methods,
             'social' => ['facebook' => $s->facebook, 'instagram' => $s->instagram, 'youtube' => $s->youtube],
             'reviewLinks' => ['tripadvisor' => $s->tripadvisor_url, 'google' => $s->google_reviews_url],
-            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'href' => $s->award_url ?: $s->tripadvisor_url, 'badge' => self::media($s->award_badge)],
+            'award' => ['name' => $s->award_name, 'year' => $s->award_year, 'note' => $s->award_note, 'href' => $s->award_url ?: $s->tripadvisor_url, 'badge' => self::media($s->award_badge)],
             'bookingNote' => $s->booking_note ?: SiteSetting::DEFAULT_BOOKING_NOTE,
             'bookingPoints' => array_values(array_filter($s->booking_points ?: SiteSetting::DEFAULT_BOOKING_POINTS)),
             'rating' => ['average' => (float) $s->rating_average, 'total' => (int) $s->rating_total],
             'sections' => collect(SiteSetting::SECTIONS)->mapWithKeys(fn ($l, $k) => [$k => $s->sectionOn($k)]),
             'ga4' => $s->ga4_id,
+            'gtm' => $s->gtm_id,
             'gscVerification' => $s->gsc_verification,
         ];
     }

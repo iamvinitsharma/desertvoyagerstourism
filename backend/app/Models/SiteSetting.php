@@ -34,4 +34,10 @@ class SiteSetting extends Model
     {
         return static::query()->firstOrCreate([]);
     }
+
+    /** "a@x.com, b@y.com" -> ['a@x.com', 'b@y.com'] */
+    public static function splitEmails(?string $value): array
+    {
+        return array_values(array_filter(array_map('trim', preg_split('/[,;\s]+/', (string) $value))));
+    }
 }

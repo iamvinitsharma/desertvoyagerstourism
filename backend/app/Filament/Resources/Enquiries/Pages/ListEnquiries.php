@@ -10,10 +10,26 @@ use Filament\Forms\Components\Select;
 use Filament\Resources\Pages\ListRecords;
 use Filament\Schemas\Components\Tabs\Tab;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Support\Htmlable;
+use Livewire\Attributes\Url;
 
 class ListEnquiries extends ListRecords
 {
     protected static string $resource = EnquiryResource::class;
+
+    /** Which request type this list shows (tours, tickets, transfers…); empty = all. */
+    #[Url]
+    public ?string $type = null;
+
+    public function getTitle(): string|Htmlable
+    {
+        return EnquiryResource::TYPES[$this->type][0] ?? 'Booking requests';
+    }
+
+    protected function getTableQuery(): Builder
+    {
+        return EnquiryResource::scopeType(parent::getTableQuery(), $this->type);
+    }
 
     protected function getHeaderActions(): array
     {
@@ -44,13 +60,15 @@ class ListEnquiries extends ListRecords
             $out = fopen('php://output', 'w');
             fwrite($out, "\xEF\xBB\xBF");
             fputcsv($out, ['Ref', 'Received', 'Type', 'Status', 'Experience / service', 'Date', 'Time', 'Adults', 'Children', 'Infants',
-                'Estimated total (AED)', 'Amount paid (AED)', 'Balance (AED)', 'Coupon', 'Discount (AED)', 'Customer', 'Phone', 'Email', 'Hotel / pickup', 'Customer notes', 'Details', 'Internal notes']);
+                'Estimated total (AED)', 'Amount paid (AED)', 'Balance (AED)', 'Coupon', 'Discount (AED)', 'Customer', 'Phone', 'Email', 'Hotel / pickup', 'Customer notes', 'Details', 'Internal notes',
+                'Source', 'Campaign', 'Keyword', 'UTM source', 'UTM medium', 'Ad click', 'First page', 'Form page', 'Referrer']);
             foreach ($rows as $r) {
                 fputcsv($out, [
                     $r->ref, $r->created_at?->format('Y-m-d H:i'), Enquiry::KINDS[$r->kind] ?? $r->kind, Enquiry::STATUSES[$r->status] ?? $r->status,
                     $r->tour_title, $r->date?->format('Y-m-d'), $r->time_slot, $r->adults, $r->children, $r->infants,
                     $r->estimated_total, $r->amount_paid, $r->balance, $r->coupon_code, $r->discount, $r->customer_name, $r->phone, $r->email, $r->hotel, $r->notes,
                     collect(EnquiryResource::readableDetails($r))->map(fn ($v, $k) => "{$k}: {$v}")->join(' | '), $r->admin_notes,
+                    $r->channel, $r->utm_campaign, $r->utm_term, $r->utm_source, $r->utm_medium, $r->ad_click_id ? strstr($r->ad_click_id, ':', true) : null, $r->landing_page, $r->source_page, $r->referrer,
                 ]);
             }
             fclose($out);
@@ -62,7 +80,7 @@ class ListEnquiries extends ListRecords
         $model = static::$resource::getModel();
         $tabs = ['all' => Tab::make('All')];
         foreach ($model::STATUSES as $key => $label) {
-            $count = $model::where('status', $key)->count();
+            $count = EnquiryResource::scopeType($model::where('status', $key), $this->type)->count();
             $tabs[$key] = Tab::make($label)->badge($count ?: null)
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('status', $key));
         }

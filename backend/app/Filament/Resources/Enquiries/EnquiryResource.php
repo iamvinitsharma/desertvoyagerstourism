@@ -17,6 +17,7 @@ use Filament\Forms\Components\Textarea;
 use Filament\Forms\Components\TextInput;
 use Filament\Infolists\Components\KeyValueEntry;
 use Filament\Infolists\Components\TextEntry;
+use Filament\Navigation\NavigationItem;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Grid;
@@ -29,6 +30,8 @@ use Filament\Tables\Filters\SelectFilter;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use UnitEnum;
+
+use function Filament\Support\original_request;
 
 class EnquiryResource extends Resource
 {
@@ -177,6 +180,19 @@ class EnquiryResource extends Resource
                     TextEntry::make('email')->copyable()->url(fn (Enquiry $r) => "mailto:{$r->email}"),
                     TextEntry::make('admin_notes')->label('Internal notes')->placeholder('—'),
                 ]),
+                Section::make('Where this request came from')->columnSpanFull()->columns(4)->collapsible()->schema([
+                    TextEntry::make('channel')->label('Source')->badge()->color('info')->placeholder('Not recorded'),
+                    TextEntry::make('utm_campaign')->label('Campaign')->placeholder('—')
+                        ->helperText(fn (Enquiry $r) => $r->utm_term ? 'Keyword: ' . $r->utm_term : null),
+                    TextEntry::make('landing_page')->label('First page visited')->placeholder('—')
+                        ->url(fn (Enquiry $r) => $r->landing_page ? self::siteUrl($r->landing_page) : null, true),
+                    TextEntry::make('source_page')->label('Form sent from')->placeholder('—')
+                        ->url(fn (Enquiry $r) => $r->source_page ? self::siteUrl($r->source_page) : null, true),
+                    TextEntry::make('referrer')->label('Came from website')->placeholder('—')->columnSpan(2),
+                    TextEntry::make('utm_detail')->label('Tags')->columnSpan(2)->placeholder('—')
+                        ->state(fn (Enquiry $r) => collect(['source' => $r->utm_source, 'medium' => $r->utm_medium, 'ad click' => $r->ad_click_id ? strstr($r->ad_click_id, ':', true) : null])
+                            ->filter()->map(fn ($v, $k) => "{$k}: {$v}")->join(' · ') ?: null),
+                ]),
             ]),
         ]);
     }
@@ -185,11 +201,11 @@ class EnquiryResource extends Resource
     {
         return $table
             ->defaultSort('created_at', 'desc')
-            ->modifyQueryUsing(fn (Builder $query) => $query->with('product'))
+            ->modifyQueryUsing(fn (Builder $query) => $query->with('product.category'))
             ->columns([
                 TextColumn::make('ref')->label('Ref')->searchable()->copyable()->weight('semibold')->fontFamily('mono'),
                 TextColumn::make('tour_title')->label('Request')->wrap()->searchable()->limit(44)->placeholder('—')
-                    ->description(fn (Enquiry $r) => $r->kind === 'product' ? ($r->product?->type === 'ticket' ? 'Tickets' : 'Tour') : (Enquiry::KINDS[$r->kind] ?? $r->kind)),
+                    ->description(fn (Enquiry $r) => $r->kind === 'product' ? (($r->product?->type === 'ticket' ? 'Ticket' : 'Tour') . ($r->product?->category ? ' · ' . $r->product->category->name : '')) : (Enquiry::KINDS[$r->kind] ?? $r->kind)),
                 TextColumn::make('date')->label('Date')->date('D, d M')->sortable()->placeholder('—')
                     ->description(fn (Enquiry $r) => $r->time_slot)
                     ->color(fn (Enquiry $r) => $r->date?->isToday() ? 'warning' : null),
@@ -200,11 +216,21 @@ class EnquiryResource extends Resource
                     ->formatStateUsing(fn ($state) => (float) $state > 0 ? 'AED ' . number_format($state) : 'Quote'),
                 TextColumn::make('status')->badge()->formatStateUsing(fn ($state) => Enquiry::STATUSES[$state] ?? $state)
                     ->color(fn ($state) => self::statusColor($state)),
+                TextColumn::make('channel')->label('Source')->badge()->color('info')->placeholder('—')->toggleable()
+                    ->description(fn (Enquiry $r) => $r->utm_campaign ?: $r->landing_page),
                 TextColumn::make('created_at')->label('Received')->since()->sortable(),
             ])
             ->filters([
                 SelectFilter::make('status')->options(Enquiry::STATUSES)->multiple(),
                 SelectFilter::make('kind')->label('Request type')->options(Enquiry::KINDS),
+                SelectFilter::make('channel')->label('Source')->multiple()
+                    ->options(fn () => Enquiry::whereNotNull('channel')->distinct()->orderBy('channel')->pluck('channel', 'channel')->all()),
+                SelectFilter::make('utm_campaign')->label('Ad campaign')
+                    ->options(fn () => Enquiry::whereNotNull('utm_campaign')->distinct()->orderBy('utm_campaign')->pluck('utm_campaign', 'utm_campaign')->all()),
+                SelectFilter::make('category')->label('Category')
+                    ->options(fn () => \App\Models\Category::orderBy('sort_order')->pluck('name', 'id'))
+                    ->query(fn (Builder $query, array $data) => $query->when($data['value'] ?? null, fn ($q, $id) => $q->whereHas('product',
+                        fn ($p) => $p->where('category_id', $id)->orWhereHas('categories', fn ($c) => $c->whereKey($id)))) ),
                 Filter::make('upcoming')->label('Upcoming')->query(fn (Builder $query) => $query->whereDate('date', '>=', today())),
                 Filter::make('today')->label('Today')->query(fn (Builder $query) => $query->whereDate('date', today())),
             ])
@@ -214,6 +240,54 @@ class EnquiryResource extends Resource
                 ViewAction::make(),
                 ActionGroup::make([...self::statusActions(), EditAction::make()]),
             ]);
+    }
+
+    /** Request types shown as separate lists under Booking requests (?type=…). */
+    public const TYPES = [
+        'tours' => ['Tour requests', 'heroicon-o-sun'],
+        'tickets' => ['Ticket requests', 'heroicon-o-ticket'],
+        'transfers' => ['Transfer requests', 'heroicon-o-truck'],
+        'layovers' => ['Layover requests', 'heroicon-o-paper-airplane'],
+        'custom' => ['Customised tours', 'heroicon-o-map'],
+        'contact' => ['Contact messages', 'heroicon-o-envelope'],
+    ];
+
+    public static function scopeType(Builder $query, ?string $type): Builder
+    {
+        return match ($type) {
+            'tours' => $query->where('kind', 'product')->whereHas('product', fn ($p) => $p->where('type', '!=', 'ticket')),
+            'tickets' => $query->where('kind', 'product')->whereHas('product', fn ($p) => $p->where('type', 'ticket')),
+            'transfers' => $query->where('kind', 'transfer'),
+            'layovers' => $query->where('kind', 'layover'),
+            'custom' => $query->where('kind', 'custom'),
+            'contact' => $query->where('kind', 'contact'),
+            default => $query,
+        };
+    }
+
+    public static function getNavigationItems(): array
+    {
+        $index = static::getUrl('index');
+        $onIndex = fn (): bool => original_request()->routeIs(static::getRouteBaseName() . '.index');
+        $type = fn (): ?string => original_request()->query('type');
+        $waiting = fn (?string $t) => static::scopeType(Enquiry::where('status', 'request_received'), $t)->count() ?: null;
+
+        $items = [
+            NavigationItem::make('Booking requests')->key(static::class)
+                ->group(static::getNavigationGroup())->icon(static::getNavigationIcon())->sort(static::getNavigationSort())
+                ->activeWhen(fn () => original_request()->routeIs(static::getRouteBaseName() . '.*') && ! array_key_exists((string) $type(), self::TYPES))
+                ->badge($waiting(null), 'warning')->badgeTooltip('Booking requests waiting for a reply')
+                ->url($index),
+        ];
+        foreach (self::TYPES as $key => [$label, $icon]) {
+            $items[] = NavigationItem::make($label)->key(static::class . '.' . $key)
+                ->group(static::getNavigationGroup())->parentItem('Booking requests')->icon($icon)
+                ->sort(static::getNavigationSort())
+                ->activeWhen(fn () => $onIndex() && $type() === $key)
+                ->badge($waiting($key), 'warning')
+                ->url($index . '?type=' . $key);
+        }
+        return $items;
     }
 
     public static function getNavigationBadge(): ?string
@@ -232,5 +306,11 @@ class EnquiryResource extends Resource
             'view' => ViewEnquiry::route('/{record}'),
             'edit' => EditEnquiry::route('/{record}/edit'),
         ];
+    }
+
+    /** Full website URL for a stored path such as /tours/abc. */
+    public static function siteUrl(string $path): string
+    {
+        return rtrim(config('app.frontend_url'), '/') . '/' . ltrim($path, '/');
     }
 }

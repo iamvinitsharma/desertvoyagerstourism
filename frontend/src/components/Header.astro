@@ -81,12 +81,15 @@ const active = (i: Item) => i.match.some(m => (m === '/' ? path === '/' : path =
         <Icon name="whatsapp" size={22} />
       </a>
       <!-- Tripadvisor award stacked above the WhatsApp number -->
-      <div class="hidden flex-col items-start gap-1 pl-1 sm:flex xl:hidden 2xl:flex">
+      <div class="hidden items-center gap-2.5 pl-1 sm:flex xl:hidden 2xl:flex">
         <AwardBadge variant="header" />
+        <div class="flex flex-col items-start gap-1 2xl:hidden min-[1680px]:flex">
+        {site.award?.name && site.award?.badge && <span class="whitespace-nowrap text-[11px] font-semibold leading-none text-ink">{site.award.name} {site.award.year}</span>}
         <a href={site.whatsapp} target="_blank" rel="noopener" class="flex items-baseline gap-1.5 whitespace-nowrap leading-none hover:opacity-80">
           <span class="text-[11px] font-semibold uppercase tracking-wide text-ink-soft">WhatsApp</span>
           <span class="font-display text-[15px] font-bold text-brand-sand">{site.phone}</span>
         </a>
+        </div>
       </div>
       <button id="menu-btn" class="grid size-11 place-items-center rounded-full hover:bg-sand-100 xl:hidden" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
         <Icon name="menu" size={24} />

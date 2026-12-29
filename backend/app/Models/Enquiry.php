@@ -39,9 +39,8 @@ class Enquiry extends Model
     protected static function booted(): void
     {
         static::created(function (Enquiry $e) {
-            $team = SiteSetting::current()->notification_email;
             self::mail($e->email, $e, 'received', 'request_email_sent_at');
-            if ($team) self::mail($team, $e, 'team');
+            foreach (SiteSetting::splitEmails(SiteSetting::current()->notification_email) as $team) self::mail($team, $e, 'team');
         });
         static::updated(function (Enquiry $e) {
             if ($e->wasChanged('status') && $e->status === 'confirmed' && ! $e->confirmed_email_sent_at) {

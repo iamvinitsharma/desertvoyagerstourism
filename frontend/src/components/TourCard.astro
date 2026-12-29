@@ -67,14 +67,14 @@ const freeCancel = d.freeCancellationHours != null;
       {tour.onRequest ? (
         <div class="min-w-0">
           <p class="text-[11px] font-medium uppercase tracking-wide text-ink-soft">Price</p>
-          <p class="whitespace-nowrap font-display text-lg font-bold text-ink">On Request</p>
+          <p class="font-display text-base font-bold leading-tight text-ink">On Request</p>
         </div>
       ) : (
         <div class="min-w-0">
           <p class="whitespace-nowrap text-[11px] font-medium uppercase tracking-wide text-ink-soft">From</p>
           <p class="whitespace-nowrap font-display text-xl font-bold text-ink">{formatAED(tour.price)}</p>
           <p class="text-[11px] text-ink-soft">{priceUnit(tour)}</p>
-          {sub && <p class="text-[10px] text-ink-soft">{sub}</p>}
+          {sub && <p class="text-[11px] leading-snug text-ink-soft">{sub}</p>}
         </div>
       )}
       <a href={href} class="btn-primary shrink-0 whitespace-nowrap !px-4">{tour.onRequest ? 'Enquire' : 'Book Now'}</a>

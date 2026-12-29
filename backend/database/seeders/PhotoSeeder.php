@@ -41,12 +41,28 @@ class PhotoSeeder extends Seeder
         // Fleet: representative photos of each vehicle model (data/fleet-photos.json) until the client's own photos are uploaded.
         // Photos already uploaded in the admin are kept first.
         $fleetFile = __DIR__ . '/data/fleet-photos.json';
+        // The client's own vehicle photos (data/fleet-own-photos.json) take priority over sample photos of the model.
+        $ownFile = __DIR__ . '/data/fleet-own-photos.json';
+        $own = is_file($ownFile) ? (json_decode(file_get_contents($ownFile), true) ?: []) : [];
+        foreach ($own as $slug => $c) {
+            if (str_starts_with($slug, '_') || ! ($vehicle = Vehicle::where('slug', $slug)->first())) continue;
+            $n = 0;
+            $ext = array_map(function () use ($slug, &$n) { return 'media/vehicle-' . $slug . '-' . (++$n) . '.jpg'; }, $c['exterior'] ?? []);
+            $int = array_map(function () use ($slug, &$n) { return 'media/vehicle-' . $slug . '-' . (++$n) . '.jpg'; }, $c['interior'] ?? []);
+            // keep anything uploaded in the admin, replace earlier sample / seeded photos
+            $keep = fn ($list) => array_values(array_filter($list ?? [], fn ($x) => ! str_starts_with($x, 'media/fleet-') && ! str_starts_with($x, 'media/vehicle-')));
+            $vehicle->update([
+                'exterior_images' => array_values(array_unique(array_merge($ext, $keep($vehicle->exterior_images)))),
+                'interior_images' => array_values(array_unique(array_merge($int, $keep($vehicle->interior_images)))),
+            ]);
+        }
+
         foreach (is_file($fleetFile) ? (json_decode(file_get_contents($fleetFile), true) ?: []) : [] as $slug => $items) {
             $vehicle = Vehicle::where('slug', $slug)->first();
-            if (! $vehicle || ! $items) continue;
+            if (! $vehicle || ! $items || isset($own[$slug])) continue;
             $paths = array_map(fn ($p) => 'media/' . $p['local'], $items);
-            $own = array_values(array_filter($vehicle->exterior_images ?? [], fn ($x) => ! str_starts_with($x, 'media/fleet-')));
-            $vehicle->update(['exterior_images' => array_values(array_unique(array_merge($own, $paths)))]);
+            $uploaded = array_values(array_filter($vehicle->exterior_images ?? [], fn ($x) => ! str_starts_with($x, 'media/fleet-')));
+            $vehicle->update(['exterior_images' => array_values(array_unique(array_merge($uploaded, $paths)))]);
             foreach ($items as $p) $credits[] = $p + ['product' => $vehicle->name];
         }
 

@@ -10,7 +10,7 @@ use Filament\Widgets\TableWidget;
 
 class LatestEnquiries extends TableWidget
 {
-    protected static ?int $sort = 3;
+    protected static ?int $sort = 5;
     protected static ?string $heading = 'Latest booking requests';
     protected int|string|array $columnSpan = 'full';
 

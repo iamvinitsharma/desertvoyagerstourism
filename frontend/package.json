@@ -11,6 +11,7 @@
     "preview": "astro preview",
     "start": "node ./dist/server/entry.mjs",
     "build:pages": "node scripts/build-pages.mjs",
+    "build:hostinger": "node scripts/build-hostinger.mjs",
     "astro": "astro"
   },
   "dependencies": {

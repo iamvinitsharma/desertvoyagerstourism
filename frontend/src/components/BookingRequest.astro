@@ -499,6 +499,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
       body.addons = fd.getAll('addons');
       body.payment_link = fd.has('payment_link');
       if (!couponCode) delete body.coupon; else body.coupon = couponCode;
+      body.attribution = (window as any).dvAttribution?.();
       if (btn) btn.disabled = true; if (label) label.textContent = 'Sending…';
       try {
         let data: any;

@@ -75,7 +75,7 @@ const slides = banners.length ? banners : [{
 
       {slides.length > 1 && (
         <div class="mt-7 flex gap-2">
-          {slides.map((_, i) => <button class:list={['hero-dot h-1.5 rounded-full transition-all', i === 0 ? 'w-8 bg-brand-sand' : 'w-4 bg-white/50']} aria-label={`Show banner ${i + 1}`}></button>)}
+          {slides.map((_, i) => <button class:list={['hero-dot relative h-1.5 rounded-full transition-all before:absolute before:-inset-x-1 before:-inset-y-4', i === 0 ? 'w-8 bg-brand-sand' : 'w-4 bg-white/50']} aria-label={`Show banner ${i + 1}`}></button>)}
         </div>
       )}
     </div>
