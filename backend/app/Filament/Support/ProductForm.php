@@ -109,9 +109,11 @@ class ProductForm
                     Section::make('Vehicle / group prices')->description('Fixed price for the whole group. Guests choose the vehicle that fits their group.')
                         ->visible($method('per_group'))->schema([
                             Repeater::make('group_prices')->hiddenLabel()->columns(4)->defaultItems(0)->reorderable()->addActionLabel('Add vehicle / group size')
+                                // Rows left completely empty are dropped on save
+                                ->mutateDehydratedStateUsing(fn ($state) => array_values(array_filter($state ?? [], fn ($r) => collect($r)->filter(fn ($v) => filled($v))->isNotEmpty())))
                                 ->schema([
-                                    TextInput::make('label')->required()->columnSpan(2)->placeholder('Kia Carnival · up to 6 guests'),
-                                    TextInput::make('max_pax')->label('Max guests')->numeric()->required(),
+                                    TextInput::make('label')->label('Label (optional)')->columnSpan(2)->placeholder('Kia Carnival · up to 6 guests'),
+                                    TextInput::make('max_pax')->label('Max guests (optional)')->numeric()->minValue(1)->placeholder('No limit'),
                                     TextInput::make('price')->numeric()->prefix('AED')->placeholder('Empty = on request'),
                                     TextInput::make('vehicle')->label('Vehicle (optional)')->columnSpanFull(),
                                 ]),

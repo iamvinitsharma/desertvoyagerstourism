@@ -78,4 +78,12 @@ class Product extends Model
         if (! $rule) return $base;
         return $rule->adjustment === 'fixed' ? (float) $rule->value : round($base * (1 + $rule->value / 100), 2);
     }
+
+    /** Name shown for a vehicle / group price row when its label was left empty. */
+    public static function groupLabel(array $g, int $i = 0): string
+    {
+        if (filled($g['label'] ?? null)) return $g['label'];
+        $parts = array_filter([$g['vehicle'] ?? null, ! empty($g['max_pax']) ? "up to {$g['max_pax']} guests" : null]);
+        return $parts ? ucfirst(implode(' · ', $parts)) : 'Option ' . ($i + 1);
+    }
 }

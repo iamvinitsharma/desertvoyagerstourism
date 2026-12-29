@@ -337,7 +337,7 @@ const priceOf = (key: string) => d.prices.find(p => p.key === key)?.price ?? 0;
 
       // vehicles that are too small for the group are disabled
       form.querySelectorAll<HTMLElement>('label[data-max]').forEach(l => {
-        const inp = l.querySelector('input')!; const fits = seats <= +l.dataset.max!;
+        const inp = l.querySelector('input')!; const cap = +(l.dataset.max || 0); const fits = !cap || seats <= cap;
         inp.disabled = !fits; if (!fits && inp.checked) inp.checked = false;
         l.querySelector('[data-fit]')!.textContent = fits ? '' : `Too small for ${seats} guests`;
       });

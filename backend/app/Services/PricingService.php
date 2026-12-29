@@ -46,8 +46,8 @@ class PricingService
                 $tier = $option !== null ? $tiers->get((int) $option) : null;
                 if (! $tier) return ['total' => 0, 'label' => null, 'error' => 'Please choose a vehicle / group size'];
                 // Children and infants count towards the vehicle capacity (no extra passenger charge)
-                if (! empty($tier['max_pax']) && $pax + $infant > (int) $tier['max_pax']) return ['total' => 0, 'label' => null, 'error' => "{$tier['label']} fits up to {$tier['max_pax']} guests. Please choose a larger vehicle"];
-                $label = $tier['label'];
+                if (! empty($tier['max_pax']) && $pax + $infant > (int) $tier['max_pax']) return ['total' => 0, 'label' => null, 'error' => \App\Models\Product::groupLabel($tier, (int) $option) . " fits up to {$tier['max_pax']} guests. Please choose a larger vehicle"];
+                $label = \App\Models\Product::groupLabel($tier, (int) $option);
                 $total = $this->seasonal($p, $date, (float) ($tier['price'] ?? 0), false);
                 break;
 

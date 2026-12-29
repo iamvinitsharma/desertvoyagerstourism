@@ -43,11 +43,11 @@ class PublishWebsite extends Page
         return [
             Action::make('publish')->label('Publish website now')->icon('heroicon-o-rocket-launch')->size('lg')
                 ->requiresConfirmation()->modalHeading('Publish your changes?')
-                ->modalDescription('The website is rebuilt from the admin and uploaded. It usually goes live within 5–10 minutes. Booking requests keep working the whole time.')
+                ->modalDescription('The website is rebuilt from the admin and uploaded. It usually goes live within 5–15 minutes. Booking requests keep working the whole time.')
                 ->modalSubmitActionLabel('Publish')
                 ->action(function () {
                     SiteSetting::current()->forceFill(['publish_requested_at' => now(), 'publish_requested_by' => auth()->user()?->email])->save();
-                    Notification::make()->success()->title('Publishing started')->body('Your changes will be live in about 5–10 minutes. This page shows when it is done.')->send();
+                    Notification::make()->success()->title('Publishing started')->body('Your changes will be live in about 5–15 minutes. This page shows when it is done.')->send();
                 }),
         ];
     }

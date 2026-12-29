@@ -150,7 +150,7 @@ class CatalogController extends Controller
                     ['key' => 'infant', 'label' => 'Infant', 'sub' => 'Under 3', 'price' => $v($p->infant_price)],
                 ],
                 'groupPrices' => $p->pricing_method === 'per_group' ? collect($p->group_prices ?? [])->map(fn ($g, $i) => [
-                    'key' => (string) $i, 'label' => $g['label'] ?? '', 'vehicle' => $g['vehicle'] ?? null,
+                    'key' => (string) $i, 'label' => \App\Models\Product::groupLabel($g, $i), 'vehicle' => $g['vehicle'] ?? null,
                     'maxPax' => (int) ($g['max_pax'] ?? 0), 'price' => $v($g['price'] ?? 0),
                 ])->values()->all() : [],
                 'packages' => $p->pricing_method === 'duration' ? collect($p->package_options ?? [])->where('enabled', true)->map(fn ($o) => [
