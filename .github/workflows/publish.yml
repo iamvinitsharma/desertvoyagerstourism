@@ -1,0 +1,79 @@
+# "Publish website" for the live site on Hostinger (no Node.js there, so pages are built here).
+# Every 5 minutes it asks the admin whether "Publish website now" was pressed; if so it builds the
+# static pages from the live admin API and uploads them over SSH. The deploy key in the
+# DEPLOY_SSH_KEY secret is locked to deploy/deploy-site.sh on the server: it can only upload pages.
+name: Publish website to Hostinger
+
+on:
+  schedule:
+    - cron: '*/5 * * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: Publish now even if nobody pressed the button in the admin
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-website
+  cancel-in-progress: false
+
+env:
+  SITE: https://desertvoyagerstourism.com
+  SSH_TARGET: u122184953@82.180.142.25
+  SSH_PORT: '65002'
+  SSH_HOST_KEY: '[82.180.142.25]:65002 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIFyBk8RYFPM4TbmrPbo7JpxKG+pMthENMqZF8X7AxY0A'
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Was "Publish website" pressed?
+        id: check
+        run: |
+          status=$(curl -fsS --max-time 30 "$SITE/api/publish-status")
+          echo "Admin says: $status"
+          pending=$(jq -r '.pending' <<< "$status")
+          requested=$(jq -r '.requested // ""' <<< "$status")
+          if [ "$pending" = "true" ] || [ "${{ inputs.force }}" = "true" ]; then
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Nothing to publish."
+          fi
+          echo "requested=$requested" >> "$GITHUB_OUTPUT"
+
+      - if: steps.check.outputs.go == 'true'
+        uses: actions/checkout@v4
+
+      - if: steps.check.outputs.go == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build pages from the live admin
+        if: steps.check.outputs.go == 'true'
+        working-directory: frontend
+        env:
+          API_URL: ${{ env.SITE }}/api
+        run: |
+          npm ci
+          npm run build:hostinger
+
+      - name: Upload to Hostinger
+        if: steps.check.outputs.go == 'true'
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          REQUESTED: ${{ steps.check.outputs.requested }}
+        run: |
+          [ -n "$KEY" ] || { echo "::error::DEPLOY_SSH_KEY secret is missing"; exit 1; }
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy_key && chmod 600 ~/.ssh/deploy_key
+          echo "$SSH_HOST_KEY" > ~/.ssh/known_hosts
+          tar -czf - -C frontend/dist . | ssh -i ~/.ssh/deploy_key -p "$SSH_PORT" -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes "$SSH_TARGET" "publish $REQUESTED"
+          rm -f ~/.ssh/deploy_key

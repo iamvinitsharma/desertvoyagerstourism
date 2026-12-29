@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 class SiteSetting extends Model
 {
     protected $guarded = [];
-    protected $casts = ['rating_average' => 'decimal:1', 'homepage_sections' => 'array', 'booking_points' => 'array'];
+    protected $casts = ['rating_average' => 'decimal:1', 'homepage_sections' => 'array', 'booking_points' => 'array', 'publish_requested_at' => 'datetime', 'published_at' => 'datetime'];
 
     /** Shown under the main booking button (editable in Site settings). */
     public const DEFAULT_BOOKING_NOTE = 'Submit your booking request without upfront payment. Our team will confirm availability and share a secure payment link. Your reservation is secured once the required payment is received.';
